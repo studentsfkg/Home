@@ -153,7 +153,7 @@
       </div>
       <div class="fkg-sidebar-contact">
         Bei Kontaktanfragen wende dich an:<br>
-        <a href="mailto:owner@fkgstudents.dpdns.org">owner@fkgstudents.dpdns.org</a>
+        <a href="mailto:kontakt@owner.fkgstudents.dpdns.org">kontakt@owner.fkgstudents.dpdns.org</a>
       </div>`;
 
     sidebar.innerHTML = html;
