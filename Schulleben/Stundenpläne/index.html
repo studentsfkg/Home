@@ -401,6 +401,24 @@ function renderTimetable(className, timetable) {
   timetableArea.innerHTML = html;
 }
 
+const LAST_CLASS_KEY = "fkgLastClass";
+
+function readSavedClass() {
+    try {
+        return localStorage.getItem(LAST_CLASS_KEY) || "";
+    } catch {
+        return "";
+    }
+}
+
+function rememberClass(className) {
+    try {
+        localStorage.setItem(LAST_CLASS_KEY, className);
+    } catch {
+        // localStorage nicht verfügbar – dann wird die Klasse nicht gespeichert.
+    }
+}
+
 async function loadTimetables() {
   try {
     const response = await fetch("./stundenplaene.json");
@@ -430,11 +448,16 @@ async function loadTimetables() {
       classSelect.appendChild(option);
     });
 
-    const initialClass = classNames.includes("9a") ? "9a" : classNames[0];
+    // Gemerkte Klasse wiederherstellen, sonst 9a, sonst die erste Klasse.
+    const savedClass = readSavedClass();
+    const initialClass = classNames.includes(savedClass)
+      ? savedClass
+      : (classNames.includes("9a") ? "9a" : classNames[0]);
     classSelect.value = initialClass;
     renderTimetable(initialClass, classes[initialClass]);
 
     classSelect.addEventListener("change", () => {
+      rememberClass(classSelect.value);
       renderTimetable(classSelect.value, classes[classSelect.value]);
     });
 

@@ -265,6 +265,15 @@ button:disabled {
     padding: 30px 10px;
 }
 
+#publicSearch {
+    margin-bottom: 4px;
+}
+
+.search-info {
+    margin: 6px 0 16px;
+    font-size: 13px;
+}
+
 .hidden {
     display: none !important;
 }
@@ -466,6 +475,12 @@ footer {
             <p class="description">
                 Hier findest du alle freigegebenen Fundmeldungen.
             </p>
+
+            <label for="publicSearch">Suche</label>
+            <input id="publicSearch" type="search"
+                placeholder="z. B. Schlüssel, Flasche, Turnhalle ..."
+                autocomplete="off">
+            <p class="description search-info" id="publicSearchInfo" aria-live="polite"></p>
 
             <div id="publicItems" class="items">
                 <div class="empty">Fundmeldungen werden geladen ...</div>
@@ -815,10 +830,21 @@ form.addEventListener("submit", async (event) => {
    ÖFFENTLICHE FUNDSACHEN
 ===================================== */
 
+let publicItemsData = [];
+let publicImageUrls = {};
+let publicLoadToken = 0;
+let publicLoadState = "loading";
+
+const publicSearchInput = document.getElementById("publicSearch");
+const publicSearchInfo = document.getElementById("publicSearchInfo");
+
 async function loadPublicItems() {
     if (location.hash.toLowerCase() === "#admin") return;
 
     const container = document.getElementById("publicItems");
+    const token = ++publicLoadToken;
+
+    publicLoadState = "loading";
 
     container.replaceChildren(
         element("div", "empty", "Fundmeldungen werden geladen ...")
@@ -830,8 +856,15 @@ async function loadPublicItems() {
         .eq("status", "approved")
         .order("created_at", { ascending: false });
 
+    // Falls inzwischen eine neuere Anfrage gestartet wurde: Ergebnis verwerfen.
+    if (token !== publicLoadToken) return;
+
     if (error) {
         console.error(error);
+
+        publicItemsData = [];
+        publicImageUrls = {};
+        publicLoadState = "error";
 
         container.replaceChildren(
             element("div", "empty", "Fundmeldungen konnten nicht geladen werden.")
@@ -839,24 +872,99 @@ async function loadPublicItems() {
         return;
     }
 
+    publicItemsData = data || [];
+    publicImageUrls = {};
+
+    // Alle Fotos in EINER Anfrage holen statt einzeln pro Fundstueck.
+    if (publicItemsData.length > 0) {
+        try {
+            const { data: imageData, error: imageError } =
+                await db.functions.invoke("fundgrube-public-images", {
+                    body: { item_ids: publicItemsData.map(item => item.id) }
+                });
+
+            if (token !== publicLoadToken) return;
+
+            if (!imageError && imageData?.signedUrls) {
+                publicImageUrls = imageData.signedUrls;
+            }
+
+        } catch (error) {
+            console.error("Bildfehler:", error);
+        }
+    }
+
+    publicLoadState = "ready";
+    renderPublicItems();
+}
+
+function renderPublicItems() {
+    const container = document.getElementById("publicItems");
+
+    // Während des Ladens oder bei einem Fehler nicht die Statusmeldung überschreiben.
+    if (publicLoadState === "loading") {
+        publicSearchInfo.textContent = "";
+        container.replaceChildren(
+            element("div", "empty", "Fundmeldungen werden geladen ...")
+        );
+        return;
+    }
+
+    if (publicLoadState === "error") {
+        publicSearchInfo.textContent = "";
+        container.replaceChildren(
+            element("div", "empty", "Fundmeldungen konnten nicht geladen werden.")
+        );
+        return;
+    }
+
+    const query = (publicSearchInput?.value || "").trim().toLowerCase();
+
     container.replaceChildren();
 
-    if (!data || data.length === 0) {
+    if (publicItemsData.length === 0) {
+        publicSearchInfo.textContent = "";
+
         container.appendChild(
             element("div", "empty", "Aktuell gibt es keine veröffentlichten Fundsachen.")
         );
         return;
     }
 
-    const imageByItemId = new Map();
+    const matches = query
+        ? publicItemsData.filter(item =>
+            [item.title, item.description, item.location]
+                .join(" ")
+                .toLowerCase()
+                .includes(query)
+          )
+        : publicItemsData;
 
-    for (const item of data) {
+    publicSearchInfo.textContent = query
+        ? matches.length + " von " + publicItemsData.length +
+          " Fundmeldungen passen zu „" + publicSearchInput.value.trim() + "“."
+        : "";
+
+    if (matches.length === 0) {
+        container.appendChild(
+            element("div", "empty", "Keine Treffer. Versuche ein anderes Wort.")
+        );
+        return;
+    }
+
+    for (const item of matches) {
         const card = element("article", "item");
         const img = element("img");
         const content = element("div", "item-content");
 
-        img.alt = "Foto der Fundsache";
         img.loading = "lazy";
+
+        if (publicImageUrls[item.id]) {
+            img.src = publicImageUrls[item.id];
+            img.alt = "Foto der Fundsache";
+        } else {
+            img.alt = "Foto momentan nicht verfügbar";
+        }
 
         content.append(
             element("h3", "", item.title),
@@ -867,34 +975,10 @@ async function loadPublicItems() {
 
         card.append(img, content);
         container.appendChild(card);
-        imageByItemId.set(item.id, img);
-    }
-
-    // Alle Fotos in EINER Anfrage holen statt einzeln pro Fundstueck.
-    try {
-        const { data: imageData, error: imageError } =
-            await db.functions.invoke("fundgrube-public-images", {
-                body: { item_ids: data.map(item => item.id) }
-            });
-
-        const urls = imageData?.signedUrls || {};
-
-        for (const [id, img] of imageByItemId) {
-            if (!imageError && urls[id]) {
-                img.src = urls[id];
-            } else {
-                img.alt = "Foto momentan nicht verfügbar";
-            }
-        }
-
-    } catch (error) {
-        console.error("Bildfehler:", error);
-
-        for (const img of imageByItemId.values()) {
-            img.alt = "Foto momentan nicht verfügbar";
-        }
     }
 }
+
+publicSearchInput?.addEventListener("input", renderPublicItems);
 
 
 /* =====================================
