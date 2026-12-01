@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<title>App installieren – FKG Students</title>
+<meta name="description" content="Schritt-für-Schritt-Anleitung: FKG Students als App auf iPhone, iPad, Android und Computer installieren – kostenlos und ohne App-Store.">
+
+<script src="/assets/theme.js"></script>
+
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #0b1020;
+    --panel: #151f33;
+    --panel2: #202c42;
+    --text: #f5f7ff;
+    --muted: #a4b0c7;
+    --border: rgba(180,200,235,.16);
+    --accent: #79a7ff;
+    --green: #22c55e;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+a { color: inherit; }
+
+header {
+    height: 72px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+}
+
+.logo {
+    font-weight: 800;
+    font-size: 19px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.logo span { color: var(--accent); }
+
+.menu-button {
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--panel2);
+    color: var(--text);
+    font-size: 22px;
+    cursor: pointer;
+}
+
+main {
+    width: min(820px, 100%);
+    margin: 0 auto;
+    padding: 45px 20px 70px;
+}
+
+.eyebrow {
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+h1 {
+    margin: 12px 0;
+    font-size: clamp(30px, 6vw, 44px);
+    letter-spacing: -1px;
+    line-height: 1.15;
+}
+
+.intro {
+    color: var(--muted);
+    max-width: 640px;
+    margin: 0 0 28px;
+}
+
+/* Aktions-Karte oben */
+.action-card {
+    background: linear-gradient(135deg, var(--panel2), var(--panel));
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 26px;
+    margin-bottom: 30px;
+}
+
+.action-card h2 {
+    margin: 0 0 8px;
+    font-size: 20px;
+}
+
+.action-card p {
+    margin: 0 0 18px;
+    color: var(--muted);
+}
+
+.big-install {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 26px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--user-accent, var(--accent));
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: filter .2s;
+}
+
+.big-install:hover { filter: brightness(1.1); }
+
+.install-status {
+    margin-top: 14px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.install-status.ok { color: var(--green); font-weight: 650; }
+
+.device-note {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(121,167,255,.14);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 13px;
+}
+
+/* Vorteile */
+.benefits {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 34px;
+}
+
+.benefit {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+}
+
+.benefit .icon { font-size: 26px; }
+
+.benefit h3 {
+    margin: 10px 0 5px;
+    font-size: 15px;
+}
+
+.benefit p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* Tabs */
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 22px;
+}
+
+.tab {
+    flex: 1 1 140px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--panel);
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s, color .2s, border-color .2s;
+}
+
+.tab:hover { background: var(--panel2); }
+
+.tab.active {
+    background: var(--user-accent, var(--accent));
+    border-color: transparent;
+    color: #ffffff;
+}
+
+.guide { display: none; }
+.guide.active { display: block; }
+
+.guide-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 6px;
+}
+
+.guide-head .badge {
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: rgba(121,167,255,.14);
+    font-size: 28px;
+}
+
+.guide-head h2 {
+    margin: 0;
+    font-size: 24px;
+}
+
+.guide-head .sub {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.guide-intro {
+    color: var(--muted);
+    margin: 14px 0 24px;
+}
+
+/* Schritte */
+.steps {
+    list-style: none;
+    counter-reset: step;
+    padding: 0;
+    margin: 0;
+}
+
+.steps li {
+    counter-increment: step;
+    position: relative;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 20px 20px 74px;
+    margin-bottom: 14px;
+}
+
+.steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 20px;
+    top: 20px;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--user-accent, var(--accent));
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 17px;
+}
+
+.steps h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+}
+
+.steps p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.steps .hint {
+    display: block;
+    margin-top: 8px;
+    padding: 10px 13px;
+    border-radius: 9px;
+    background: rgba(121,167,255,.10);
+    border-left: 3px solid var(--user-accent, var(--accent));
+    color: var(--text);
+    font-size: 13px;
+}
+
+kbd {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    font-family: inherit;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+/* FAQ */
+.faq {
+    margin-top: 40px;
+}
+
+.faq h2 {
+    font-size: 24px;
+    margin: 0 0 18px;
+}
+
+.faq details {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0;
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+
+.faq summary {
+    cursor: pointer;
+    padding: 16px 18px;
+    font-weight: 700;
+    font-size: 15px;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.faq summary::-webkit-details-marker { display: none; }
+
+.faq summary::after {
+    content: "+";
+    font-size: 20px;
+    color: var(--accent);
+    flex-shrink: 0;
+}
+
+.faq details[open] summary::after { content: "–"; }
+
+.faq .answer {
+    padding: 0 18px 16px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    padding: 30px 15px;
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+}
+
+@media (max-width: 560px) {
+    main { padding: 32px 16px 60px; }
+    .steps li { padding-left: 66px; }
+    .steps li::before { left: 16px; width: 34px; height: 34px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <button class="menu-button" id="menuButton" type="button"
+            aria-label="Menü öffnen" aria-expanded="false">☰</button>
+    <a class="logo" href="/">FKG<span>.</span>STUDENTS</a>
+</header>
+
+<main>
+    <div class="eyebrow">FKG Students</div>
+    <h1>App installieren</h1>
+    <p class="intro">
+        Hol dir FKG Students als App auf dein Gerät – kostenlos, ohne App-Store
+        und ohne Anmeldung. Die App liegt dann wie eine normale App auf deinem
+        Startbildschirm und öffnet sich ohne Browser-Leiste.
+    </p>
+
+    <!-- Aktions-Karte: passt sich dem Gerät an -->
+    <section class="action-card" id="actionCard">
+        <h2 id="actionTitle">📲 Direkt installieren</h2>
+        <p id="actionText">
+            Dein Browser kann die App direkt installieren. Klicke einfach auf den Knopf.
+        </p>
+        <button class="big-install" id="bigInstall" type="button" hidden>
+            ⬇️ Jetzt installieren
+        </button>
+        <div class="install-status" id="installStatus" role="status"></div>
+        <div class="device-note" id="deviceNote" hidden></div>
+    </section>
+
+    <!-- Vorteile -->
+    <section class="benefits" aria-label="Vorteile der App">
+        <div class="benefit">
+            <div class="icon">🏠</div>
+            <h3>Eigenes Icon</h3>
+            <p>Das Puzzle-Logo liegt direkt auf deinem Startbildschirm.</p>
+        </div>
+        <div class="benefit">
+            <div class="icon">⚡</div>
+            <h3>Schneller start</h3>
+            <p>Öffnet sich sofort, ohne Browser-Leiste und ohne Tippen einer Adresse.</p>
+        </div>
+        <div class="benefit">
+            <div class="icon">📶</div>
+            <h3>Auch offline</h3>
+            <p>Bereits besuchte Seiten funktionieren auch ohne Internet.</p>
+        </div>
+        <div class="benefit">
+            <div class="icon">🆓</div>
+            <h3>Kostenlos</h3>
+            <p>Kein App-Store, kein Konto, keine Gebühren.</p>
+        </div>
+    </section>
+
+    <!-- Plattform-Tabs -->
+    <div class="tabs" role="tablist" aria-label="Plattform wählen">
+        <button class="tab" id="tab-android" role="tab" aria-controls="guide-android" data-guide="android">🤖 Android</button>
+        <button class="tab" id="tab-ios" role="tab" aria-controls="guide-ios" data-guide="ios">🍎 iPhone / iPad</button>
+        <button class="tab" id="tab-desktop" role="tab" aria-controls="guide-desktop" data-guide="desktop">💻 Computer</button>
+    </div>
+
+    <!-- ANDROID -->
+    <section class="guide" id="guide-android" role="tabpanel" aria-labelledby="tab-android">
+        <div class="guide-head">
+            <div class="badge">🤖</div>
+            <div>
+                <h2>Android</h2>
+                <div class="sub">Chrome, Samsung Internet &amp; andere Browser</div>
+            </div>
+        </div>
+        <p class="guide-intro">
+            Am einfachsten geht es mit <strong>Chrome</strong>. Du kannst entweder
+            den Knopf oben auf dieser Seite nutzen oder den Weg über das Browser-Menü gehen.
+        </p>
+
+        <ol class="steps">
+            <li>
+                <h3>Seite in Chrome öffnen</h3>
+                <p>Öffne <kbd>fkgstudents.dpdns.org</kbd> im Browser Chrome.</p>
+            </li>
+            <li>
+                <h3>Installations-Knopf drücken</h3>
+                <p>
+                    Tippe oben auf dieser Seite auf <kbd>⬇️ Jetzt installieren</kbd>.
+                    Falls der Knopf nicht da ist, gehe weiter mit Schritt 3.
+                </p>
+                <span class="hint">
+                    Alternativ: Öffne das Menü oben links (☰) und tippe auf
+                    „📱 App installieren".
+                </span>
+            </li>
+            <li>
+                <h3>Über das Browser-Menü (falls nötig)</h3>
+                <p>
+                    Tippe in Chrome oben rechts auf die drei Punkte <kbd>⋮</kbd> und
+                    wähle <kbd>App installieren</kbd> oder
+                    <kbd>Zum Startbildschirm hinzufügen</kbd>.
+                </p>
+            </li>
+            <li>
+                <h3>Bestätigen</h3>
+                <p>
+                    Es erscheint ein kleines Fenster. Tippe auf <kbd>Installieren</kbd>.
+                    Nach wenigen Sekunden liegt das FKG-Icon auf deinem Startbildschirm.
+                </p>
+            </li>
+            <li>
+                <h3>Fertig 🎉</h3>
+                <p>
+                    Tippe das neue Icon an – die App öffnet sich wie eine normale App,
+                    ohne Browser-Leiste.
+                </p>
+            </li>
+        </ol>
+    </section>
+
+    <!-- iOS -->
+    <section class="guide" id="guide-ios" role="tabpanel" aria-labelledby="tab-ios">
+        <div class="guide-head">
+            <div class="badge">🍎</div>
+            <div>
+                <h2>iPhone / iPad</h2>
+                <div class="sub">Mit dem Safari-Browser</div>
+            </div>
+        </div>
+        <p class="guide-intro">
+            Auf dem iPhone und iPad funktioniert die Installation nur über
+            <strong>Safari</strong> (den blauen Kompass-Browser). In Chrome oder
+            anderen Browsern auf dem iPhone gibt es diese Funktion nicht.
+        </p>
+
+        <ol class="steps">
+            <li>
+                <h3>Safari öffnen</h3>
+                <p>
+                    Öffne die App <strong>Safari</strong> und gehe zu
+                    <kbd>fkgstudents.dpdns.org</kbd>.
+                </p>
+                <span class="hint">
+                    Wichtig: Benutze wirklich Safari, nicht Chrome. Sonst fehlt der
+                    nächste Knopf.
+                </span>
+            </li>
+            <li>
+                <h3>Teilen-Symbol antippen</h3>
+                <p>
+                    Tippe unten in der Leiste auf das <strong>Teilen-Symbol</strong>:
+                    ein Viereck mit einem Pfeil nach oben
+                    <span aria-hidden="true">⬆️</span>.
+                </p>
+                <span class="hint">
+                    Beim iPad liegt das Symbol oben rechts, beim iPhone unten in der Mitte.
+                </span>
+            </li>
+            <li>
+                <h3>„Zum Home-Bildschirm" wählen</h3>
+                <p>
+                    Es öffnet sich eine Liste. Scrolle etwas nach unten und tippe auf
+                    <kbd>Zum Home-Bildschirm</kbd> (manchmal auch
+                    <kbd>Home-Bildschirm hinzufügen</kbd>).
+                </p>
+            </li>
+            <li>
+                <h3>Namen prüfen &amp; hinzufügen</h3>
+                <p>
+                    Oben kannst du den Namen ändern (z.&nbsp;B. „FKG Students").
+                    Tippe dann oben rechts auf <kbd>Hinzufügen</kbd>.
+                </p>
+            </li>
+            <li>
+                <h3>Fertig 🎉</h3>
+                <p>
+                    Das FKG-Icon liegt jetzt auf deinem Home-Bildschirm. Tippe es an –
+                    die App startet im Vollbild, ohne Safari-Leiste.
+                </p>
+            </li>
+        </ol>
+    </section>
+
+    <!-- DESKTOP -->
+    <section class="guide" id="guide-desktop" role="tabpanel" aria-labelledby="tab-desktop">
+        <div class="guide-head">
+            <div class="badge">💻</div>
+            <div>
+                <h2>Computer</h2>
+                <div class="sub">Windows, Mac &amp; Linux – Chrome oder Edge</div>
+            </div>
+        </div>
+        <p class="guide-intro">
+            Auch am Computer kannst du FKG Students als App installieren. Sie öffnet
+            sich dann in einem eigenen Fenster und lässt sich wie ein Programm starten.
+        </p>
+
+        <ol class="steps">
+            <li>
+                <h3>Seite in Chrome oder Edge öffnen</h3>
+                <p>Öffne <kbd>fkgstudents.dpdns.org</kbd> in Chrome oder Microsoft Edge.</p>
+            </li>
+            <li>
+                <h3>Installations-Symbol in der Adressleiste</h3>
+                <p>
+                    Rechts in der Adressleiste erscheint ein kleines Symbol
+                    (ein Bildschirm mit Pfeil oder ein <kbd>+</kbd>). Klicke darauf.
+                </p>
+                <span class="hint">
+                    Alternativ: Klicke oben auf dieser Seite auf
+                    <kbd>⬇️ Jetzt installieren</kbd>, falls der Knopf angezeigt wird.
+                </span>
+            </li>
+            <li>
+                <h3>Bestätigen</h3>
+                <p>
+                    Klicke im kleinen Fenster auf <kbd>Installieren</kbd>.
+                </p>
+            </li>
+            <li>
+                <h3>Fertig 🎉</h3>
+                <p>
+                    Die App öffnet sich in einem eigenen Fenster. Du findest sie auch
+                    im Startmenü (Windows) bzw. Launchpad (Mac) und kannst sie an die
+                    Taskleiste / das Dock heften.
+                </p>
+            </li>
+        </ol>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq">
+        <h2>Häufige Fragen</h2>
+
+        <details>
+            <summary>Der „Jetzt installieren"-Knopf wird nicht angezeigt. Was tun?</summary>
+            <div class="answer">
+                Das liegt meist am Browser. Auf dem <strong>iPhone</strong> funktioniert
+                die Installation nur über Safari – folge dann der iPhone-Anleitung oben.
+                Auf <strong>Android</strong> nutze am besten Chrome und gehe über das
+                Browser-Menü (⋮ → „App installieren"). Manche Browser (z.&nbsp;B. Firefox
+                am Computer) unterstützen die direkte Installation nicht.
+            </div>
+        </details>
+
+        <details>
+            <summary>Muss ich etwas bezahlen oder ein Konto anlegen?</summary>
+            <div class="answer">
+                Nein. Die Installation ist komplett kostenlos und du brauchst weder
+                ein App-Store-Konto noch eine Anmeldung.
+            </div>
+        </details>
+
+        <details>
+            <summary>Was ist der Unterschied zur normalen Website?</summary>
+            <div class="answer">
+                Die App ist die gleiche Website – nur ohne Browser-Leiste, mit eigenem
+                Icon auf dem Startbildschirm und schnellerem Start. Bereits besuchte
+                Seiten sind zwischengespeichert und gehen auch offline.
+            </div>
+        </details>
+
+        <details>
+            <summary>Wie entferne ich die App wieder?</summary>
+            <div class="answer">
+                Halte das Icon auf dem Startbildschirm gedrückt und wähle
+                „Entfernen" / „App löschen" – genau wie bei jeder anderen App.
+                Am Computer kannst du sie über das App-Menü deinstallieren.
+            </div>
+        </details>
+
+        <details>
+            <summary>Werden meine Einstellungen (Farben, Klasse) übernommen?</summary>
+            <div class="answer">
+                Ja. Deine persönlichen Einstellungen und deine gemerkte Klasse werden
+                auf dem Gerät gespeichert und sind in der App weiterhin da.
+            </div>
+        </details>
+    </section>
+</main>
+
+<footer>
+    FKG Students · App installieren
+    <div class="footer-legal">
+        <a href="/Impressum/">Impressum</a><span class="sep">·</span><a href="/Datenschutz/">Datenschutz</a>
+    </div>
+</footer>
+
+<script src="/assets/navigation.js"></script>
+
+<script>
+(() => {
+    "use strict";
+
+    const tabs = [...document.querySelectorAll(".tab")];
+    const guides = {
+        android: document.getElementById("guide-android"),
+        ios: document.getElementById("guide-ios"),
+        desktop: document.getElementById("guide-desktop")
+    };
+
+    function showGuide(name) {
+        tabs.forEach(tab => {
+            const active = tab.dataset.guide === name;
+            tab.classList.toggle("active", active);
+            tab.setAttribute("aria-selected", String(active));
+        });
+        Object.entries(guides).forEach(([key, el]) => {
+            el.classList.toggle("active", key === name);
+        });
+    }
+
+    tabs.forEach(tab => {
+        tab.addEventListener("click", () => showGuide(tab.dataset.guide));
+    });
+
+    // Gerät erkennen und passende Anleitung vorauswählen.
+    const api = window.FKGInstall;
+    const isIos = api ? api.isIos() : /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isAndroid = api ? api.isAndroid() : /android/i.test(navigator.userAgent);
+
+    let detected = "desktop";
+    if (isIos) detected = "ios";
+    else if (isAndroid) detected = "android";
+    showGuide(detected);
+
+    // Aktions-Karte oben an Gerät / Installationsmöglichkeit anpassen.
+    const actionTitle = document.getElementById("actionTitle");
+    const actionText = document.getElementById("actionText");
+    const bigInstall = document.getElementById("bigInstall");
+    const installStatus = document.getElementById("installStatus");
+    const deviceNote = document.getElementById("deviceNote");
+
+    const deviceNames = { ios: "iPhone / iPad", android: "Android", desktop: "Computer" };
+    deviceNote.hidden = false;
+    deviceNote.textContent = "🔎 Erkanntes Gerät: " + deviceNames[detected] +
+        " – passende Anleitung ist unten ausgewählt.";
+
+    function refreshAction() {
+        const standalone = api ? api.isStandalone() : false;
+        const canPrompt = api ? api.canPrompt() : false;
+
+        if (standalone) {
+            actionTitle.textContent = "✅ App ist bereits installiert";
+            actionText.textContent =
+                "Du nutzt FKG Students bereits als App. Alles eingerichtet!";
+            bigInstall.hidden = true;
+            installStatus.textContent = "";
+            return;
+        }
+
+        if (canPrompt) {
+            actionTitle.textContent = "📲 Direkt installieren";
+            actionText.textContent =
+                "Dein Browser kann die App direkt installieren. Klicke einfach auf den Knopf.";
+            bigInstall.hidden = false;
+            installStatus.textContent = "";
+            installStatus.className = "install-status";
+            return;
+        }
+
+        bigInstall.hidden = true;
+
+        if (isIos) {
+            actionTitle.textContent = "🍎 Installation über Safari";
+            actionText.textContent =
+                "Auf dem iPhone/iPad geht es über das Teilen-Symbol in Safari. " +
+                "Die Schritte stehen unten in der iPhone-Anleitung.";
+        } else {
+            actionTitle.textContent = "📖 Anleitung unten folgen";
+            actionText.textContent =
+                "Dein Browser bietet keine Direkt-Installation an. Nutze die " +
+                "Schritt-für-Schritt-Anleitung unten für dein Gerät.";
+        }
+    }
+
+    bigInstall.addEventListener("click", async () => {
+        if (!api) return;
+        bigInstall.disabled = true;
+        installStatus.className = "install-status";
+        installStatus.textContent = "Installations-Dialog wird geöffnet ...";
+
+        const outcome = await api.prompt();
+
+        bigInstall.disabled = false;
+
+        if (outcome === "accepted") {
+            installStatus.className = "install-status ok";
+            installStatus.textContent = "🎉 Installiert! Du findest die App jetzt auf deinem Startbildschirm.";
+        } else if (outcome === "dismissed") {
+            installStatus.textContent =
+                "Installation abgebrochen. Du kannst es später jederzeit erneut versuchen.";
+        } else {
+            installStatus.textContent =
+                "Der Dialog konnte nicht geöffnet werden. Nutze die Anleitung unten.";
+        }
+
+        refreshAction();
+    });
+
+    window.addEventListener("fkg-install-change", refreshAction);
+    window.addEventListener("appinstalled", () => {
+        installStatus.className = "install-status ok";
+        installStatus.textContent = "🎉 Installiert! Du findest die App jetzt auf deinem Startbildschirm.";
+        refreshAction();
+    });
+
+    refreshAction();
+})();
+</script>
+
+</body>
+</html>
