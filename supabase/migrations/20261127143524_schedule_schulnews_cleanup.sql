@@ -1,5 +1,5 @@
 -- Cronjob: ruft alle 15 Minuten die Edge Function "schoolnews-cleanup"
--- auf, die abgelaufene Schuelerzeitungs-Beitraege loescht.
+-- auf, die abgelaufene Spicker-Beitraege loescht.
 -- Voraussetzung: Vault-Secret "schulnews_cleanup_secret" und das
 -- gleichnamige Edge-Function-Secret existieren (siehe README.md).
 

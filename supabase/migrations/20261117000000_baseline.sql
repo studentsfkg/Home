@@ -87,7 +87,7 @@ alter table public.schoolnews_articles enable row level security;
 -- Funktionen
 -- ---------------------------------------------------------------------
 
--- Rollenprüfung für die Schülerzeitung (bewusst NICHT security definer;
+-- Rollenprüfung für die Spicker (bewusst NICHT security definer;
 -- verlässt sich auf die SELECT-Policy von schulnews_editors).
 create or replace function public.is_schulnews_editor()
 returns boolean
@@ -238,7 +238,7 @@ to authenticated
 using ((select auth.uid()) = '585afdaa-3699-417f-a13d-4d4f22d62874'::uuid);
 
 -- ---------------------------------------------------------------------
--- Policies: Schülerzeitung
+-- Policies: Spicker
 -- (Die INSERT-Policy kommt per Migration 20261127192208;
 --  die öffentliche SELECT-Policy wird per Migration 20261201120911
 --  um expires_at erweitert.)

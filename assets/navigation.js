@@ -105,7 +105,7 @@
         { label: "Stundenpläne", url: "/Schulleben/Stundenpl%C3%A4ne/" },
         { label: "Mensaplan", url: "/Schulleben/Mensa/" },
         { label: "Fundsachen", url: "/Schulleben/Fundsachen/" },
-        { label: "Schülerzeitung", url: "/Sch%C3%BClerzeitung/" }
+        { label: "Spicker", url: "/Spicker/" }
       ]
     }
   ];
