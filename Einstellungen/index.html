@@ -38,6 +38,20 @@ header a {
 
 header span { color: var(--accent); }
 
+.menu-button {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+}
+
+footer {
+  padding: 25px 20px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  text-align: center;
+  font-size: 12px;
+}
+
 main {
   width: min(850px, 100%);
   margin: auto;
@@ -194,6 +208,8 @@ input[type="color"] {
 
 <body>
 <header>
+  <button class="menu-button" id="menuButton" type="button"
+          aria-label="Menü öffnen" aria-expanded="false">☰</button>
   <a href="/">FKG<span>.</span>STUDENTS</a>
 </header>
 
@@ -279,6 +295,13 @@ input[type="color"] {
 
   <div class="status" id="status" aria-live="polite"></div>
 </main>
+
+<footer>
+  FKG Students · Einstellungen
+  <div class="footer-legal">
+    <a href="/Impressum/">Impressum</a><span class="sep">·</span><a href="/Datenschutz/">Datenschutz</a>
+  </div>
+</footer>
 
 <script>
 (() => {
