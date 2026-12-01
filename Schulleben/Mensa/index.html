@@ -113,6 +113,24 @@ h1 {
   background: var(--panel-hover);
 }
 
+.day-card.today {
+  border-color: var(--user-accent, var(--blue));
+  box-shadow: 0 0 0 1px var(--user-accent, var(--blue));
+}
+
+.today-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--user-accent, var(--blue));
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  vertical-align: middle;
+}
+
 .food-icon {
   width: 75px;
   height: 75px;
@@ -237,6 +255,29 @@ footer {
   </div>
 </footer>
 
+<script>
+// Heutigen Wochentag im Mensaplan markieren (nur Mo–Fr).
+(() => {
+  const dayNames = [
+    "Sonntag", "Montag", "Dienstag", "Mittwoch",
+    "Donnerstag", "Freitag", "Samstag"
+  ];
+  const today = dayNames[new Date().getDay()];
+
+  document.querySelectorAll(".day-card").forEach(card => {
+    const nameEl = card.querySelector(".day-name");
+    if (!nameEl || nameEl.textContent.trim() !== today) return;
+
+    card.classList.add("today");
+    card.setAttribute("aria-current", "date");
+
+    const badge = document.createElement("span");
+    badge.className = "today-badge";
+    badge.textContent = "Heute";
+    nameEl.appendChild(badge);
+  });
+})();
+</script>
 <script src="/assets/navigation.js"></script>
 </body>
 </html>
