@@ -1,9 +1,10 @@
 
-const CACHE_NAME = "fkg-students-v8";
+const CACHE_NAME = "fkg-students-v9";
 
 const APP_FILES = [
   "/",
   "/offline.html",
+  "/Installation/",
   "/manifest.webmanifest",
   "/assets/navigation.js",
   "/assets/theme.js",

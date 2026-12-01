@@ -20,11 +20,41 @@
     return (iDevice || iPadOs) && !window.MSStream;
   }
 
+  function fkgIsAndroid() {
+    return /android/i.test(window.navigator.userAgent || "");
+  }
+
   function updateInstallBox() {
     const box = document.querySelector(".fkg-sidebar-install");
-    if (!box) return;
-    box.hidden = fkgIsStandalone() || !(deferredInstallPrompt || fkgIsIos());
+    if (box) {
+      box.hidden = fkgIsStandalone() || !(deferredInstallPrompt || fkgIsIos());
+    }
+    // Andere Seiten (z. B. /Installation/) können auf Änderungen reagieren.
+    window.dispatchEvent(new CustomEvent("fkg-install-change"));
   }
+
+  // Gemeinsame Install-API für Sidebar und Anleitungsseite.
+  window.FKGInstall = {
+    isStandalone: fkgIsStandalone,
+    isIos: fkgIsIos,
+    isAndroid: fkgIsAndroid,
+    canPrompt: () => !!deferredInstallPrompt,
+    async prompt() {
+      if (!deferredInstallPrompt) return null;
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      try {
+        promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        updateInstallBox();
+        return choice ? choice.outcome : null;
+      } catch (error) {
+        console.error("FKG Students: Installation nicht möglich.", error);
+        updateInstallBox();
+        return null;
+      }
+    }
+  };
 
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
@@ -169,6 +199,8 @@
       .fkg-install-button:hover{background:rgba(255,255,255,.08)}
       .fkg-install-hint{margin-top:10px;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,.06);color:#a0a9bd;font-size:12px;line-height:1.6}
       .fkg-install-hint[hidden]{display:none}
+      .fkg-install-guide{display:block;margin-top:10px;padding:8px 12px;color:#a0a9bd;text-decoration:none;font-size:12px;border-radius:8px}
+      .fkg-install-guide:hover{background:rgba(255,255,255,.08)}
       .fkg-sidebar-extra{margin-top:25px;padding-top:18px;border-top:1px solid rgba(255,255,255,.09)}
       .fkg-sidebar-extra a{color:var(--user-accent,#8eb3ff);font-weight:650}
       .fkg-sidebar-contact{margin-top:auto;padding-top:22px;border-top:1px solid rgba(255,255,255,.09);color:#a0a9bd;font-size:12px;line-height:1.7}
@@ -229,8 +261,10 @@
           Auf dem iPhone/iPad: Tippe in Safari unten auf das Teilen-Symbol
           (Viereck mit Pfeil nach oben) und dann auf „Zum Home-Bildschirm".
         </div>
+        <a class="fkg-install-guide" href="/Installation/">📖 Ausführliche Anleitung</a>
       </div>
       <div class="fkg-sidebar-extra">
+        <a href="/Installation/">📲 App installieren</a>
         <a href="/Einstellungen/">⚙ Persönliche Einstellungen</a>
       </div>
       <div class="fkg-sidebar-legal">
@@ -252,20 +286,10 @@
 
     installButton.addEventListener("click", async () => {
       if (deferredInstallPrompt) {
-        const promptEvent = deferredInstallPrompt;
-        deferredInstallPrompt = null;
-
-        try {
-          promptEvent.prompt();
-          const choice = await promptEvent.userChoice;
-          if (choice && choice.outcome === "accepted") {
-            installBox.hidden = true;
-          }
-        } catch (error) {
-          console.error("FKG Students: Installation nicht möglich.", error);
+        const outcome = await window.FKGInstall.prompt();
+        if (outcome === "accepted") {
+          installBox.hidden = true;
         }
-
-        updateInstallBox();
       } else if (fkgIsIos()) {
         // iOS hat keinen Install-Dialog – Anleitung aufklappen.
         installHint.hidden = !installHint.hidden;
