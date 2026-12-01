@@ -94,7 +94,10 @@
       header{display:flex !important;align-items:center !important;gap:16px !important;height:72px !important;min-height:72px !important;padding:0 20px !important;box-sizing:border-box !important}
       header .header-inner{display:flex !important;align-items:center !important;gap:16px !important;width:100% !important;max-width:none !important;height:100% !important;min-height:0 !important;margin:0 !important;padding:0 !important}
       .menu-button{order:-1 !important;flex:0 0 42px !important;width:42px !important;height:42px !important;min-width:42px !important;padding:0 !important;margin:0 !important;display:grid !important;place-content:center !important;gap:5px;font-size:22px !important;line-height:1 !important;border-radius:12px !important;cursor:pointer}
-      header .header-tag,header .header-info,header .header-small,header .small{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      /* LOGO OBEN RECHTS: Bild über "FKG Students" – auf jeder Seite gleich */
+      .fkg-header-brand{margin-left:auto;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--muted,#a4b0c7);line-height:1}
+      .fkg-header-brand img{width:34px;height:34px;object-fit:contain;display:block}
+      .fkg-header-brand span{font-size:10px;font-weight:700;letter-spacing:.3px;white-space:nowrap}
 
       /* IMPRESSUM & DATENSCHUTZ IM FOOTER: klar abgetrennt durch feine Linie */
       .footer-legal{width:min(420px,88%);margin:14px auto 18px;padding-top:12px;border-top:1px solid var(--border,rgba(140,160,200,.22));text-align:center;font-size:12px;color:var(--muted,#a4b0c7)}
@@ -133,6 +136,19 @@
       body.fkg-menu-open{overflow:hidden}
     `;
     document.head.appendChild(style);
+
+    // Logo oben rechts: icon-512.png über "FKG Students" – überall einheitlich
+    const header = document.querySelector("header");
+    if (header) {
+      const target = header.querySelector(".header-inner") || header;
+      target.querySelectorAll(".header-tag,.header-info,.header-small,.header-spacer,.small,.fkg-header-brand").forEach(el => el.remove());
+      const brand = document.createElement("a");
+      brand.className = "fkg-header-brand";
+      brand.href = "/";
+      brand.setAttribute("aria-label", "FKG Students – Startseite");
+      brand.innerHTML = '<img src="/assets/icon-512.png" alt="" width="34" height="34"><span>FKG Students</span>';
+      target.appendChild(brand);
+    }
 
     const sidebar = document.createElement("aside");
     sidebar.id = "fkg-sidebar";
