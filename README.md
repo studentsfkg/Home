@@ -12,7 +12,7 @@ ein inoffizielles Schülerprojekt. Live: **https://fkgstudents.dpdns.org**
 | Stundenpläne | Wochenpläne pro Klasse (Daten: `stundenplaene.json`) |
 | Mensaplan | Wochenangebot der Mensa (noch fest im HTML) |
 | Fundsachen | Fundmeldungen mit Foto, Moderation, öffentliche Fundgrube |
-| Schülerzeitung | Beiträge mit Redaktionssystem, automatischem Ablauf |
+| Spicker | Beiträge mit Redaktionssystem, automatischem Ablauf |
 | Einstellungen | Persönliches Design (Farben, Schriftgröße, …) |
 | Impressum / Datenschutz | Rechtliche Seiten – **Platzhalter noch ausfüllen!** |
 
@@ -50,7 +50,7 @@ Alle über den Hash `#admin` auf der jeweiligen Seite erreichbar:
 
 - `/Streitschlichter/Kontakt/#admin` – Posteingang (Rolle: `message_admins`)
 - `/Schulleben/Fundsachen/#admin` – Fundmeldungen prüfen (Admin-UUID)
-- `/Sch%C3%BClerzeitung/#admin` – Redaktion (Rolle: `schulnews_editors`)
+- `/Spicker/#admin` – Redaktion (Rolle: `schulnews_editors`)
 
 Konten werden im Supabase-Dashboard angelegt (Signup ist deaktiviert).
 

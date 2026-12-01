@@ -12,7 +12,7 @@ supabase/
 ├── migrations/                  # SQL-Dateien in zeitlicher Reihenfolge
 │   ├── 20261117000000_baseline.sql   # Kern-Schema (nachträglich dokumentiert)
 │   ├── 20261127143508_...            # pg_cron + pg_net aktivieren
-│   ├── 20261127143524_...            # Cronjob Schülerzeitung-Cleanup
+│   ├── 20261127143524_...            # Cronjob Spicker-Cleanup
 │   ├── 20261127192208_...            # Nur Redakteure dürfen veröffentlichen
 │   ├── 20261201120911_...            # News: Ablauf sofort sichtbar + Limits
 │   ├── 20261201120917_...            # Fundgrube: Limits, Index, Upload-Regel
@@ -38,7 +38,7 @@ supabase/
 |---|---|---|
 | `fundgrube-public-images` | Signierte URLs für Fotos freigegebener Fundmeldungen; Batch (`item_ids`) und Einzelaufruf (`item_id`) | öffentlich, signiert aber nur `approved` + max. 90 Tage alte Meldungen |
 | `fundgrube-cleanup` | Löscht abgelehnte Meldungen (>14 Tage) samt Foto und verwaiste Fotos (>24 h) | Header `x-cleanup-secret` |
-| `schoolnews-cleanup` | Löscht abgelaufene Schülerzeitungs-Beiträge | Header `x-cleanup-secret` |
+| `schoolnews-cleanup` | Löscht abgelaufene Spicker-Beiträge | Header `x-cleanup-secret` |
 
 > **Hinweis:** `schoolnews-cleanup` wurde direkt im Dashboard erstellt;
 > der Quelltext liegt (noch) nicht in diesem Ordner. Bei Gelegenheit aus
@@ -52,7 +52,7 @@ und an **beiden** Stellen identisch hinterlegen:
 
 | Edge-Function-Secret | Vault-Secret | Verwendung |
 |---|---|---|
-| `SCHULNEWS_CLEANUP_SECRET` | `schulnews_cleanup_secret` | Schülerzeitung-Cleanup |
+| `SCHULNEWS_CLEANUP_SECRET` | `schulnews_cleanup_secret` | Spicker-Cleanup |
 | `FUNDGRUBE_CLEANUP_SECRET` | `fundgrube_cleanup_secret` | Fundgrube-Cleanup |
 
 Zusätzlich im Vault: `schulnews_project_url` (die Projekt-URL, wird von
