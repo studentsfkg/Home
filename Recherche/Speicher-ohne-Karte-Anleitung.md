@@ -31,11 +31,14 @@ ICH: 5. Brücken testen  →  6. Foto-Speicher einrichten  →  7. Uploads + Ver
 3. **Notier dir** (steht auf der Bucket-Seite):
    - den **Endpoint** (z. B. `s3.us-west-004.backblazeb2.com`)
    - den **„Friendly URL"-Host** (z. B. `f004.backblazeb2.com`)
-4. **„Application Keys" → „Add a New Application Key"**:
-   - Name: `fkg-agent`
-   - Allow access to: **nur den Bucket `fkg-students-fotos`**
-   - Permissions: **Read + Write + Delete + List** (alle ankreuzen)
-   - **„Create New Key"** → ⚠️ **notier `keyID` UND `applicationKey`** (der `applicationKey` wird **nur einmal** angezeigt!).
+4. Links **„Application Keys" → „Add a New Application Key"**:
+   - **Name of Key:** `fkg-agent`
+   - **Allow Access to Bucket(s):** deinen Bucket **`fkg-students-fotos`** auswählen (nicht „All")
+   - **Allow List All Bucket Names:** ✅ ankreuzen (nötig, damit die Brücke den Bucket auflisten kann)
+   - **Type of Access:** **Read and Write**
+   - **File name prefix** und **Duration:** leer lassen
+   - **„Create New Key"** → ⚠️ **notier `keyID` UND `applicationKey`** (der `applicationKey` wird **nur einmal** angezeigt – sofort kopieren!).
+   - Falls vorher nach einem **„Master Application Key"** gefragt wird: einmal „Generate New Master Application Key" klicken, dann den normalen Key wie oben anlegen.
 5. **CORS** (damit die Website die Bilder laden darf): Beim Bucket unter **„CORS Rules"** → „Share everything in this bucket with this one origin" → **`https://fkgstudents.dpdns.org`** eintragen.
 
 ### Schritt 2: MEGA (für Archiv/Backups) – ohne Karte
