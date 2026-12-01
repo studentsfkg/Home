@@ -1,0 +1,7 @@
+# Caddy holt sich automatisch ein HTTPS-Zertifikat (Let's Encrypt) für die Domain
+# und leitet alles an PocketBase weiter. Die Domain kommt aus der Umgebungsvariable PB_DOMAIN.
+
+{$PB_DOMAIN} {
+	encode gzip zstd
+	reverse_proxy pocketbase:8090
+}
