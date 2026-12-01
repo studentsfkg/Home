@@ -1,6 +1,42 @@
 (() => {
   "use strict";
 
+  // FKG STUDENTS – APP-INSTALLATION
+  // Der Browser meldet sich, wenn die Seite als App installiert werden kann.
+  // Wir merken uns das Angebot und zeigen erst dann den Install-Button.
+  let deferredInstallPrompt = null;
+
+  function fkgIsStandalone() {
+    return (
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true
+    );
+  }
+
+  function fkgIsIos() {
+    const ua = window.navigator.userAgent || "";
+    const iDevice = /iphone|ipad|ipod/i.test(ua);
+    const iPadOs = window.navigator.platform === "MacIntel" && window.navigator.maxTouchPoints > 1;
+    return (iDevice || iPadOs) && !window.MSStream;
+  }
+
+  function updateInstallBox() {
+    const box = document.querySelector(".fkg-sidebar-install");
+    if (!box) return;
+    box.hidden = fkgIsStandalone() || !(deferredInstallPrompt || fkgIsIos());
+  }
+
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    updateInstallBox();
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    updateInstallBox();
+  });
+
   // FKG STUDENTS – PWA-EINRICHTUNG
   if (!document.querySelector('link[rel="manifest"]')) {
     const manifest = document.createElement("link");
@@ -127,6 +163,12 @@
       .fkg-submenu a,.fkg-sidebar-extra a{display:block;padding:10px 12px;margin:3px 0;color:#a0a9bd;text-decoration:none;font-size:13px;border-radius:8px}
       .fkg-submenu a.active{color:var(--user-accent,#8eb3ff)}
       .fkg-submenu a::before{content:"↳";margin-right:9px;color:var(--user-accent,#6598ff)}
+      .fkg-sidebar-install{margin-top:25px;padding-top:18px;border-top:1px solid rgba(255,255,255,.09)}
+      .fkg-sidebar-install[hidden]{display:none}
+      .fkg-install-button{width:100%;padding:12px 13px;border:1px solid var(--user-accent,#6598ff);border-radius:9px;background:transparent;color:var(--user-accent,#8eb3ff);font:inherit;font-size:14px;font-weight:650;cursor:pointer;text-align:left}
+      .fkg-install-button:hover{background:rgba(255,255,255,.08)}
+      .fkg-install-hint{margin-top:10px;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,.06);color:#a0a9bd;font-size:12px;line-height:1.6}
+      .fkg-install-hint[hidden]{display:none}
       .fkg-sidebar-extra{margin-top:25px;padding-top:18px;border-top:1px solid rgba(255,255,255,.09)}
       .fkg-sidebar-extra a{color:var(--user-accent,#8eb3ff);font-weight:650}
       .fkg-sidebar-contact{margin-top:auto;padding-top:22px;border-top:1px solid rgba(255,255,255,.09);color:#a0a9bd;font-size:12px;line-height:1.7}
@@ -181,6 +223,13 @@
     });
 
     html += `
+      <div class="fkg-sidebar-install" hidden>
+        <button class="fkg-install-button" type="button">📱 App installieren</button>
+        <div class="fkg-install-hint" hidden>
+          Auf dem iPhone/iPad: Tippe in Safari unten auf das Teilen-Symbol
+          (Viereck mit Pfeil nach oben) und dann auf „Zum Home-Bildschirm".
+        </div>
+      </div>
       <div class="fkg-sidebar-extra">
         <a href="/Einstellungen/">⚙ Persönliche Einstellungen</a>
       </div>
@@ -195,6 +244,35 @@
 
     sidebar.innerHTML = html;
     document.body.append(overlay, sidebar);
+
+    // App-Install-Button verdrahten
+    const installBox = sidebar.querySelector(".fkg-sidebar-install");
+    const installButton = sidebar.querySelector(".fkg-install-button");
+    const installHint = sidebar.querySelector(".fkg-install-hint");
+
+    installButton.addEventListener("click", async () => {
+      if (deferredInstallPrompt) {
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+
+        try {
+          promptEvent.prompt();
+          const choice = await promptEvent.userChoice;
+          if (choice && choice.outcome === "accepted") {
+            installBox.hidden = true;
+          }
+        } catch (error) {
+          console.error("FKG Students: Installation nicht möglich.", error);
+        }
+
+        updateInstallBox();
+      } else if (fkgIsIos()) {
+        // iOS hat keinen Install-Dialog – Anleitung aufklappen.
+        installHint.hidden = !installHint.hidden;
+      }
+    });
+
+    updateInstallBox();
 
     const menuButton = document.getElementById("menuButton");
     function openMenu() {
