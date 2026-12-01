@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<title>Ferienkalender Bayern – FKG Students</title>
+<meta name="description" content="Alle Schulferien und unterrichtsfreien Tage in Bayern – mit Countdown bis zu den nächsten Ferien. Offizielle Termine des Kultusministeriums.">
+
+<script src="/assets/theme.js"></script>
+
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #0b1020;
+    --panel: #151f33;
+    --panel2: #202c42;
+    --text: #f5f7ff;
+    --muted: #a4b0c7;
+    --border: rgba(180,200,235,.16);
+    --accent: #79a7ff;
+    --green: #22c55e;
+    --yellow: #f5ca75;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+a { color: inherit; }
+
+header {
+    height: 72px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+}
+
+.logo { font-weight: 800; font-size: 19px; color: inherit; text-decoration: none; }
+.logo span { color: var(--accent); }
+
+.menu-button {
+    width: 42px; height: 42px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--panel2);
+    color: var(--text);
+    font-size: 22px;
+    cursor: pointer;
+}
+
+main {
+    width: min(900px, 100%);
+    margin: 0 auto;
+    padding: 45px 20px 70px;
+}
+
+.eyebrow {
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+h1 {
+    margin: 12px 0;
+    font-size: clamp(30px, 6vw, 44px);
+    letter-spacing: -1px;
+    line-height: 1.15;
+}
+
+.intro { color: var(--muted); max-width: 640px; margin: 0 0 28px; }
+
+/* Countdown */
+.countdown {
+    background: linear-gradient(135deg, var(--panel2), var(--panel));
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 32px;
+    display: flex;
+    gap: 22px;
+    align-items: center;
+}
+
+.countdown .big-icon {
+    font-size: 56px;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.countdown .cd-body { flex: 1; min-width: 0; }
+
+.countdown .cd-kicker {
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.countdown h2 {
+    margin: 6px 0 4px;
+    font-size: 26px;
+}
+
+.countdown .cd-dates { color: var(--muted); font-size: 14px; }
+
+.countdown .cd-status {
+    margin-top: 12px;
+    font-size: 17px;
+    font-weight: 750;
+}
+
+.countdown .cd-status.running { color: var(--green); }
+.countdown .cd-status.soon { color: var(--accent); }
+
+.countdown .cd-days {
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--accent);
+}
+
+.countdown .cd-days-label {
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+.countdown .cd-right {
+    text-align: center;
+    flex-shrink: 0;
+    padding-left: 22px;
+    border-left: 1px solid var(--border);
+}
+
+.progress {
+    margin-top: 14px;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.1);
+    overflow: hidden;
+}
+
+.progress > span {
+    display: block;
+    height: 100%;
+    background: var(--green);
+    border-radius: 999px;
+}
+
+/* Tabs */
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 22px;
+}
+
+.tab {
+    padding: 11px 18px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+}
+
+.tab:hover { background: var(--panel2); }
+
+.tab.active {
+    background: var(--user-accent, var(--accent));
+    border-color: transparent;
+    color: #ffffff;
+}
+
+/* Ferien-Karten */
+.ferien-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+}
+
+.ferien-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: transform .2s;
+}
+
+.ferien-card:hover { transform: translateY(-3px); }
+
+.ferien-card.past { opacity: .55; }
+
+.ferien-card.current {
+    border-color: var(--green);
+    box-shadow: 0 0 0 1px var(--green);
+}
+
+.ferien-card.next {
+    border-color: var(--user-accent, var(--accent));
+    box-shadow: 0 0 0 1px var(--user-accent, var(--accent));
+}
+
+.fc-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.fc-icon {
+    width: 52px; height: 52px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: rgba(121,167,255,.13);
+    font-size: 28px;
+}
+
+.fc-name { font-size: 17px; font-weight: 750; margin: 0; }
+
+.fc-type {
+    display: inline-block;
+    margin-top: 3px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: .5px;
+}
+
+.fc-dates { color: var(--text); font-size: 14px; }
+.fc-dates .arrow { color: var(--muted); margin: 0 6px; }
+
+.fc-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 6px;
+}
+
+.fc-duration { color: var(--muted); font-size: 13px; }
+
+.badge {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.badge.past { background: rgba(255,255,255,.08); color: var(--muted); }
+.badge.current { background: rgba(34,197,94,.18); color: var(--green); }
+.badge.next { background: var(--user-accent, var(--accent)); color: #ffffff; }
+.badge.upcoming { background: rgba(121,167,255,.14); color: var(--accent); }
+
+/* Hinweis / Quelle */
+.note {
+    margin-top: 30px;
+    padding: 18px 20px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    color: var(--muted);
+    background: var(--panel);
+    font-size: 13px;
+}
+
+.note a { color: var(--accent); }
+
+.empty {
+    color: var(--muted);
+    text-align: center;
+    padding: 40px 10px;
+}
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    padding: 30px 15px;
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+}
+
+@media (max-width: 600px) {
+    main { padding: 32px 16px 60px; }
+    .countdown { flex-direction: column; text-align: center; gap: 16px; }
+    .countdown .cd-right { border-left: 0; padding-left: 0; border-top: 1px solid var(--border); padding-top: 16px; }
+    .ferien-list { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <button class="menu-button" id="menuButton" type="button"
+            aria-label="Menü öffnen" aria-expanded="false">☰</button>
+    <a class="logo" href="/">FKG<span>.</span>STUDENTS</a>
+</header>
+
+<main>
+    <div class="eyebrow">Schulleben · Bayern</div>
+    <h1>Ferienkalender</h1>
+    <p class="intro">
+        Alle Schulferien und unterrichtsfreien Tage in Bayern – mit einem
+        Countdown bis zu den nächsten Ferien. Die Termine sind offiziell
+        vom Bayerischen Kultusministerium festgelegt.
+    </p>
+
+    <!-- Countdown -->
+    <section class="countdown" id="countdown" aria-live="polite">
+        <div class="big-icon" id="cdIcon">⏳</div>
+        <div class="cd-body">
+            <div class="cd-kicker" id="cdKicker">Ferien-Countdown</div>
+            <h2 id="cdName">Wird geladen ...</h2>
+            <div class="cd-dates" id="cdDates"></div>
+            <div class="cd-status" id="cdStatus"></div>
+            <div class="progress" id="cdProgress" hidden><span id="cdProgressBar"></span></div>
+        </div>
+        <div class="cd-right">
+            <div class="cd-days" id="cdDays">–</div>
+            <div class="cd-days-label" id="cdDaysLabel">Tage</div>
+        </div>
+    </section>
+
+    <!-- Schuljahr-Tabs -->
+    <div class="tabs" id="yearTabs" role="tablist" aria-label="Schuljahr wählen"></div>
+
+    <!-- Ferien-Liste -->
+    <div class="ferien-list" id="ferienList">
+        <div class="empty">Ferien werden geladen ...</div>
+    </div>
+
+    <!-- Hinweis -->
+    <div class="note" id="sourceNote">
+        <strong>Quelle:</strong> Bayerisches Staatsministerium für Unterricht und Kultus.
+        Berufsschulen und Heimschulen dürfen in geringem Umfang abweichen.
+        Gesetzliche Feiertage (z.&nbsp;B. Tag der Deutschen Einheit, Heilige Drei Könige)
+        kommen zusätzlich dazu.
+    </div>
+</main>
+
+<footer>
+    FKG Students · Schulleben · Ferienkalender Bayern
+    <div class="footer-legal">
+        <a href="/Impressum/">Impressum</a><span class="sep">·</span><a href="/Datenschutz/">Datenschutz</a>
+    </div>
+</footer>
+
+<script src="/assets/navigation.js"></script>
+
+<script>
+(() => {
+    "use strict";
+
+    const DAY = 86400000;
+    const listEl = document.getElementById("ferienList");
+    const tabsEl = document.getElementById("yearTabs");
+
+    let schuljahre = [];
+    let activeYear = 0;
+    let nextKey = null; // Schlüssel der nächsten Ferien (für Hervorhebung)
+
+    function parseDate(s) {
+        const [y, m, d] = s.split("-").map(Number);
+        return new Date(y, m - 1, d);
+    }
+
+    function today() {
+        const n = new Date();
+        return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    }
+
+    function daysBetween(a, b) {
+        return Math.round((b - a) / DAY);
+    }
+
+    function fmtLong(d) {
+        return d.toLocaleDateString("de-DE", {
+            weekday: "short", day: "numeric", month: "long", year: "numeric"
+        });
+    }
+
+    function statusOf(f, t) {
+        const s = parseDate(f.start), e = parseDate(f.ende);
+        if (e < t) return "past";
+        if (s <= t && t <= e) return "current";
+        return "upcoming";
+    }
+
+    function duration(f) {
+        return daysBetween(parseDate(f.start), parseDate(f.ende)) + 1;
+    }
+
+    function keyOf(yearIdx, f) {
+        return yearIdx + "|" + f.start;
+    }
+
+    // Alle Ferien durchgehen und die nächste (oder laufende) finden.
+    function findNext(t) {
+        let current = null;
+        let next = null;
+        schuljahre.forEach((sj, yi) => {
+            sj.ferien.forEach(f => {
+                const st = statusOf(f, t);
+                if (st === "current" && !current) current = { f, yi };
+                if (st === "upcoming") {
+                    if (!next || parseDate(f.start) < parseDate(next.f.start)) {
+                        next = { f, yi };
+                    }
+                }
+            });
+        });
+        return { current, next };
+    }
+
+    function renderCountdown(t) {
+        const { current, next } = findNext(t);
+        const cdIcon = document.getElementById("cdIcon");
+        const cdKicker = document.getElementById("cdKicker");
+        const cdName = document.getElementById("cdName");
+        const cdDates = document.getElementById("cdDates");
+        const cdStatus = document.getElementById("cdStatus");
+        const cdDays = document.getElementById("cdDays");
+        const cdDaysLabel = document.getElementById("cdDaysLabel");
+        const cdProgress = document.getElementById("cdProgress");
+        const cdProgressBar = document.getElementById("cdProgressBar");
+
+        if (current) {
+            const f = current.f;
+            const e = parseDate(f.ende);
+            const s = parseDate(f.start);
+            const remaining = daysBetween(t, e);
+            const total = daysBetween(s, e);
+            const gone = daysBetween(s, t);
+
+            cdIcon.textContent = f.icon || "🎉";
+            cdKicker.textContent = "Gerade Ferien";
+            cdName.textContent = f.name;
+            cdDates.textContent = fmtLong(s) + "  –  " + fmtLong(e);
+            cdStatus.className = "cd-status running";
+            cdStatus.textContent = remaining === 0
+                ? "🎉 Heute ist der letzte Ferientag!"
+                : "🎉 Genieße die Ferien!";
+            cdDays.textContent = remaining;
+            cdDaysLabel.textContent = remaining === 1 ? "Tag übrig" : "Tage übrig";
+            cdProgress.hidden = false;
+            cdProgressBar.style.width = (total > 0 ? Math.round((gone / total) * 100) : 100) + "%";
+            nextKey = null;
+            return current.yi;
+        }
+
+        if (next) {
+            const f = next.f;
+            const s = parseDate(f.start);
+            const e = parseDate(f.ende);
+            const until = daysBetween(t, s);
+
+            cdIcon.textContent = f.icon || "⏳";
+            cdKicker.textContent = "Nächste Ferien";
+            cdName.textContent = f.name;
+            cdDates.textContent = fmtLong(s) + "  –  " + fmtLong(e);
+            cdStatus.className = "cd-status soon";
+            cdStatus.textContent = until === 1 ? "⏳ Morgen geht es los!" : "⏳ Der Countdown läuft.";
+            cdDays.textContent = until;
+            cdDaysLabel.textContent = until === 1 ? "Tag noch" : "Tage noch";
+            cdProgress.hidden = true;
+            nextKey = keyOf(next.yi, f);
+            return next.yi;
+        }
+
+        cdIcon.textContent = "📅";
+        cdKicker.textContent = "Ferien-Countdown";
+        cdName.textContent = "Keine weiteren Ferien eingetragen";
+        cdDates.textContent = "";
+        cdStatus.textContent = "";
+        cdDays.textContent = "–";
+        cdDaysLabel.textContent = "";
+        cdProgress.hidden = true;
+        nextKey = null;
+        return 0;
+    }
+
+    function renderTabs() {
+        tabsEl.replaceChildren();
+        schuljahre.forEach((sj, yi) => {
+            const btn = document.createElement("button");
+            btn.className = "tab" + (yi === activeYear ? " active" : "");
+            btn.type = "button";
+            btn.setAttribute("role", "tab");
+            btn.setAttribute("aria-selected", String(yi === activeYear));
+            btn.textContent = sj.label;
+            btn.addEventListener("click", () => {
+                activeYear = yi;
+                renderTabs();
+                renderList();
+            });
+            tabsEl.appendChild(btn);
+        });
+    }
+
+    function renderList() {
+        const t = today();
+        const sj = schuljahre[activeYear];
+        listEl.replaceChildren();
+
+        if (!sj || !sj.ferien.length) {
+            const empty = document.createElement("div");
+            empty.className = "empty";
+            empty.textContent = "Für dieses Schuljahr sind keine Ferien eingetragen.";
+            listEl.appendChild(empty);
+            return;
+        }
+
+        const sorted = [...sj.ferien].sort((a, b) => parseDate(a.start) - parseDate(b.start));
+
+        sorted.forEach(f => {
+            const st = statusOf(f, t);
+            const isNext = nextKey === keyOf(activeYear, f);
+            const s = parseDate(f.start), e = parseDate(f.ende);
+
+            const card = document.createElement("article");
+            card.className = "ferien-card " + (st === "current" ? "current" : isNext ? "next" : st === "past" ? "past" : "");
+
+            const top = document.createElement("div");
+            top.className = "fc-top";
+            const icon = document.createElement("div");
+            icon.className = "fc-icon";
+            icon.textContent = f.icon || "📅";
+            const nameWrap = document.createElement("div");
+            const name = document.createElement("h3");
+            name.className = "fc-name";
+            name.textContent = f.name;
+            nameWrap.appendChild(name);
+            if (f.typ === "unterrichtsfrei") {
+                const type = document.createElement("span");
+                type.className = "fc-type";
+                type.textContent = "unterrichtsfrei";
+                nameWrap.appendChild(type);
+            }
+            top.append(icon, nameWrap);
+
+            const dates = document.createElement("div");
+            dates.className = "fc-dates";
+            if (f.start === f.ende) {
+                dates.textContent = fmtLong(s);
+            } else {
+                dates.innerHTML = "";
+                dates.append(fmtLong(s));
+                const arrow = document.createElement("span");
+                arrow.className = "arrow";
+                arrow.textContent = "–";
+                dates.append(arrow, fmtLong(e));
+            }
+
+            const meta = document.createElement("div");
+            meta.className = "fc-meta";
+            const dur = document.createElement("span");
+            dur.className = "fc-duration";
+            const d = duration(f);
+            dur.textContent = d === 1 ? "1 Tag" : d + " Tage";
+            const badge = document.createElement("span");
+            if (st === "current") {
+                badge.className = "badge current";
+                badge.textContent = "Läuft gerade";
+            } else if (isNext) {
+                badge.className = "badge next";
+                badge.textContent = "Als Nächstes";
+            } else if (st === "past") {
+                badge.className = "badge past";
+                badge.textContent = "Vorbei";
+            } else {
+                badge.className = "badge upcoming";
+                const until = daysBetween(t, s);
+                badge.textContent = "in " + until + (until === 1 ? " Tag" : " Tagen");
+            }
+            meta.append(dur, badge);
+
+            card.append(top, dates, meta);
+            listEl.appendChild(card);
+        });
+    }
+
+    async function load() {
+        try {
+            const res = await fetch("./ferien.json");
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const data = await res.json();
+            schuljahre = data.schuljahre || [];
+
+            if (!schuljahre.length) {
+                listEl.replaceChildren();
+                const empty = document.createElement("div");
+                empty.className = "empty";
+                empty.textContent = "Es sind aktuell keine Ferien eingetragen.";
+                listEl.appendChild(empty);
+                return;
+            }
+
+            const t = today();
+            const defaultYear = renderCountdown(t);
+            activeYear = defaultYear;
+            renderTabs();
+            renderList();
+
+            if (data.quellenUrl) {
+                const note = document.getElementById("sourceNote");
+                const link = document.createElement("a");
+                link.href = data.quellenUrl;
+                link.target = "_blank";
+                link.rel = "noopener";
+                link.textContent = "Offizielle Ferienordnung ansehen";
+                note.append(document.createElement("br"), link);
+            }
+        } catch (error) {
+            console.error("Ferien konnten nicht geladen werden:", error);
+            listEl.replaceChildren();
+            const empty = document.createElement("div");
+            empty.className = "empty";
+            empty.textContent = "Der Ferienkalender konnte nicht geladen werden. Bitte versuche es später erneut.";
+            listEl.appendChild(empty);
+            document.getElementById("cdName").textContent = "Nicht verfügbar";
+            document.getElementById("cdStatus").textContent = "";
+        }
+    }
+
+    load();
+})();
+</script>
+
+</body>
+</html>
