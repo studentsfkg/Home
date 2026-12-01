@@ -56,7 +56,7 @@ Konten werden im Supabase-Dashboard angelegt (Signup ist deaktiviert).
 
 ## Offene To-dos
 
-- [ ] Platzhalter in `Impressum/` und `Datenschutz/` durch echte Angaben
+- [x] Platzhalter in `Impressum/` und `Datenschutz/` durch echte Angaben
       ersetzen und die Warn-Kästen entfernen
 - [ ] Stundenpläne für weitere Klassen pflegen (aktuell nur 9a)
 - [ ] Mensaplan aus dem HTML in eine editierbare Datei/Tabelle auslagern
