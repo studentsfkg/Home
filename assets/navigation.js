@@ -90,6 +90,23 @@
     const style = document.createElement("style");
     style.id = "fkg-navigation-styles";
     style.textContent = `
+      /* EINHEITLICHER HEADER + BURGER: auf jeder Seite exakt gleiche Position */
+      header{display:flex !important;align-items:center !important;gap:16px !important;height:72px !important;min-height:72px !important;padding:0 20px !important;box-sizing:border-box !important}
+      header .header-inner{display:flex !important;align-items:center !important;gap:16px !important;width:100% !important;max-width:none !important;height:100% !important;min-height:0 !important;margin:0 !important;padding:0 !important}
+      .menu-button{order:-1 !important;flex:0 0 42px !important;width:42px !important;height:42px !important;min-width:42px !important;padding:0 !important;margin:0 !important;display:grid !important;place-content:center !important;gap:5px;font-size:22px !important;line-height:1 !important;border-radius:12px !important;cursor:pointer}
+      header .header-tag,header .header-info,header .header-small,header .small{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+      /* IMPRESSUM & DATENSCHUTZ IM FOOTER: klar abgetrennt durch feine Linie */
+      .footer-legal{width:min(420px,88%);margin:14px auto 18px;padding-top:12px;border-top:1px solid var(--border,rgba(140,160,200,.22));text-align:center;font-size:12px;color:var(--muted,#a4b0c7)}
+      .footer-legal a{color:inherit;text-decoration:none;opacity:.85}
+      .footer-legal a:hover{opacity:1;text-decoration:underline}
+      .footer-legal .sep{opacity:.5;margin:0 8px}
+
+      /* IMPRESSUM & DATENSCHUTZ IN DER SIDEBAR: eigener Block mit Linie */
+      .fkg-sidebar-legal{margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.09)}
+      .fkg-sidebar-legal a{display:block;padding:8px 12px;margin:3px 0;color:#a0a9bd;text-decoration:none;font-size:13px;border-radius:8px}
+      .fkg-sidebar-legal a:hover{background:rgba(255,255,255,.08)}
+
       #fkg-sidebar{position:fixed;top:0;left:0;width:290px;max-width:85vw;height:100vh;height:100dvh;padding:25px 20px;background:var(--user-background,#151a27);color:var(--text,#f4f6fc);border-right:1px solid rgba(255,255,255,.09);z-index:10001;transform:translateX(-105%);transition:transform .3s ease;overflow-y:auto;visibility:hidden;display:flex;flex-direction:column;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-sizing:border-box}
       #fkg-sidebar.open{transform:translateX(0);visibility:visible}
       #fkg-sidebar *{box-sizing:border-box}
@@ -150,6 +167,8 @@
     html += `
       <div class="fkg-sidebar-extra">
         <a href="/Einstellungen/">⚙ Persönliche Einstellungen</a>
+      </div>
+      <div class="fkg-sidebar-legal">
         <a href="/Impressum/">📄 Impressum</a>
         <a href="/Datenschutz/">🔒 Datenschutz</a>
       </div>
