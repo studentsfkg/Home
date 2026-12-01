@@ -4,6 +4,18 @@
 **Für:** FKG Students (Schüler-Website, bisher Supabase als Backend)
 **Auftrag:** Einen Dienst finden, der (1) mit Supabase vergleichbar ist, (2) mindestens 20 GB kostenlosen Speicher hat und (3) mir vollen Zugriff gibt.
 
+> ## ✅ UPDATE – Entscheidung (ohne Kreditkarte)
+> Der Nutzer hat **keine Kreditkarte**. Damit fällt **Oracle Cloud** (Platz 1 unten) raus, denn Oracle verlangt eine Karte zur Identitäts-Prüfung. Auch **Tebi** und **Storj** fallen raus (Karte bzw. nur Testzeit).
+>
+> **Gewählt wurde die Kombination (30 GB gratis, ohne Karte):**
+> - **Backblaze B2 (10 GB)** für **Fotos** – keine Karte, direkte Bild-URLs, gratis Traffic (30 GB/Monat, mit Cloudflare unbegrenzt).
+> - **MEGA (20 GB)** für **Archiv/Backups** – keine Karte, Zugriff über MEGAcmd.
+> - **Supabase** bleibt für **Datenbank + Login** (Arena-Connector, voller Zugriff).
+>
+> **Umsetzung:** zwei GitHub-Brücken (`.github/workflows/b2-storage.yml` + `mega-storage.yml`) geben dem Agenten vollen Zugriff. Anleitung: **`Recherche/Speicher-ohne-Karte-Anleitung.md`**. Technik: **`backend/storage/README.md`**.
+>
+> Der Oracle-Aufbau unten bleibt nur als Referenz, falls später doch eine Karte verfügbar ist.
+
 ---
 
 ## ⚡ Die wichtigste Erkenntnis zuerst (Kurzfassung)
