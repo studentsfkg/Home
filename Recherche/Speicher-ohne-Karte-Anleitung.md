@@ -1,7 +1,7 @@
 # 🗂️ Anleitung: 30 GB Gratis-Speicher OHNE Kreditkarte (B2 + MEGA)
 
 **Ziel:** Viel kostenloser Speicher für deine Schul-Website – **ganz ohne Kreditkarte**:
-- **Backblaze B2 (10 GB)** → für **Fotos** (schnell, direkte Bild-Links)
+- **Backblaze B2 (10 GB)** → für **Fotos** (schnell, sichere Bild-Links)
 - **MEGA (20 GB)** → für **Archiv & Backups** (großer Tresor)
 - **Supabase** bleibt für **Datenbank + Login** (hast du schon, habe ich vollen Zugriff)
 
@@ -22,16 +22,18 @@ ICH: 5. Brücken testen  →  6. Foto-Speicher einrichten  →  7. Uploads + Ver
 
 ### Schritt 1: Backblaze B2 (für Fotos) – ohne Karte
 1. Geh auf **https://www.backblaze.com/sign-up/cloud-storage** → E-Mail + Passwort → Konto anlegen. **Keine Kreditkarte nötig.** Bestätige die E-Mail.
-2. Im B2-Dashboard: **„Buckets" → „Create a Bucket"**:
-   - Name: **`fkg-fotos`** (muss weltweit einmalig sein – falls vergeben, nimm `fkg-fotos-2026` o. ä.)
-   - Files in Bucket: **Public** (damit Bilder angezeigt werden können)
-   - Rest auf Standard lassen → **„Create a Bucket"**.
+2. Im B2-Dashboard: links **„Buckets" → „Create a Bucket"**:
+   - **Bucket Unique Name:** **`fkg-students-fotos`** (muss weltweit einmalig sein – falls vergeben, häng eine Zahl an, z. B. `fkg-students-fotos-2`)
+   - **Files in Bucket:** ⚠️ **Private** (NICHT Public! „Public" verlangt eine Karte/kleine Gebühr. „Private" ist gratis ohne Karte – ich zeige die Fotos später über sichere Links.)
+   - **Object Lock:** **Disable** (aus)
+   - **Default Encryption:** ruhig auf Standard lassen (oder Disable – egal)
+   - → **„Create a Bucket"** klicken.
 3. **Notier dir** (steht auf der Bucket-Seite):
    - den **Endpoint** (z. B. `s3.us-west-004.backblazeb2.com`)
    - den **„Friendly URL"-Host** (z. B. `f004.backblazeb2.com`)
 4. **„Application Keys" → „Add a New Application Key"**:
    - Name: `fkg-agent`
-   - Allow access to: **nur den Bucket `fkg-fotos`**
+   - Allow access to: **nur den Bucket `fkg-students-fotos`**
    - Permissions: **Read + Write + Delete + List** (alle ankreuzen)
    - **„Create New Key"** → ⚠️ **notier `keyID` UND `applicationKey`** (der `applicationKey` wird **nur einmal** angezeigt!).
 5. **CORS** (damit die Website die Bilder laden darf): Beim Bucket unter **„CORS Rules"** → „Share everything in this bucket with this one origin" → **`https://fkgstudents.dpdns.org`** eintragen.
@@ -49,7 +51,7 @@ GitHub-Repo → **Settings → Secrets and variables → Actions → „New repo
 |---|---|
 | `B2_KEY_ID` | die `keyID` von Backblaze |
 | `B2_APP_KEY` | der `applicationKey` von Backblaze |
-| `B2_BUCKET` | dein Bucket-Name (z. B. `fkg-fotos`) |
+| `B2_BUCKET` | dein Bucket-Name (z. B. `fkg-students-fotos`) |
 | `MEGA_EMAIL` | deine MEGA-E-Mail |
 | `MEGA_PASSWORD` | dein MEGA-Passwort |
 

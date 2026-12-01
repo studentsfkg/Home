@@ -12,9 +12,14 @@ Gewählte Lösung **ohne Kreditkarte**, insgesamt **30 GB gratis**:
 ```
 Website (HTTPS, GitHub Pages)
    ├── Datenbank/Login ──────────────► Supabase (Connector-Zugriff)
-   ├── Fotos anzeigen  <img src> ─────► Backblaze B2 (public bucket, optional Cloudflare-CDN)
-   ├── Fotos hochladen ──► Supabase Edge Function (presign) ──► B2 (Schlüssel serverseitig)
+   ├── Fotos anzeigen  <img src> ─────► Supabase Edge Function (presigned GET) ──► B2 (PRIVATE bucket)
+   ├── Fotos hochladen ──► Supabase Edge Function (presigned PUT) ──► B2 (Schlüssel serverseitig)
    └── Archiv/Backups ────────────────► MEGA (über die GitHub-Brücke)
+
+WICHTIG: Der B2-Bucket ist PRIVATE (nicht public). Ein public Bucket würde bei Backblaze
+eine Karte/kleine Gebühr verlangen. Private ist gratis ohne Karte. Die Fotos werden über
+kurz gültige, signierte Links (presigned URLs) angezeigt, die eine Supabase Edge Function
+erzeugt. So bleibt der Schlüssel serverseitig und es fällt keine Karte an.
 ```
 
 ## Die zwei Brücken (Agent-Zugriff)
@@ -23,10 +28,10 @@ Beide nur manuell startbar (`workflow_dispatch`), laufen auf GitHub-Runnern mit 
 ### B2 (rclone, nativer B2-Backend)
 ```bash
 gh workflow run b2-storage.yml -f command='lsd b2:'
-gh workflow run b2-storage.yml -f command='ls b2:fkg-fotos'
-gh workflow run b2-storage.yml -f command='copy bild.jpg b2:fkg-fotos/fotos/'
-gh workflow run b2-storage.yml -f command='size b2:fkg-fotos'
-gh workflow run b2-storage.yml -f command='sync ./fotos b2:fkg-fotos/fotos/'
+gh workflow run b2-storage.yml -f command='ls b2:fkg-students-fotos'
+gh workflow run b2-storage.yml -f command='copy bild.jpg b2:fkg-students-fotos/fotos/'
+gh workflow run b2-storage.yml -f command='size b2:fkg-students-fotos'
+gh workflow run b2-storage.yml -f command='sync ./fotos b2:fkg-students-fotos/fotos/'
 ```
 Secrets: `B2_KEY_ID`, `B2_APP_KEY`, `B2_BUCKET`.
 
@@ -46,23 +51,29 @@ gh run list --workflow=b2-storage.yml --limit 1
 gh run view <RUN_ID> --log
 ```
 
-## Frontend: Fotos anzeigen (B2)
-Öffentliche B2-URL (public bucket): `https://f<cluster>.backblazeb2.com/file/<bucket>/<key>`
-Mit Cloudflare-CDN (optional, gratis Traffic): `https://fotos.fkgstudents.dpdns.org/<key>`
+## Frontend: Fotos anzeigen (B2, PRIVATE bucket + presigned GET)
+Weil der Bucket privat ist, gibt es keine offenen Bild-URLs. Stattdessen erzeugt eine
+**Supabase Edge Function** (`b2-view`) einen kurz gültigen signierten Link (presigned GET)
+und leitet das Bild darauf um (HTTP 302). Die Website nutzt diese Function-URL als `<img src>`:
 
-Helfer-Beispiel (wird nach der Einrichtung mit den echten Werten konfiguriert):
+```
+https://<projekt>.supabase.co/functions/v1/b2-view?key=fotos/bild.jpg
+   └─► 302 Redirect ─► signierte B2-URL (läuft z. B. nach 1 h ab) ─► Bild
+```
+
+Helfer-Beispiel (Werte nach Setup einsetzen):
 ```js
-// assets/storage.js (Beispiel – Werte nach Setup einsetzen)
+// assets/storage.js (Beispiel)
 (function (global) {
-  var B2_BASE = "https://f004.backblazeb2.com/file/fkg-fotos"; // Friendly URL + Bucket
-  var B2_CDN  = ""; // optional: "https://fotos.fkgstudents.dpdns.org"
+  var VIEW_FN = "https://<projekt>.supabase.co/functions/v1/b2-view";
   function fotoUrl(key) {
-    var base = B2_CDN || B2_BASE;
-    return base.replace(/\/$/, "") + "/" + String(key).replace(/^\//, "");
+    return VIEW_FN + "?key=" + encodeURIComponent(String(key).replace(/^\//, ""));
   }
   global.FKGStorage = { fotoUrl: fotoUrl };
 })(window);
 ```
+Vorteil: stabile Bild-URLs, kein Schlüssel im Browser, keine Karte nötig.
+(B2-Download-Traffic: 30 GB/Monat gratis = 10 GB Speicher × 3; für eine Schul-Website genug.)
 
 ## Frontend: Fotos hochladen (Presign über Supabase)
 Damit Schüler Fotos hochladen können, ohne dass der B2-Schlüssel im Browser landet,
@@ -78,7 +89,7 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 //            credentials: { accessKeyId: B2_KEY_ID, secretAccessKey: B2_APP_KEY } })
 // -> getSignedUrl(s3, new PutObjectCommand({ Bucket, Key, ContentType }), { expiresIn: 900 })
 ```
-Der Browser lädt die Datei dann direkt per PUT zu B2 hoch; angezeigt wird sie über die public/CDN-URL.
+Der Browser lädt die Datei dann direkt per PUT zu B2 hoch; angezeigt wird sie über die `b2-view`-Function (presigned GET, siehe oben).
 
 ## Sicherheit
 - Schlüssel nur in GitHub-Secrets bzw. Supabase-Secrets, nie im Repo/Browser/Chat.
