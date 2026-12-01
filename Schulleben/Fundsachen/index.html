@@ -269,6 +269,15 @@ button:disabled {
     display: none !important;
 }
 
+/* Spam-Schutz (Honeypot): fuer Menschen unsichtbar, Bots fuellen es aus. */
+.hp-field {
+    position: absolute !important;
+    left: -9999px !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
 footer {
     text-align: center;
     color: var(--muted);
@@ -409,6 +418,13 @@ footer {
 
             <form id="reportForm">
 
+                <!-- Spam-Schutz: unsichtbar fuer Menschen, nur Bots fuellen es aus -->
+                <div class="hp-field" aria-hidden="true">
+                    <label for="website">Website (bitte frei lassen)</label>
+                    <input id="website" name="website" type="text"
+                        tabindex="-1" autocomplete="off">
+                </div>
+
                 <label for="title">Was hast du gefunden?</label>
                 <input id="title" type="text" maxlength="100"
                     placeholder="z. B. Schwarze Trinkflasche" required>
@@ -432,6 +448,8 @@ footer {
                 <p class="description">
                     Erlaubte Formate: JPG, PNG und WebP.
                     Maximale Dateigröße: 3 MB.
+                    Bitte fotografiere nur den Gegenstand –
+                    keine Personen, Ausweise oder Namensschilder.
                 </p>
 
                 <button class="primary full" id="submitButton" type="submit">
@@ -545,7 +563,9 @@ footer {
 </main>
 
 <footer>
-    FKG Students · Digitale Schülerplattform
+    FKG Students · Digitale Schülerplattform ·
+    <a href="/Impressum/">Impressum</a> ·
+    <a href="/Datenschutz/">Datenschutz</a>
 </footer>
 
 <script>
@@ -643,8 +663,57 @@ const today = localDateString();
 document.getElementById("foundAt").max = today;
 document.getElementById("foundAt").value = today;
 
+// Spam-Schutz: Zeitfalle + kurze Pause zwischen zwei Meldungen.
+const formOpenedAt = Date.now();
+const SUBMIT_COOLDOWN_MS = 60 * 1000;
+const LAST_SUBMIT_KEY = "fkgLastFundSubmit";
+
+function lastSubmitTime() {
+    try {
+        return Number(localStorage.getItem(LAST_SUBMIT_KEY)) || 0;
+    } catch {
+        return 0;
+    }
+}
+
+function rememberSubmit() {
+    try {
+        localStorage.setItem(LAST_SUBMIT_KEY, String(Date.now()));
+    } catch {
+        // localStorage nicht verfuegbar - dann entfaellt der Cooldown.
+    }
+}
+
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
+
+    // Honeypot + Zeitfalle: Bots bekommen eine scheinbare Erfolgsmeldung,
+    // es wird aber nichts gesendet.
+    const honeypot = document.getElementById("website").value;
+    const secondsOpen = (Date.now() - formOpenedAt) / 1000;
+
+    if (honeypot || secondsOpen < 3) {
+        form.reset();
+        document.getElementById("foundAt").value = today;
+        showMessage(
+            formMessage,
+            "Vielen Dank! Deine Fundmeldung wurde eingereicht und wartet auf die Freigabe.",
+            "success"
+        );
+        return;
+    }
+
+    // Kurze Pause zwischen zwei Meldungen (gegen Massen-Spam).
+    const waitMs = SUBMIT_COOLDOWN_MS - (Date.now() - lastSubmitTime());
+    if (waitMs > 0) {
+        showMessage(
+            formMessage,
+            "Bitte warte noch " + Math.ceil(waitMs / 1000) +
+            " Sekunden, bevor du eine weitere Meldung sendest.",
+            "error"
+        );
+        return;
+    }
 
     submitButton.disabled = true;
     submitButton.textContent = "Wird eingereicht ...";
@@ -677,8 +746,8 @@ form.addEventListener("submit", async (event) => {
             throw new Error("Bitte verwende JPG, PNG oder WebP.");
         }
 
-        if (file.size > 5 * 1024 * 1024) {
-            throw new Error("Das Foto darf maximal 5 MB groß sein.");
+        if (file.size > 3 * 1024 * 1024) {
+            throw new Error("Das Foto darf maximal 3 MB groß sein.");
         }
 
         uploadedPath = crypto.randomUUID() + "." + extensions[file.type];
@@ -703,6 +772,8 @@ form.addEventListener("submit", async (event) => {
             });
 
         if (insertError) throw insertError;
+
+        rememberSubmit();
 
         form.reset();
         document.getElementById("foundAt").value = today;
@@ -776,6 +847,8 @@ async function loadPublicItems() {
         return;
     }
 
+    const imageByItemId = new Map();
+
     for (const item of data) {
         const card = element("article", "item");
         const img = element("img");
@@ -793,22 +866,30 @@ async function loadPublicItems() {
 
         card.append(img, content);
         container.appendChild(card);
+        imageByItemId.set(item.id, img);
+    }
 
-        try {
-            const { data: imageData, error: imageError } =
-                await db.functions.invoke("fundgrube-public-images", {
-                    body: { item_id: item.id }
-                });
+    // Alle Fotos in EINER Anfrage holen statt einzeln pro Fundstueck.
+    try {
+        const { data: imageData, error: imageError } =
+            await db.functions.invoke("fundgrube-public-images", {
+                body: { item_ids: data.map(item => item.id) }
+            });
 
-            if (imageError || !imageData?.signedUrl) {
+        const urls = imageData?.signedUrls || {};
+
+        for (const [id, img] of imageByItemId) {
+            if (!imageError && urls[id]) {
+                img.src = urls[id];
+            } else {
                 img.alt = "Foto momentan nicht verfügbar";
-                continue;
             }
+        }
 
-            img.src = imageData.signedUrl;
+    } catch (error) {
+        console.error("Bildfehler:", error);
 
-        } catch (error) {
-            console.error("Bildfehler:", error);
+        for (const img of imageByItemId.values()) {
             img.alt = "Foto momentan nicht verfügbar";
         }
     }

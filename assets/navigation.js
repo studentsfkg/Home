@@ -150,6 +150,8 @@
     html += `
       <div class="fkg-sidebar-extra">
         <a href="/Einstellungen/">⚙ Persönliche Einstellungen</a>
+        <a href="/Impressum/">📄 Impressum</a>
+        <a href="/Datenschutz/">🔒 Datenschutz</a>
       </div>
       <div class="fkg-sidebar-contact">
         Bei Kontaktanfragen wende dich an:<br>
