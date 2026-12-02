@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="Vier gewinnt auf FKG Students – gegen den Computer oder zu zweit am selben Gerät.">
+<title>Vier gewinnt – Spiele – FKG Students</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/">FKG <span>Students</span></a>
+    <a class="back-link" href="/Spiele/">← Spiele</a>
+  </div>
+</header>
+
+<main class="vg-main">
+  <div class="vg-top">
+    <h1>Vier gewinnt</h1>
+    <div class="vg-controls">
+      <select id="modeSelect" aria-label="Spielmodus">
+        <option value="bot">Gegen Computer</option>
+        <option value="pvp">Zu zweit (1 Gerät)</option>
+      </select>
+      <button type="button" id="newBtn" class="btn-sec">Neu</button>
+    </div>
+  </div>
+
+  <div id="statusBar" class="vg-status">Rot ist am Zug</div>
+  <div id="board" class="vg-board" role="grid" aria-label="Vier gewinnt Spielfeld"></div>
+</main>
+
+<script src="/assets/theme.js"></script>
+<script src="/assets/navigation.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

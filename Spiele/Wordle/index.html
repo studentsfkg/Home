@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="Wordle auf Deutsch auf FKG Students – errate das 5-Buchstaben-Wort in 6 Versuchen.">
+<title>Wordle (Deutsch) – Spiele – FKG Students</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/">FKG <span>Students</span></a>
+    <a class="back-link" href="/Spiele/">← Spiele</a>
+  </div>
+</header>
+
+<main class="wd-main">
+  <div class="wd-top">
+    <h1>Wordle (Deutsch)</h1>
+    <button type="button" id="newBtn" class="btn-sec">Neues Wort</button>
+  </div>
+  <p id="statusText" class="wd-status">Errate das 5-Buchstaben-Wort in 6 Versuchen.</p>
+  <div id="grid" class="wd-grid" aria-label="Wordle-Raster"></div>
+  <div id="keyboard" class="wd-keyboard" aria-label="Bildschirmtastatur"></div>
+</main>
+
+<script src="/assets/theme.js"></script>
+<script src="/assets/navigation.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
