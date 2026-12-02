@@ -138,6 +138,13 @@
         { label: "Fundsachen", url: "/Schulleben/Fundsachen/" },
         { label: "Spicker", url: "/Spicker/" }
       ]
+    },
+    {
+      label: "🎮 Spiele",
+      children: [
+        { label: "Übersicht", url: "/Spiele/" },
+        { label: "Schach", url: "/Spiele/Schach/" }
+      ]
     }
   ];
 

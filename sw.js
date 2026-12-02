@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "fkg-students-v10";
+const CACHE_NAME = "fkg-students-v11";
 
 const APP_FILES = [
   "/",
@@ -8,6 +8,15 @@ const APP_FILES = [
   "/Schulleben/Ferien/",
   "/Schulleben/Ferien/ferien.json",
   "/manifest.webmanifest",
+  "/Spiele/",
+  "/Spiele/Schach/",
+  "/Spiele/Schach/style.css",
+  "/Spiele/Schach/app.js",
+  "/Spiele/Schach/engine.js",
+  "/Spiele/Schach/worker.js",
+  "/Spiele/Schach/pieces.js",
+  "/Spiele/Schach/design.js",
+  "/Spiele/Schach/vendor/chess.js",
   "/assets/navigation.js",
   "/assets/theme.js",
   "/assets/apple-touch-icon.png",
