@@ -121,6 +121,181 @@ select:focus-visible, button:focus-visible, .square:focus-visible {
 
 label { display: block; margin: 0 0 7px; font-weight: 600; font-size: 14px; }
 
+/* ---------- Modus-Umschalter ---------- */
+
+.mode-switch {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+    padding: 6px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+.mode-button {
+    flex: 1 1 0;
+    padding: 12px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.mode-button[aria-pressed="true"] {
+    background: var(--accent);
+    color: #10131c;
+}
+
+.mode-button:hover:not([aria-pressed="true"]) { color: var(--text); }
+
+/* ---------- Online ---------- */
+
+.online-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.online-divider::before, .online-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+}
+
+.code-input {
+    width: 100%;
+    padding: 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    color: var(--text);
+    font-size: 22px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.code-input:focus {
+    outline: 2px solid var(--accent);
+    border-color: transparent;
+}
+
+.online-code-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+}
+
+.online-code-label {
+    font-size: 12px;
+    color: var(--muted);
+    flex: 0 0 100%;
+}
+
+.online-code {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: var(--accent);
+    flex: 1 1 auto;
+}
+
+.online-code-box button { padding: 8px 12px; font-size: 13px; }
+
+.online-connection {
+    margin: 12px 0;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.online-connection.ok { color: var(--green); }
+.online-connection.warn { color: var(--yellow); }
+.online-connection.bad { color: var(--red); }
+
+.online-error {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(255, 133, 133, .12);
+    border: 1px solid var(--red);
+    color: var(--red);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.online-error[hidden] { display: none; }
+
+/* ---------- Uhren ---------- */
+
+.clock-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+}
+
+.clock-row.self { margin: 10px 0 0; }
+.clock-row[hidden] { display: none; }
+
+.clock-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+.clock-time {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.clock-row.running {
+    border-color: var(--accent);
+    background: rgba(124, 156, 255, .12);
+}
+
+.clock-row.running .clock-label { color: var(--text); }
+.clock-row.low .clock-time { color: var(--red); }
+
+/* ---------- Remis-Angebot ---------- */
+
+.draw-offer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(245, 202, 117, .14);
+    border: 1px solid var(--yellow);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.draw-offer[hidden] { display: none; }
+.draw-offer-actions { display: flex; gap: 8px; }
+.draw-offer-actions button { padding: 8px 12px; font-size: 13px; }
+
 /* ---------- Aufbau: Brett + Seitenleiste ---------- */
 
 .play-area {

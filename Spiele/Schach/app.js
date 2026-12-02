@@ -9,6 +9,9 @@ import {
   BOARD_THEMES, THEME_GROUPS, DEFAULT_DESIGN,
   loadDesign, saveDesign, applyTheme, applyDesign
 } from "./design.js";
+import {
+  createOnlineClient, loadSession, CLOCK_OPTIONS, formatClock
+} from "./online.js";
 
 const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"];
 const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
@@ -33,6 +36,16 @@ let workerBroken = false;
 let searchToken = 0;
 let pendingSearch = null;
 
+// Online-Modus ("bot" = gegen den Computer, "online" = zu zweit)
+let mode = "bot";
+let online = null;
+let onlineState = null;
+let onlineBusy = false;
+let onlineSeat = null;
+let clockBase = null;      // { white, black, running, at } für die Anzeige
+let clockTimer = null;
+let gameOverShown = false;
+
 // ---------- Elemente ----------
 
 const boardEl = document.getElementById("board");
@@ -55,6 +68,34 @@ const promotionChoices = document.getElementById("promotionChoices");
 const gameOverOverlay = document.getElementById("gameOverOverlay");
 const gameOverTitle = document.getElementById("gameOverTitle");
 const gameOverText = document.getElementById("gameOverText");
+const modeBotButton = document.getElementById("modeBotButton");
+const modeOnlineButton = document.getElementById("modeOnlineButton");
+const botCard = document.getElementById("botCard");
+const onlineCard = document.getElementById("onlineCard");
+const onlineStart = document.getElementById("onlineStart");
+const onlineActive = document.getElementById("onlineActive");
+const onlineClockSelect = document.getElementById("onlineClockSelect");
+const onlineCreateButton = document.getElementById("onlineCreateButton");
+const onlineCodeInput = document.getElementById("onlineCodeInput");
+const onlineJoinButton = document.getElementById("onlineJoinButton");
+const onlineStartError = document.getElementById("onlineStartError");
+const onlineActionError = document.getElementById("onlineActionError");
+const onlineCodeDisplay = document.getElementById("onlineCodeDisplay");
+const onlineCopyButton = document.getElementById("onlineCopyButton");
+const onlineShareHint = document.getElementById("onlineShareHint");
+const onlineConnection = document.getElementById("onlineConnection");
+const onlineDrawButton = document.getElementById("onlineDrawButton");
+const onlineLeaveButton = document.getElementById("onlineLeaveButton");
+const drawOfferBar = document.getElementById("drawOfferBar");
+const drawAcceptButton = document.getElementById("drawAcceptButton");
+const drawDeclineButton = document.getElementById("drawDeclineButton");
+const clockOpponentRow = document.getElementById("clockOpponentRow");
+const clockSelfRow = document.getElementById("clockSelfRow");
+const clockOpponentLabel = document.getElementById("clockOpponentLabel");
+const clockSelfLabel = document.getElementById("clockSelfLabel");
+const clockOpponentTime = document.getElementById("clockOpponentTime");
+const clockSelfTime = document.getElementById("clockSelfTime");
+
 const themeSwatches = document.getElementById("themeSwatches");
 const pieceSetSelect = document.getElementById("pieceSetSelect");
 const pieceSetHint = document.getElementById("pieceSetHint");
@@ -102,6 +143,10 @@ function lastMove() {
 }
 
 function playable() {
+  if (mode === "online") {
+    return !!onlineState && onlineState.status === "active" &&
+      onlineState.turn === playerColor && !onlineBusy && !finished;
+  }
   return !finished && !thinking && game.turn() === playerColor;
 }
 
@@ -153,9 +198,26 @@ function render() {
   renderStatus();
   renderMoves();
   renderCaptured();
+
+  const isOnline = mode === "online";
+  // Bedienelemente, die es nur gegen den Computer gibt.
+  newGameButton.hidden = isOnline;
+  undoButton.hidden = isOnline;
+  hintButton.hidden = isOnline;
+  botCard.hidden = isOnline;
+  onlineCard.hidden = !isOnline;
+
   undoButton.disabled = game.history().length === 0 || thinking;
   hintButton.disabled = !playable();
-  resignButton.disabled = finished || game.history().length === 0;
+  resignButton.disabled = !!finished || game.history().length === 0 ||
+    (isOnline && onlineState?.status !== "active");
+
+  if (isOnline) renderOnline();
+  else {
+    clockOpponentRow.hidden = true;
+    clockSelfRow.hidden = true;
+    drawOfferBar.hidden = true;
+  }
 }
 
 function findKing(color) {
@@ -182,6 +244,11 @@ function renderStatus() {
     statusText.textContent = finished;
     return;
   }
+  if (mode === "online") {
+    renderOnlineStatus();
+    return;
+  }
+
   if (thinking) {
     statusBar.classList.add("is-thinking");
     statusText.innerHTML =
@@ -196,6 +263,35 @@ function renderStatus() {
     statusText.textContent = `Du bist am Zug (${SIDE_NAME[playerColor]})${check}`;
   } else {
     statusText.textContent = `Der Bot ist am Zug (${SIDE_NAME[game.turn()]})${check}`;
+  }
+}
+
+function renderOnlineStatus() {
+  if (finished) {
+    if (finishedKind) statusBar.className = "status-bar " + finishedKind;
+    statusText.textContent = finished;
+    return;
+  }
+  if (!onlineState) {
+    statusText.textContent = "Leg ein Spiel an oder gib einen Code ein.";
+    return;
+  }
+  if (onlineState.status === "waiting") {
+    statusBar.classList.add("is-thinking");
+    statusText.innerHTML =
+      '<span class="thinking">Warte auf den zweiten Spieler' +
+      '<span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span>';
+    return;
+  }
+  if (onlineBusy) {
+    statusText.textContent = "Zug wird übertragen …";
+    return;
+  }
+  const check = game.isCheck() ? " – Schach!" : "";
+  if (onlineState.turn === playerColor) {
+    statusText.textContent = `Du bist am Zug (${SIDE_NAME[playerColor]})${check}`;
+  } else {
+    statusText.textContent = `Dein Gegner ist am Zug (${SIDE_NAME[onlineState.turn]})${check}`;
   }
 }
 
@@ -291,6 +387,10 @@ function tryMove(from, to) {
 }
 
 function applyPlayerMove(move) {
+  if (mode === "online") {
+    submitOnlineMove(move);
+    return;
+  }
   try {
     game.move(move);
   } catch {
@@ -637,6 +737,7 @@ function newGame() {
   clearSelection();
   finished = false;
   finishedKind = "";
+  gameOverShown = false;
   gameOverOverlay.hidden = true;
   promotionOverlay.hidden = true;
   resignOverlay.hidden = true;
@@ -679,6 +780,10 @@ function askResign() {
 function resign() {
   resignOverlay.hidden = true;
   if (finished) return;
+  if (mode === "online") {
+    runOnlineAction(() => online.resign(), "Aufgeben fehlgeschlagen.");
+    return;
+  }
   cancelSearch();
   finished = "Du hast aufgegeben – der Bot gewinnt.";
   finishedKind = "lose";
@@ -690,6 +795,292 @@ document.getElementById("resignConfirm").addEventListener("click", resign);
 document.getElementById("resignCancel").addEventListener("click", () => {
   resignOverlay.hidden = true;
 });
+
+// ---------- Online zu zweit ----------
+
+const RESULT_TEXT = {
+  checkmate: "Schachmatt",
+  resign: "Aufgegeben",
+  timeout: "Zeit abgelaufen",
+  stalemate: "Patt",
+  material: "Zu wenig Material für ein Matt",
+  repetition: "Zugwiederholung",
+  fifty: "Remis nach der 50-Züge-Regel",
+  agreed: "Remis vereinbart"
+};
+
+function seatName(seat) {
+  return seat === "w" ? "Weiß" : "Schwarz";
+}
+
+function onlineEndText(state) {
+  const reason = RESULT_TEXT[state.reason] ?? "Spiel beendet";
+  if (state.result === "draw") return `${reason} – unentschieden.`;
+  const myResult = state.seat === "w" ? "white" : "black";
+  return state.result === myResult
+    ? `${reason} – du hast gewonnen! 🎉`
+    : `${reason} – dein Gegner hat gewonnen.`;
+}
+
+function onlineEndKind(state) {
+  if (state.result === "draw") return "draw";
+  const myResult = state.seat === "w" ? "white" : "black";
+  return state.result === myResult ? "win" : "lose";
+}
+
+function showOnlineError(element, message) {
+  if (!element) return;
+  element.textContent = message || "";
+  element.hidden = !message;
+}
+
+// Führt eine Online-Aktion aus und zeigt Fehler sauber an.
+async function runOnlineAction(action, fallbackMessage, errorElement = onlineActionError) {
+  if (!online) return null;
+  onlineBusy = true;
+  showOnlineError(errorElement, "");
+  render();
+  try {
+    const result = await action();
+    onlineBusy = false;
+    render();
+    return result;
+  } catch (error) {
+    onlineBusy = false;
+    showOnlineError(errorElement, error?.message || fallbackMessage);
+    render();
+    return null;
+  }
+}
+
+async function submitOnlineMove(move) {
+  if (!online || !onlineState) return;
+  // Zug sofort anzeigen, damit es sich nicht träge anfühlt. Der Server
+  // bestätigt ihn; bei einem Fehler wird die Stellung zurückgesetzt.
+  const before = game.fen();
+  try {
+    game.move(move);
+  } catch {
+    return;
+  }
+  clearSelection();
+  clearTip();
+  onlineBusy = true;
+  showOnlineError(onlineActionError, "");
+  render();
+  try {
+    await online.move(move);
+    onlineBusy = false;
+    render();
+  } catch (error) {
+    onlineBusy = false;
+    // Zurück auf den bestätigten Stand.
+    game = new Chess(before);
+    showOnlineError(onlineActionError, error?.message || "Zug konnte nicht übertragen werden.");
+    render();
+  }
+}
+
+// Übernimmt einen Spielstand vom Server und baut die Stellung daraus auf.
+function applyOnlineState(state) {
+  if (!state) return;
+  const seatChanged = onlineSeat !== state.seat;
+  onlineState = state;
+  onlineSeat = state.seat;
+  playerColor = state.seat;
+  if (seatChanged) flipped = state.seat === "b";
+
+  game = new Chess();
+  for (const san of state.moves) {
+    try { game.move(san); } catch { break; }
+  }
+
+  // Uhr-Basis für die lokale Anzeige zwischen zwei Abfragen.
+  clockBase = state.clock && state.clock.initial > 0
+    ? {
+      white: state.clock.white,
+      black: state.clock.black,
+      running: state.clock.running,
+      at: Date.now()
+    }
+    : null;
+
+  clearSelection();
+  clearTip();
+
+  if (state.status === "finished") {
+    finished = onlineEndText(state);
+    finishedKind = onlineEndKind(state);
+    if (!gameOverShown) {
+      gameOverShown = true;
+      showGameOver(finished, finishedKind);
+    }
+  } else {
+    finished = false;
+    finishedKind = "";
+    gameOverShown = false;
+    gameOverOverlay.hidden = true;
+  }
+
+  startClockTimer();
+  render();
+}
+
+function startClockTimer() {
+  if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+  if (mode !== "online" || !clockBase) return;
+  clockTimer = setInterval(renderClocks, 100);
+}
+
+function renderClocks() {
+  const show = mode === "online" && !!clockBase &&
+    onlineState?.status !== "waiting";
+  clockOpponentRow.hidden = !show;
+  clockSelfRow.hidden = !show;
+  if (!show) return;
+
+  const elapsed = Date.now() - clockBase.at;
+  let white = clockBase.white;
+  let black = clockBase.black;
+  if (clockBase.running === "w") white = Math.max(0, white - elapsed);
+  if (clockBase.running === "b") black = Math.max(0, black - elapsed);
+
+  const mine = playerColor === "w" ? white : black;
+  const theirs = playerColor === "w" ? black : white;
+  const myTurn = clockBase.running === playerColor;
+
+  clockSelfLabel.textContent = `Du (${seatName(playerColor)})`;
+  clockOpponentLabel.textContent = `Gegner (${seatName(playerColor === "w" ? "b" : "w")})`;
+  clockSelfTime.textContent = formatClock(mine);
+  clockOpponentTime.textContent = formatClock(theirs);
+
+  clockSelfRow.classList.toggle("running", myTurn && onlineState?.status === "active");
+  clockOpponentRow.classList.toggle("running", !myTurn && onlineState?.status === "active");
+  clockSelfRow.classList.toggle("low", mine < 30000);
+  clockOpponentRow.classList.toggle("low", theirs < 30000);
+}
+
+function renderOnline() {
+  const inGame = !!onlineState;
+  onlineStart.hidden = inGame;
+  onlineActive.hidden = !inGame;
+  renderClocks();
+
+  if (!inGame) {
+    drawOfferBar.hidden = true;
+    return;
+  }
+
+  onlineCodeDisplay.textContent = onlineState.code;
+  onlineShareHint.textContent = onlineState.status === "waiting"
+    ? "Gib diesen Code auf dem zweiten Gerät ein. Sobald jemand beitritt, geht es los."
+    : `Du spielst ${seatName(onlineState.seat)}.`;
+
+  // Verbindung und Anwesenheit des Gegners
+  onlineConnection.className = "online-connection";
+  if (onlineState.status === "waiting") {
+    onlineConnection.textContent = "Noch niemand beigetreten.";
+  } else if (onlineState.status === "finished") {
+    onlineConnection.textContent = "Spiel beendet.";
+  } else if (onlineState.opponentPresent) {
+    onlineConnection.textContent = "Gegner ist verbunden.";
+    onlineConnection.classList.add("ok");
+  } else {
+    onlineConnection.textContent = "Gegner ist gerade nicht da – die Uhr läuft weiter.";
+    onlineConnection.classList.add("warn");
+  }
+
+  const active = onlineState.status === "active";
+  onlineDrawButton.disabled = !active || onlineBusy ||
+    onlineState.drawOffer === onlineState.seat;
+  onlineDrawButton.textContent = onlineState.drawOffer === onlineState.seat
+    ? "Remis angeboten"
+    : "Remis anbieten";
+  onlineLeaveButton.disabled = onlineBusy;
+
+  const opponentOffers = active && onlineState.drawOffer &&
+    onlineState.drawOffer !== onlineState.seat;
+  drawOfferBar.hidden = !opponentOffers;
+}
+
+function setConnectionStatus(info) {
+  if (mode !== "online") return;
+  if (info.kind === "online") {
+    onlineConnection.classList.remove("bad");
+    return;
+  }
+  onlineConnection.className = "online-connection " +
+    (info.kind === "offline" ? "bad" : "warn");
+  onlineConnection.textContent = info.text;
+}
+
+function ensureOnlineClient() {
+  if (online) return online;
+  online = createOnlineClient({
+    onState: state => { if (mode === "online") applyOnlineState(state); },
+    onStatus: setConnectionStatus,
+    onLost: reason => {
+      onlineState = null;
+      onlineSeat = null;
+      clockBase = null;
+      finished = false;
+      finishedKind = "";
+      gameOverShown = false;
+      gameOverOverlay.hidden = true;
+      game = new Chess();
+      playerColor = "w";
+      flipped = false;
+      showOnlineError(onlineStartError, reason);
+      if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+      render();
+    }
+  });
+  return online;
+}
+
+function switchMode(next) {
+  if (mode === next) return;
+  mode = next;
+  modeBotButton.setAttribute("aria-pressed", String(next === "bot"));
+  modeOnlineButton.setAttribute("aria-pressed", String(next === "online"));
+  showOnlineError(onlineStartError, "");
+  showOnlineError(onlineActionError, "");
+
+  if (next === "online") {
+    cancelSearch();
+    clearTip();
+    clearSelection();
+    finished = false;
+    finishedKind = "";
+    gameOverShown = false;
+    gameOverOverlay.hidden = true;
+    ensureOnlineClient();
+    if (online.session) {
+      // Vorhandenes Spiel fortsetzen.
+      online.resume().catch(error => {
+        showOnlineError(onlineStartError, error?.message || "Spiel konnte nicht geladen werden.");
+        render();
+      });
+      render();
+    } else {
+      onlineState = null;
+      game = new Chess();
+      playerColor = "w";
+      flipped = false;
+      render();
+    }
+    return;
+  }
+
+  // Zurück zum Computer: Online-Sitzung behalten, aber nicht weiter abfragen.
+  online?.stop();
+  if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+  onlineState = null;
+  onlineSeat = null;
+  clockBase = null;
+  gameOverOverlay.hidden = true;
+  newGame();
+}
 
 // ---------- Design ----------
 
@@ -817,14 +1208,163 @@ undoButton.addEventListener("click", undo);
 hintButton.addEventListener("click", showHint);
 flipButton.addEventListener("click", () => { flipped = !flipped; render(); });
 resignButton.addEventListener("click", askResign);
-document.getElementById("gameOverNewGame").addEventListener("click", newGame);
+document.getElementById("gameOverNewGame").addEventListener("click", () => {
+  if (mode === "online") {
+    // Online gibt es kein "nochmal" – zurück zur Code-Eingabe.
+    gameOverOverlay.hidden = true;
+    leaveOnline();
+    return;
+  }
+  newGame();
+});
 document.getElementById("gameOverClose").addEventListener("click", () => {
   gameOverOverlay.hidden = true;
+});
+
+// ---------- Online-Bedienung ----------
+
+onlineClockSelect.innerHTML = "";
+for (const option of CLOCK_OPTIONS) {
+  const element = document.createElement("option");
+  element.value = String(option.seconds);
+  element.textContent = option.label;
+  onlineClockSelect.appendChild(element);
+}
+onlineClockSelect.value = "600";
+
+modeBotButton.addEventListener("click", () => switchMode("bot"));
+modeOnlineButton.addEventListener("click", () => switchMode("online"));
+
+onlineCreateButton.addEventListener("click", async () => {
+  showOnlineError(onlineStartError, "");
+  ensureOnlineClient();
+  onlineCreateButton.disabled = true;
+  try {
+    await online.create(Number(onlineClockSelect.value));
+  } catch (error) {
+    showOnlineError(onlineStartError, error?.message || "Spiel konnte nicht angelegt werden.");
+  } finally {
+    onlineCreateButton.disabled = false;
+    render();
+  }
+});
+
+async function joinWithCode() {
+  const code = onlineCodeInput.value.trim().toUpperCase().replace(/[\s-]/g, "");
+  if (code.length !== 6) {
+    showOnlineError(onlineStartError, "Der Code hat 6 Zeichen, zum Beispiel ABC234.");
+    return;
+  }
+  showOnlineError(onlineStartError, "");
+  ensureOnlineClient();
+  onlineJoinButton.disabled = true;
+  try {
+    await online.join(code);
+    onlineCodeInput.value = "";
+  } catch (error) {
+    showOnlineError(onlineStartError, error?.message || "Beitreten fehlgeschlagen.");
+  } finally {
+    onlineJoinButton.disabled = false;
+    render();
+  }
+}
+
+onlineJoinButton.addEventListener("click", joinWithCode);
+onlineCodeInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") { event.preventDefault(); joinWithCode(); }
+});
+onlineCodeInput.addEventListener("input", () => {
+  // Automatisch großschreiben und auf 6 Zeichen begrenzen.
+  const clean = onlineCodeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  if (clean !== onlineCodeInput.value) onlineCodeInput.value = clean;
+});
+
+onlineCopyButton.addEventListener("click", async () => {
+  const code = onlineState?.code ?? "";
+  if (!code) return;
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(code);
+    copied = true;
+  } catch {
+    // Fallback für Browser ohne Clipboard-Rechte (z. B. eingebettete Ansicht).
+    try {
+      onlineCodeInput.value = code;
+      onlineStart.hidden = false;
+      onlineCodeInput.select();
+      copied = document.execCommand("copy");
+      onlineStart.hidden = !!onlineState;
+    } catch { copied = false; }
+  }
+  onlineCopyButton.textContent = copied ? "Kopiert ✓" : "Code: " + code;
+  setTimeout(() => { onlineCopyButton.textContent = "Kopieren"; }, 2000);
+});
+
+onlineDrawButton.addEventListener("click", () => {
+  runOnlineAction(() => online.offerDraw(), "Remis-Angebot fehlgeschlagen.");
+});
+drawAcceptButton.addEventListener("click", () => {
+  runOnlineAction(() => online.acceptDraw(), "Annehmen fehlgeschlagen.");
+});
+drawDeclineButton.addEventListener("click", () => {
+  runOnlineAction(() => online.declineDraw(), "Ablehnen fehlgeschlagen.");
+});
+
+async function leaveOnline() {
+  if (!online) return;
+  onlineBusy = true;
+  render();
+  try {
+    await online.leave();
+  } finally {
+    onlineBusy = false;
+    onlineState = null;
+    onlineSeat = null;
+    clockBase = null;
+    finished = false;
+    finishedKind = "";
+    gameOverShown = false;
+    gameOverOverlay.hidden = true;
+    if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+    game = new Chess();
+    playerColor = "w";
+    flipped = false;
+    showOnlineError(onlineActionError, "");
+    render();
+  }
+}
+
+onlineLeaveButton.addEventListener("click", () => {
+  if (onlineState?.status === "active" &&
+      !confirmLeave("Möchtest du das Spiel verlassen? Dein Gegner wartet dann weiter und deine Uhr läuft ab.")) {
+    return;
+  }
+  leaveOnline();
+});
+
+// Eigene Rückfrage statt window.confirm (wird in eingebetteten Ansichten blockiert).
+const leaveOverlay = document.getElementById("leaveOverlay");
+const leaveOverlayText = document.getElementById("leaveOverlayText");
+
+function confirmLeave(message) {
+  leaveOverlayText.textContent = message;
+  leaveOverlay.hidden = false;
+  document.getElementById("leaveCancelButton").focus();
+  return false;
+}
+
+document.getElementById("leaveConfirmButton").addEventListener("click", () => {
+  leaveOverlay.hidden = true;
+  leaveOnline();
+});
+document.getElementById("leaveCancelButton").addEventListener("click", () => {
+  leaveOverlay.hidden = true;
 });
 
 document.addEventListener("keydown", event => {
   if (event.key !== "Escape") return;
   if (!promotionOverlay.hidden) return; // Umwandlung muss gewählt werden
+  if (!leaveOverlay.hidden) { leaveOverlay.hidden = true; return; }
   if (!resignOverlay.hidden) { resignOverlay.hidden = true; return; }
   if (!gameOverOverlay.hidden) { gameOverOverlay.hidden = true; return; }
   if (selected) { clearSelection(); render(); }
@@ -838,3 +1378,8 @@ applyDesign(design, boardEl);
 refreshDesign();
 startWorker();
 render();
+
+// War ein Online-Spiel offen, wird es beim Öffnen der Seite fortgesetzt.
+if (loadSession()) {
+  switchMode("online");
+}

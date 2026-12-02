@@ -31,11 +31,39 @@
         </p>
     </section>
 
+    <div class="mode-switch" role="group" aria-label="Spielmodus">
+        <button type="button" class="mode-button" id="modeBotButton" aria-pressed="true">
+            🤖 Gegen Computer
+        </button>
+        <button type="button" class="mode-button" id="modeOnlineButton" aria-pressed="false">
+            👥 Zu zweit online
+        </button>
+    </div>
+
     <div class="play-area">
 
         <div class="board-wrap">
             <div class="board-frame">
+
+                <div class="clock-row" id="clockOpponentRow" hidden>
+                    <span class="clock-label" id="clockOpponentLabel">Gegner</span>
+                    <span class="clock-time" id="clockOpponentTime">–</span>
+                </div>
+
                 <div id="board" class="board" role="group" aria-label="Schachbrett"></div>
+
+                <div class="clock-row self" id="clockSelfRow" hidden>
+                    <span class="clock-label" id="clockSelfLabel">Du</span>
+                    <span class="clock-time" id="clockSelfTime">–</span>
+                </div>
+
+                <div class="draw-offer" id="drawOfferBar" hidden>
+                    <span>Dein Gegner bietet ein Remis an.</span>
+                    <span class="draw-offer-actions">
+                        <button type="button" class="primary" id="drawAcceptButton">Annehmen</button>
+                        <button type="button" class="secondary" id="drawDeclineButton">Ablehnen</button>
+                    </span>
+                </div>
 
                 <div id="statusBar" class="status-bar" role="status" aria-live="polite">
                     <span class="turn-dot white" id="turnDot"></span>
@@ -54,7 +82,73 @@
 
         <div class="side-panel">
 
-            <div class="card">
+            <div class="card" id="onlineCard" hidden>
+                <div id="onlineStart">
+                    <h3>Zu zweit spielen</h3>
+                    <p class="description">
+                        Einer legt ein Spiel an und bekommt einen Code.
+                        Den gibst du auf dem zweiten Gerät ein – schon spielt ihr gegeneinander.
+                    </p>
+
+                    <div class="field">
+                        <label for="onlineClockSelect">Bedenkzeit pro Spieler</label>
+                        <select id="onlineClockSelect"></select>
+                    </div>
+
+                    <button type="button" class="primary full" id="onlineCreateButton">
+                        Spiel erstellen
+                    </button>
+
+                    <div class="online-divider"><span>oder beitreten</span></div>
+
+                    <div class="field">
+                        <label for="onlineCodeInput">Code vom anderen Gerät</label>
+                        <input type="text" id="onlineCodeInput" class="code-input"
+                               maxlength="7" placeholder="ABC234"
+                               autocomplete="off" autocapitalize="characters"
+                               spellcheck="false" inputmode="text">
+                    </div>
+
+                    <button type="button" class="secondary full" id="onlineJoinButton">
+                        Beitreten
+                    </button>
+
+                    <p class="online-error" id="onlineStartError" hidden></p>
+
+                    <p class="notice">
+                        Es werden keine Namen und keine Nachrichten übertragen –
+                        nur die Züge und die Uhr.
+                    </p>
+                </div>
+
+                <div id="onlineActive" hidden>
+                    <h3>Dein Spiel</h3>
+
+                    <div class="online-code-box">
+                        <span class="online-code-label">Code</span>
+                        <strong class="online-code" id="onlineCodeDisplay">–</strong>
+                        <button type="button" class="secondary" id="onlineCopyButton">Kopieren</button>
+                    </div>
+
+                    <p class="level-hint" id="onlineShareHint"></p>
+
+                    <div class="online-connection" id="onlineConnection"></div>
+
+                    <div class="board-actions">
+                        <button type="button" class="secondary" id="onlineDrawButton">Remis anbieten</button>
+                        <button type="button" class="secondary" id="onlineLeaveButton">Verlassen</button>
+                    </div>
+
+                    <p class="online-error" id="onlineActionError" hidden></p>
+
+                    <p class="notice">
+                        Seite aus Versehen geschlossen? Einfach wieder öffnen –
+                        dein Spiel läuft weiter, solange die Uhr nicht abgelaufen ist.
+                    </p>
+                </div>
+            </div>
+
+            <div class="card" id="botCard">
                 <h3>Spiel-Einstellungen</h3>
 
                 <div class="field">
@@ -224,6 +318,18 @@
         <div class="dialog-actions">
             <button class="primary" id="resignConfirm">Ja, aufgeben</button>
             <button class="secondary" id="resignCancel">Weiterspielen</button>
+        </div>
+    </div>
+</div>
+
+<!-- Online-Spiel verlassen rückfragen -->
+<div class="overlay" id="leaveOverlay" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="leaveTitle">
+        <h3 id="leaveTitle">Spiel verlassen?</h3>
+        <p id="leaveOverlayText"></p>
+        <div class="dialog-actions">
+            <button class="primary" id="leaveConfirmButton">Ja, verlassen</button>
+            <button class="secondary" id="leaveCancelButton">Weiterspielen</button>
         </div>
     </div>
 </div>
