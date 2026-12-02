@@ -54,7 +54,9 @@ jobs:
           CMD: ${{ inputs.command }}
         run: |
           set -euo pipefail
-          echo ">>> rclone $CMD"
+          # {bucket} wird durch den echten Bucket-Namen ersetzt (aus dem Secret, bleibt maskiert)
+          CMD_RESOLVED="$(printf '%s' "$CMD" | sed "s|{bucket}|${B2_BUCKET}|g")"
+          echo ">>> rclone $CMD_RESOLVED"
           # Befehl sicher in Argumente zerlegen (keine Shell-Ausführung von Sonderzeichen)
-          printf '%s' "$CMD" | xargs rclone
+          printf '%s' "$CMD_RESOLVED" | xargs rclone
           echo ">>> Fertig."
