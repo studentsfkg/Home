@@ -118,6 +118,14 @@ Zusätzlich ist der echte B2-API-Weg über die GitHub-Brücke grün getestet
 (`b2-storage.yml -f api_test=true`): **7 PASS / 0 FAIL** (authorize → list → download-auth →
 upload → download → list versions → delete).
 
+**Live-Test der deployed Functions** gegen den echten B2-Speicher (mit den Supabase-Secrets):
+```bash
+gh workflow run b2-storage.yml --ref main -f edge_test=true
+```
+Ergebnis am 02.12.2026: **7 PASS / 0 FAIL** — echtes Foto über `b2-upload` hochgeladen,
+Fake-Bild abgelehnt, Freigabe-/Login-/Secret-Schutz geprüft, Testfoto wieder entfernt.
+Damit ist bestätigt, dass `B2_KEY_ID`/`B2_APP_KEY` in Supabase funktionieren.
+
 ## Sicherheit
 - Schlüssel nur in GitHub-Secrets bzw. Supabase-Secrets, nie im Repo/Browser/Chat.
 - B2-Application-Key nur auf den Foto-Bucket beschränkt.
@@ -129,7 +137,8 @@ upload → download → list versions → delete).
 3. ✅ Foto-Weg gebaut: Edge Functions `b2-upload`, `b2-view`, `b2-delete`, `b2-cleanup`
    (38 lokale Tests grün, alle ACTIVE deployed), Fundsachen-Frontend umgestellt, Cron umgestellt.
    B2-API-Test über die Brücke: 7/7 grün. Bucket `fkg-students-fotos`, Endpoint `s3.eu-central-003.backblazeb2.com`.
-4. ⏳ **Einziger offener Punkt:** Nutzer setzt `B2_KEY_ID` + `B2_APP_KEY` als Supabase-Secrets
-   (Dashboard → Project Settings → Edge Functions → Secrets). `B2_BUCKET`, `B2_ENDPOINT`,
-   `FUNDGRUBE_ADMIN_ID` sind bereits gesetzt. Danach: Foto-Praxistest auf der Fundsachen-Seite
-   (Foto hochladen → freischalten → ansehen → löschen). Schlüssel nie in den Chat.
+4. ✅ `B2_KEY_ID` + `B2_APP_KEY` sind in Supabase gesetzt (02.12.2026). Live-Test der Edge
+   Functions gegen echtes B2: **7/7 grün** (Foto hochgeladen → Schutz geprüft → wieder entfernt).
+   `B2_BUCKET`, `B2_ENDPOINT`, `FUNDGRUBE_ADMIN_ID` waren schon gesetzt.
+5. ⏳ Letzter Schritt: Foto-Praxistest auf der Website (Formular: Foto hochladen → im Admin-Bereich
+   freischalten → öffentlich ansehen → wieder löschen).
