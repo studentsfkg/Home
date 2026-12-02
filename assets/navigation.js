@@ -243,6 +243,16 @@
       </div>`;
 
     navigation.forEach((item, index) => {
+      if (!item.children) {
+        const isActive = normalizePath(item.url) === currentPath;
+        html += `
+          <div class="fkg-sidebar-section">
+            <a href="${item.url}" class="fkg-project-toggle ${isActive ? "active" : ""}" ${isActive ? 'aria-current="page"' : ""}>
+              <span>${item.label}</span>
+            </a>
+          </div>`;
+        return;
+      }
       const submenuId = "fkg-submenu-" + index;
       const active = item.children.some(child => normalizePath(child.url) === currentPath);
       html += `
