@@ -45,11 +45,41 @@ Die Tiefe ist eine Obergrenze: wird das Zeitbudget knapp, gilt das Ergebnis der
 letzten vollständig gerechneten Tiefe. Stufe 4 schlägt Stufe 1 zuverlässig
 (im Test nach 27 Halbzügen matt).
 
+### Mindest-Denkzeit
+
+Der Bot wartet **immer mindestens zwei Sekunden**, bevor er seinen Zug ausführt –
+auch wenn er schon nach wenigen Millisekunden fertig ist. Grund: ein sofortiger
+Gegenzug wirkt hektisch und man übersieht den eigenen Zug.
+
+Umgesetzt ist das in `app.js` über `MIN_BOT_MS = 2000`. Die Engine selbst bleibt
+schnell (wichtig für die Tests); aufgefüllt wird nur die Wartezeit danach.
+Während der Wartezeit bleibt `thinking` gesetzt, die Anzeige läuft weiter und
+es kann niemand ziehen. Ein Abbruch (neues Spiel, Zug zurück) wird auch während
+der Wartezeit erkannt.
+
+Die Tabelle oben nennt die **Rechenschritte**. Stufe 1 und 2 brauchen dadurch
+rund 2,0 s, Stufe 3 rund 2,0 s, Stufe 4 rund 2,6 s und Stufe 5 rund 4,2 s.
+Die **Tipp-Funktion** hat keine Mindestzeit – sie ist eine Hilfe für den Spieler
+und soll schnell antworten.
+
 ## Eigenes Design
 
-* **Brett:** sechs Vorlagen (Klassisch, Grün, Blau, Dunkel, Mitternacht, Kontrast)
-  oder eigene Farben für helle Felder, dunkle Felder und die Markierung des
-  letzten Zuges.
+* **Brett:** 23 Vorlagen in drei Gruppen oder ganz eigene Farben für helle
+  Felder, dunkle Felder und die Markierung des letzten Zuges.
+
+  | Gruppe | Vorlagen |
+  |---|---|
+  | Holz & Natur | Klassisch, Grün, Wald, Sand, Blau, Schiefer |
+  | Bunt | Smaragd, Minze, Türkis, Ozean, Eis, Lavendel, Aubergine, Rosé, Koralle, Feuer, Weinrot, Bernstein |
+  | Dunkel & Kontrast | Dunkel, Mitternacht, Neon, Kohle, Kontrast |
+
+  Jede Vorlage bringt eine passende Farbe für die Zugmarkierung mit. Im Panel
+  zeigt ein kleines Brettmuster die beiden Feldfarben und ein Streifen darunter
+  die Markierungsfarbe.
+
+  Alle Vorlagen sind auf Lesbarkeit geprüft: hell und dunkel unterscheiden sich
+  deutlich, und beide Figurenfarben bleiben auf beiden Feldern erkennbar
+  (Kontrastprüfung über die relative Leuchtdichte).
 * **Figuren:** vier Stile – *Klassisch* und *Modern* sind selbst gezeichnetes SVG,
   *Symbole* nutzt Unicode-Zeichen, *Buchstaben* zeigt K/D/T/L/S/B.
   Füllung und Kontur lassen sich für Weiß und Schwarz getrennt wählen.
@@ -71,10 +101,11 @@ node Spiele/Schach/tests/ui.test.mjs
 
 * `engine.test.mjs` – 26 Prüfungen: Regelkenntnis, Mattsuchen, Schlagzüge,
   Patt, Umwandlung, Zeitbudget, komplette Partie Stufe 4 gegen Stufe 1.
-* `ui.test.mjs` – 127 Prüfungen: Brett aufbauen, Züge per Tippen, Rochade,
+* `ui.test.mjs` – 151 Prüfungen: Brett aufbauen, Züge per Tippen, Rochade,
   En passant, Umwandlungs-Dialog, Matt-Erkennung, Aufgeben mit Rückfrage,
-  Zug zurücknehmen, alle Design-Optionen, Abbruch während der Bot denkt und
-  der Rückfall ohne Web-Worker.
+  Zug zurücknehmen, alle 23 Brett-Vorlagen und ihre Gruppen, alle Figuren-Stile,
+  Abbruch während der Bot denkt, die Mindest-Denkzeit von zwei Sekunden
+  (gemessen auf Stufe 1, 2 und 4) und der Rückfall ohne Web-Worker.
 
 ## Lizenzen
 
