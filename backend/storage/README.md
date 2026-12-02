@@ -126,6 +126,14 @@ Ergebnis am 02.12.2026: **7 PASS / 0 FAIL** — echtes Foto über `b2-upload` ho
 Fake-Bild abgelehnt, Freigabe-/Login-/Secret-Schutz geprüft, Testfoto wieder entfernt.
 Damit ist bestätigt, dass `B2_KEY_ID`/`B2_APP_KEY` in Supabase funktionieren.
 
+**End-to-End-Test der öffentlichen Anzeige** (freigegebener DB-Eintrag + echtes B2-Foto):
+```bash
+gh workflow run b2-storage.yml --ref main -f e2e_test=true -f e2e_key="<uuid>.jpg"
+```
+Ergebnis am 02.12.2026: **4 PASS / 0 FAIL** — `b2-view` liefert für ein freigegebenes Foto
+einen 302 auf die signierte B2-URL, und diese URL liefert das echte JPEG (Status 200).
+Danach Testfoto + DB-Eintrag entfernt; Bucket und Tabelle wieder leer (0 Dateien / 0 Einträge).
+
 ## Sicherheit
 - Schlüssel nur in GitHub-Secrets bzw. Supabase-Secrets, nie im Repo/Browser/Chat.
 - B2-Application-Key nur auf den Foto-Bucket beschränkt.
@@ -140,5 +148,6 @@ Damit ist bestätigt, dass `B2_KEY_ID`/`B2_APP_KEY` in Supabase funktionieren.
 4. ✅ `B2_KEY_ID` + `B2_APP_KEY` sind in Supabase gesetzt (02.12.2026). Live-Test der Edge
    Functions gegen echtes B2: **7/7 grün** (Foto hochgeladen → Schutz geprüft → wieder entfernt).
    `B2_BUCKET`, `B2_ENDPOINT`, `FUNDGRUBE_ADMIN_ID` waren schon gesetzt.
-5. ⏳ Letzter Schritt: Foto-Praxistest auf der Website (Formular: Foto hochladen → im Admin-Bereich
-   freischalten → öffentlich ansehen → wieder löschen).
+5. ✅ PR #11 gemergt (02.12.2026), GitHub Pages live mit B2. Öffentliche Foto-Anzeige zusätzlich
+   end-to-end automatisiert getestet (4/4 grün). Optional: kurzer Sicht-Test auf der Website
+   (Formular: Foto hochladen → im Admin-Bereich freischalten → öffentlich ansehen → wieder löschen).
