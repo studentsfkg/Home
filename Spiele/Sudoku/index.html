@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b1020">
-<meta name="description" content="Sudoku mit 200 Leveln auf FKG Students – von Leicht bis Experte, mit Notizen und Tipp-Funktion. Läuft offline im Browser.">
-<title>Sudoku (200 Level) – Spiele – FKG Students</title>
+<meta name="description" content="Sudoku mit 9.999 Leveln auf FKG Students – von Leicht bis Experte, mit Notizen und Tipp-Funktion. Läuft offline im Browser.">
+<title>Sudoku (9.999 Level) – Spiele – FKG Students</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -23,12 +23,12 @@
       <h1>Sudoku</h1>
       <p class="sdk-meta">
         <span id="levelBadge" class="badge">Level 1 · Leicht</span>
-        <span id="solvedCount" class="solved-count">0 / 200 gelöst</span>
+        <span id="solvedCount" class="solved-count">0 / 9999 gelöst</span>
       </p>
     </div>
     <div class="sdk-actions-top">
       <div class="timer-box" id="timerValue">00:00</div>
-      <button type="button" id="levelsButton" class="btn-sec">Level (1–200)</button>
+      <button type="button" id="levelsButton" class="btn-sec">Level (1–9999)</button>
     </div>
   </div>
 
@@ -51,14 +51,19 @@
 <div id="levelsOverlay" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="levelsTitle">
   <div class="dialog dialog-wide">
     <div class="dialog-head">
-      <h2 id="levelsTitle">Level wählen (1–200)</h2>
+      <h2 id="levelsTitle">Level wählen (1–9999)</h2>
       <button type="button" id="closeLevelsButton" class="btn-close" aria-label="Schließen">✕</button>
     </div>
     <div class="level-tabs" id="levelTabs">
-      <button type="button" class="tab active" data-range="1-50">1–50 Leicht</button>
-      <button type="button" class="tab" data-range="51-100">51–100 Mittel</button>
-      <button type="button" class="tab" data-range="101-150">101–150 Schwer</button>
-      <button type="button" class="tab" data-range="151-200">151–200 Experte</button>
+      <button type="button" class="tab active" data-start="1">1–2500 Leicht</button>
+      <button type="button" class="tab" data-start="2501">2501–5000 Mittel</button>
+      <button type="button" class="tab" data-start="5001">5001–7500 Schwer</button>
+      <button type="button" class="tab" data-start="7501">7501–9999 Experte</button>
+    </div>
+    <div class="level-nav">
+      <button type="button" id="prevPageButton" class="btn-sec">◀ 100 zurück</button>
+      <span id="pageLabel" class="page-label">1 – 100</span>
+      <button type="button" id="nextPageButton" class="btn-sec">100 vor ▶</button>
     </div>
     <div id="levelGrid" class="level-grid"></div>
   </div>

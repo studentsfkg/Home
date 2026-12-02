@@ -1,12 +1,12 @@
 // Sudoku-Engine: 200 deterministische, eindeutig lösbare Level
 
-export const TOTAL_LEVELS = 200;
+export const TOTAL_LEVELS = 9999;
 
 export function getDifficulty(level) {
-  if (level <= 50) return { id: "easy", label: "Leicht", clues: 40 - Math.floor((level - 1) / 12) };
-  if (level <= 100) return { id: "medium", label: "Mittel", clues: 35 - Math.floor((level - 51) / 12) };
-  if (level <= 150) return { id: "hard", label: "Schwer", clues: 30 - Math.floor((level - 101) / 12) };
-  return { id: "expert", label: "Experte", clues: 26 - Math.floor((level - 151) / 17) };
+  if (level <= 2500) return { id: "easy", label: "Leicht", clues: 40 - Math.floor((level - 1) / 500) };
+  if (level <= 5000) return { id: "medium", label: "Mittel", clues: 35 - Math.floor((level - 2501) / 500) };
+  if (level <= 7500) return { id: "hard", label: "Schwer", clues: 30 - Math.floor((level - 5001) / 500) };
+  return { id: "expert", label: "Experte", clues: 26 - Math.floor((level - 7501) / 625) };
 }
 
 // Deterministischer PRNG (Mulberry32)
