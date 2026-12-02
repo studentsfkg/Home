@@ -13,11 +13,11 @@ function test(name, fn) {
   console.log(`PASS  ${name}`);
 }
 
-test("TOTAL_LEVELS ist 200", () => {
-  assert.equal(TOTAL_LEVELS, 200);
+test("TOTAL_LEVELS ist 9999", () => {
+  assert.equal(TOTAL_LEVELS, 9999);
 });
 
-for (const lvl of [1, 50, 100, 150, 200]) {
+for (const lvl of [1, 2500, 5000, 7500, 9999]) {
   test(`Level ${lvl} ist eindeutig lösbar`, () => {
     const data = generateLevel(lvl);
     assert.equal(data.level, lvl);

@@ -20,6 +20,9 @@ const levelsBtn = document.getElementById("levelsButton");
 const levelsOverlay = document.getElementById("levelsOverlay");
 const closeLevelsBtn = document.getElementById("closeLevelsButton");
 const levelTabsEl = document.getElementById("levelTabs");
+const prevPageBtn = document.getElementById("prevPageButton");
+const nextPageBtn = document.getElementById("nextPageButton");
+const pageLabelEl = document.getElementById("pageLabel");
 const levelGridEl = document.getElementById("levelGrid");
 const winOverlay = document.getElementById("winOverlay");
 const winTextEl = document.getElementById("winText");
@@ -36,7 +39,7 @@ let notesMode = false;
 let showErrors = false;
 let seconds = 0;
 let timerId = null;
-let activeRange = "1-50";
+let pageStart = 1;
 
 function loadSolved() {
   try {
@@ -238,7 +241,12 @@ function giveHint() {
 }
 
 function renderLevelGrid() {
-  const [start, end] = activeRange.split("-").map(Number);
+  const start = Math.max(1, Math.min(TOTAL_LEVELS, pageStart));
+  const end = Math.min(TOTAL_LEVELS, start + 99);
+  pageLabelEl.textContent = `${start} – ${end}`;
+  prevPageBtn.disabled = start <= 1;
+  nextPageBtn.disabled = end >= TOTAL_LEVELS;
+
   levelGridEl.innerHTML = "";
   for (let lvl = start; lvl <= end; lvl++) {
     const btn = document.createElement("button");
@@ -279,10 +287,20 @@ closeLevelsBtn.addEventListener("click", () => {
 levelTabsEl.addEventListener("click", e => {
   const tab = e.target.closest(".tab");
   if (!tab) return;
-  activeRange = tab.dataset.range;
+  pageStart = Number(tab.dataset.start) || 1;
   for (const t of levelTabsEl.querySelectorAll(".tab")) {
     t.classList.toggle("active", t === tab);
   }
+  renderLevelGrid();
+});
+
+prevPageBtn.addEventListener("click", () => {
+  pageStart = Math.max(1, pageStart - 100);
+  renderLevelGrid();
+});
+
+nextPageBtn.addEventListener("click", () => {
+  pageStart = Math.min(TOTAL_LEVELS - 99, pageStart + 100);
   renderLevelGrid();
 });
 
