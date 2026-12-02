@@ -8,14 +8,16 @@
 #   B2_APP_KEY  = Application Key (applicationKey)
 #   B2_BUCKET   = Name des Buckets (z.B. fkg-fotos)
 #
+# Tipp: {bucket} wird automatisch durch den Bucket-Namen aus dem Secret ersetzt.
+#
 # Beispiele für 'command':
-#   lsd b2:                          -> alle Buckets anzeigen
-#   ls b2:fkg-fotos                  -> Dateien auflisten
-#   copy bild.jpg b2:fkg-fotos/fotos/ -> Datei hochladen
-#   copy b2:fkg-fotos/fotos/bild.jpg ./ -> Datei herunterladen
-#   delete b2:fkg-fotos/fotos/bild.jpg -> Datei löschen
-#   size b2:fkg-fotos                -> Speicherplatz anzeigen
-#   sync ./fotos b2:fkg-fotos/fotos/  -> Ordner spiegeln
+#   lsd b2:                            -> alle Buckets anzeigen
+#   ls b2:{bucket}                     -> Dateien auflisten
+#   copy bild.jpg b2:{bucket}/fotos/   -> Datei hochladen
+#   copy b2:{bucket}/fotos/bild.jpg ./ -> Datei herunterladen
+#   deletefile b2:{bucket}/fotos/bild.jpg -> Datei löschen
+#   size b2:{bucket}                   -> Speicherplatz anzeigen
+#   sync ./fotos b2:{bucket}/fotos/    -> Ordner spiegeln
 # ============================================================================
 name: B2 Storage Bridge
 
@@ -23,7 +25,7 @@ on:
   workflow_dispatch:
     inputs:
       command:
-        description: "rclone-Befehl (ohne 'rclone' davor), z.B. 'ls b2:fkg-fotos'"
+        description: "rclone-Befehl (ohne 'rclone' davor), z.B. 'ls b2:{bucket}' — {bucket} = Bucket aus Secret"
         required: true
         default: "lsd b2:"
         type: string
@@ -54,7 +56,9 @@ jobs:
           CMD: ${{ inputs.command }}
         run: |
           set -euo pipefail
-          echo ">>> rclone $CMD"
+          # {bucket} wird durch den echten Bucket-Namen ersetzt (aus dem Secret, bleibt maskiert)
+          CMD_RESOLVED="$(printf '%s' "$CMD" | sed "s|{bucket}|${B2_BUCKET}|g")"
+          echo ">>> rclone $CMD_RESOLVED"
           # Befehl sicher in Argumente zerlegen (keine Shell-Ausführung von Sonderzeichen)
-          printf '%s' "$CMD" | xargs rclone
+          printf '%s' "$CMD_RESOLVED" | xargs rclone
           echo ">>> Fertig."
