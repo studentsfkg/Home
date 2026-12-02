@@ -418,19 +418,20 @@ footer {
     <div id="adminView" class="hidden">
 
         <section class="hero">
-            <h1>Redaktion</h1>
+            <h1>Prüfung (Admin)</h1>
             <p>
-                Interner Bereich der Spicker.
-                Hier kannst du neue Beiträge erstellen
-                und bereits veröffentlichte Beiträge verwalten.
+                Interner Prüf-Bereich der Spicker.
+                Hier prüfst du eingereichte Beiträge und gibst sie
+                frei, lehnst sie ab oder löschst sie.
+                Neue Beiträge werden im Redaktions-Bereich geschrieben.
             </p>
         </section>
 
         <section id="loginPanel" class="section">
-            <h2>Redaktions-Anmeldung</h2>
+            <h2>Admin-Anmeldung</h2>
 
             <p class="description">
-                Melde dich mit deinem bestehenden Supabase-Konto an.
+                Melde dich mit dem Admin-Konto an, um Beiträge zu prüfen.
             </p>
 
             <form id="loginForm">
@@ -482,77 +483,24 @@ footer {
                         Abmelden
                     </button>
                 </div>
-            </section>
-
-
-            <!-- NEUEN BEITRAG ERSTELLEN -->
-
-            <section class="section">
-                <h2>Neuen Beitrag erstellen</h2>
 
                 <p class="description">
-                    Hier kannst du einen neuen Artikel für die
-                    Spicker verfassen. Nach dem Speichern
-                    wird er direkt veröffentlicht.
+                    Neue Beiträge werden im
+                    <a href="/Spicker/Redaktion/" style="color: var(--accent);">Redaktions-Bereich</a>
+                    geschrieben. Hier prüfst und freigibst du sie nur.
                 </p>
-
-                <form id="articleForm">
-
-                    <label for="title">Überschrift</label>
-                    <input
-                        id="title"
-                        type="text"
-                        maxlength="150"
-                        placeholder="Titel deines Beitrags"
-                        required
-                    >
-
-                    <label for="author">Name oder Kürzel (optional)</label>
-                    <input
-                        id="author"
-                        type="text"
-                        maxlength="80"
-                        placeholder="Wie soll dein Beitrag gekennzeichnet werden?"
-                    >
-
-                    <label for="content">Dein Beitrag</label>
-                    <textarea
-                        id="content"
-                        maxlength="15000"
-                        placeholder="Schreibe hier deinen Artikel ..."
-                        required
-                    ></textarea>
-
-                    <label for="photo">Titelbild (optional)</label>
-                    <input
-                        id="photo"
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                    >
-
-                    <p class="description">
-                        Erlaubte Formate: JPG, PNG und WebP.
-                        Maximale Dateigröße: 3 MB.
-                    </p>
-
-                    <button
-                        class="primary full"
-                        id="submitButton"
-                        type="submit"
-                    >
-                        Beitrag veröffentlichen
-                    </button>
-
-                    <div id="formMessage" class="message" role="status"></div>
-
-                </form>
             </section>
 
 
-            <!-- BEITRÄGE VERWALTEN -->
+            <!-- BEITRÄGE PRÜFEN -->
 
             <section class="section">
-                <h2>Beiträge verwalten</h2>
+                <h2>Beiträge prüfen</h2>
+
+                <p class="description">
+                    Eingereichte Beiträge warten hier auf deine Prüfung.
+                    Mit „Freigeben" werden sie öffentlich.
+                </p>
 
                 <div class="toolbar">
                     <button class="tab active" data-filter="pending">
@@ -585,7 +533,8 @@ footer {
 
 <footer>
     FKG Students · Digitale Schülerplattform ·
-    <a href="#admin" style="color: var(--accent); text-decoration: none;">Redaktion</a>
+    <a href="/Spicker/Redaktion/" style="color: var(--accent); text-decoration: none;">Redaktion</a> ·
+    <a href="#admin" style="color: var(--accent); text-decoration: none;">Prüfung</a>
     <div class="footer-legal">
       <a href="/Impressum/">Impressum</a><span class="sep">·</span><a href="/Datenschutz/">Datenschutz</a>
     </div>
@@ -610,6 +559,7 @@ const db = window.supabase.createClient(
 
 const ARTICLE_TABLE = "schulnews_articles";
 const IMAGE_BUCKET = "schulnews-images";
+const MAIN_ADMIN_ID = "585afdaa-3699-417f-a13d-4d4f22d62874";
 
 
 /* =====================================
@@ -669,127 +619,6 @@ function updateView() {
 }
 
 window.addEventListener("hashchange", updateView);
-
-
-/* =====================================
-   REDAKTION: NEUEN BEITRAG ERSTELLEN
-===================================== */
-
-const articleForm = document.getElementById("articleForm");
-const formMessage = document.getElementById("formMessage");
-const submitButton = document.getElementById("submitButton");
-
-articleForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    submitButton.disabled = true;
-    submitButton.textContent = "Wird veröffentlicht ...";
-    formMessage.className = "message";
-
-    let uploadedPath = null;
-
-    try {
-        const { data: userData, error: userError } =
-            await db.auth.getUser();
-
-        if (userError || !userData.user) {
-            throw new Error("Du bist nicht angemeldet.");
-        }
-
-        const title = document.getElementById("title").value.trim();
-        const author = document.getElementById("author").value.trim();
-        const content = document.getElementById("content").value.trim();
-        const file = document.getElementById("photo").files[0];
-
-        if (!title || !content) {
-            throw new Error("Bitte gib eine Überschrift und einen Beitrag ein.");
-        }
-
-        if (title.length > 150 || content.length > 15000) {
-            throw new Error("Der Beitrag ist zu lang.");
-        }
-
-        if (file) {
-            const extensions = {
-                "image/jpeg": "jpg",
-                "image/png": "png",
-                "image/webp": "webp"
-            };
-
-            if (!extensions[file.type]) {
-                throw new Error("Bitte verwende JPG, PNG oder WebP.");
-            }
-
-            if (file.size > 3 * 1024 * 1024) {
-                throw new Error("Das Bild darf maximal 3 MB groß sein.");
-            }
-
-            uploadedPath =
-                crypto.randomUUID() + "." + extensions[file.type];
-
-            const { error: uploadError } = await db.storage
-                .from(IMAGE_BUCKET)
-                .upload(uploadedPath, file, {
-                    contentType: file.type,
-                    upsert: false
-                });
-
-            if (uploadError) throw uploadError;
-        }
-
-        const { error: insertError } = await db
-            .from(ARTICLE_TABLE)
-            .insert({
-                title: title,
-                author_name: author || null,
-                content: content,
-                image_path: uploadedPath,
-                status: "approved"
-            });
-
-        if (insertError) throw insertError;
-
-        articleForm.reset();
-
-        showMessage(
-            formMessage,
-            "Dein Beitrag wurde erfolgreich veröffentlicht!",
-            "success"
-        );
-
-        currentFilter = "approved";
-
-        document.querySelectorAll("[data-filter]").forEach(tab => {
-            tab.classList.toggle("active", tab.dataset.filter === "approved");
-        });
-
-        await loadAdminItems();
-        await loadPublicItems();
-
-    } catch (error) {
-        console.error("Veröffentlichungsfehler:", error);
-
-        if (uploadedPath) {
-            const { error: cleanupError } = await db.storage
-                .from(IMAGE_BUCKET)
-                .remove([uploadedPath]);
-
-            if (cleanupError) {
-                console.error("Bild konnte nicht entfernt werden:", cleanupError);
-            }
-        }
-
-        showMessage(
-            formMessage,
-            "Fehler beim Veröffentlichen: " + error.message,
-            "error"
-        );
-
-    } finally {
-        submitButton.disabled = false;
-        submitButton.textContent = "Beitrag veröffentlichen";
-    }
-});
 
 
 /* =====================================
@@ -894,20 +723,14 @@ async function checkAdmin() {
         return;
     }
 
-    const { data: editor, error: editorError } = await db
-        .from("schulnews_editors")
-        .select("user_id")
-        .eq("user_id", data.user.id)
-        .maybeSingle();
-
-    if (editorError || !editor) {
+    if (data.user.id !== MAIN_ADMIN_ID) {
         await db.auth.signOut();
 
         showLogin();
 
         showMessage(
             loginMessage,
-            "Dieses Konto besitzt keine Redaktionsberechtigung.",
+            "Dieser Bereich ist nur für den Admin. Zum Schreiben bitte den Redaktions-Bereich nutzen.",
             "error"
         );
 
@@ -1125,9 +948,19 @@ async function changeStatus(article, newStatus) {
     }
 
     try {
+        const update = { status: newStatus };
+
+        // Bei Freigabe starten die 14 Tage Sichtbarkeit ab jetzt
+        // (nicht ab dem Einreichen).
+        if (newStatus === "approved") {
+            update.expires_at = new Date(
+                Date.now() + 14 * 24 * 60 * 60 * 1000
+            ).toISOString();
+        }
+
         const { error } = await db
             .from(ARTICLE_TABLE)
-            .update({ status: newStatus })
+            .update(update)
             .eq("id", article.id);
 
         if (error) throw error;
