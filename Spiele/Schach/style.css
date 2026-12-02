@@ -317,6 +317,31 @@ label { display: block; margin: 0 0 7px; font-weight: 600; font-size: 14px; }
 
 .status-bar .turn-dot.white { background: #f7f9fc; }
 .status-bar .turn-dot.black { background: #2a3242; }
+/* Laufende Anzeige, solange der Bot rechnet (mindestens zwei Sekunden) */
+.status-bar.is-thinking { border-color: var(--accent); }
+
+.status-bar.is-thinking .turn-dot {
+    animation: turn-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes turn-pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(.72); opacity: .5; }
+}
+
+.thinking .dots i {
+    font-style: normal;
+    animation: dot-blink 1.4s ease-in-out infinite;
+}
+
+.thinking .dots i:nth-child(2) { animation-delay: .2s; }
+.thinking .dots i:nth-child(3) { animation-delay: .4s; }
+
+@keyframes dot-blink {
+    0%, 60%, 100% { opacity: .25; }
+    30% { opacity: 1; }
+}
+
 .status-bar.win { border-color: var(--green); }
 .status-bar.lose { border-color: var(--red); }
 .status-bar.draw { border-color: var(--yellow); }
@@ -408,33 +433,70 @@ details.design > summary:focus-visible { outline: 2px solid var(--accent); outli
 
 .design-body { margin-top: 16px; }
 
+.swatch-group { margin-bottom: 18px; }
+.swatch-group:last-child { margin-bottom: 16px; }
+
+.swatch-heading {
+    margin: 0 0 9px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
 .swatches {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
     gap: 9px;
-    margin-bottom: 16px;
 }
 
 .swatch {
+    position: relative;
     border: 2px solid var(--border);
     border-radius: 11px;
     background: var(--panel2);
-    padding: 8px;
+    padding: 7px 7px 9px;
     color: var(--text);
     font-size: 12px;
     font-weight: 600;
     display: grid;
-    gap: 7px;
+    gap: 6px;
+    text-align: center;
 }
 
+.swatch:hover { border-color: var(--accent); }
 .swatch[aria-pressed="true"] { border-color: var(--accent); }
+
+.swatch[aria-pressed="true"]::after {
+    content: "✓";
+    position: absolute;
+    top: 3px;
+    right: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--accent);
+}
 
 .swatch .preview {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    height: 26px;
+    grid-template-rows: repeat(2, 1fr);
+    height: 30px;
     border-radius: 5px;
     overflow: hidden;
+}
+
+.swatch-name {
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+/* Farbklecks für die Markierung des letzten Zuges */
+.swatch-mark {
+    height: 4px;
+    border-radius: 3px;
+    opacity: .9;
 }
 
 .color-grid {

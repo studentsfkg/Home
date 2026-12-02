@@ -115,11 +115,22 @@ const moveText = () => doc.getElementById("moveList").textContent;
 const stored = () => JSON.parse(window.localStorage.getItem("fkg-schach-design"));
 const rootStyle = doc.documentElement.style;
 
-// Spielt einen Zug des Spielers über echte Klicks.
-async function play(from, to, wait = 1200) {
+// Der Bot braucht immer mindestens zwei Sekunden. Statt fester Wartezeiten
+// fragen wir den Status ab, bis er fertig ist.
+async function waitBot(timeout = 9000) {
+  const start = Date.now();
+  while (Date.now() - start < timeout) {
+    if (!/denkt nach/.test(statusText())) return true;
+    await sleep(25);
+  }
+  return false;
+}
+
+// Spielt einen Zug des Spielers über echte Klicks und wartet auf den Bot.
+async function play(from, to, waitForBot = true) {
   click(from);
   click(to);
-  await sleep(wait);
+  if (waitForBot) await waitBot();
 }
 async function freshGame(side = "w", level = "2") {
   doc.getElementById("sideSelect").value = side;
@@ -141,7 +152,14 @@ check("Status nennt Weiß", /Weiß/.test(statusText()), statusText());
 check("Figuren-Stil klassisch vorbelegt",
   doc.getElementById("pieceSetSelect").value === "klassisch");
 check("5 Schwierigkeitsstufen", doc.getElementById("levelSelect").options.length === 5);
-check("6 Brett-Vorlagen", doc.querySelectorAll(".swatch").length === 6);
+check("23 Brett-Vorlagen", doc.querySelectorAll(".swatch").length === 23,
+  String(doc.querySelectorAll(".swatch").length));
+check("Vorlagen in drei Gruppen", doc.querySelectorAll(".swatch-group").length === 3);
+check("Jede Gruppe hat eine Überschrift",
+  doc.querySelectorAll(".swatch-heading").length === 3);
+check("Neue Vorlagen vorhanden",
+  ["smaragd","ozean","tuerkis","lavendel","rose","koralle","bernstein","neon"]
+    .every(id => !!doc.querySelector(`.swatch[data-theme="${id}"]`)));
 check("4 Figuren-Stile", doc.getElementById("pieceSetSelect").options.length === 4);
 check("Brett hat Feldnamen als Datenattribut", cellAt("d5").dataset.square === "d5");
 check("Felder haben Beschriftung für Screenreader",
@@ -161,13 +179,13 @@ click("e2");
 check("Erneutes Antippen hebt Auswahl auf", !cellAt("e2").classList.contains("selected"));
 
 workerScript = ["e5"];
-await play("e2", "e4", 0);
+await play("e2", "e4", false);
 check("Bauer steht auf e4", !!cellAt("e4").querySelector(".piece-white"));
 check("e2 ist leer", !cellAt("e2").querySelector(".piece"));
 check("Zugliste zeigt e4", moveText().includes("e4"));
 check("Eigener letzter Zug markiert",
   cellAt("e2").classList.contains("mark") && cellAt("e4").classList.contains("mark"));
-await sleep(400);
+await waitBot();
 check("Markierung wandert zum Bot-Zug",
   cellAt("e7").classList.contains("mark") && cellAt("e5").classList.contains("mark")
   && !cellAt("e2").classList.contains("mark"));
@@ -182,12 +200,12 @@ await freshGame();
 // 1.e4 d5 2.exd5 Sf6 – Schlagzug; Schwarz schlägt nicht zurück,
 // damit der Materialvorteil sichtbar bleibt.
 workerScript = ["d5", "Nf6"];
-await play("e2", "e4", 250);
+await play("e2", "e4");
 click("e4");
 check("Schlagziel zeigt Ring statt Punkt",
   !!cellAt("d5").querySelector(".hint-ring") && !cellAt("d5").querySelector(".hint-dot"));
 click("d5");
-await sleep(400);
+await waitBot();
 check("Weißer Bauer hat geschlagen", !!cellAt("d5").querySelector(".piece-white"));
 check("Schlagzug als exd5 notiert", moveText().includes("exd5"), moveText());
 check("Geschlagene Figur angezeigt",
@@ -199,13 +217,13 @@ check("Springerzug deutsch als Sf6", moveText().includes("Sf6"), moveText());
 // Rochade: 1.e4 e5 2.Sf3 Sc6 3.Lc4 Lc5 4.0-0
 await freshGame();
 workerScript = ["e5", "Nc6", "Bc5"];
-await play("e2", "e4", 250);
-await play("g1", "f3", 250);
-await play("f1", "c4", 250);
+await play("e2", "e4");
+await play("g1", "f3");
+await play("f1", "c4");
 click("e1");
 check("Rochade-Feld g1 als Ziel", !!cellAt("g1").querySelector(".hint-dot"));
 click("g1");
-await sleep(400);
+await waitBot();
 check("König nach g1 (Rochade)", !!cellAt("g1").querySelector(".piece-white"));
 check("Turm nach f1 (Rochade)", !!cellAt("f1").querySelector(".piece-white"));
 check("Rochade in Zugliste als O-O", moveText().includes("O-O"), moveText());
@@ -216,7 +234,7 @@ check("Figurenbuchstaben übersetzt (kein N/B/R/Q)",
 console.log("\n=== 4. Zug zurücknehmen ===");
 await freshGame();
 workerScript = ["e5"];
-await play("d2", "d4", 300);
+await play("d2", "d4");
 check("Zwei Halbzüge gespielt", moveText().includes("d4") && moveText().includes("e5"));
 doc.getElementById("undoButton").click();
 await sleep(150);
@@ -228,10 +246,10 @@ check("e5 wieder leer", !cellAt("e5").querySelector(".piece"));
 console.log("\n=== 5. Bauernumwandlung ===");
 await freshGame();
 workerScript = ["g5", "h6", "a6", "a5"];
-await play("h2", "h4", 200);
-await play("h4", "g5", 200);
-await play("g5", "h6", 200);
-await play("h6", "h7", 200);
+await play("h2", "h4");
+await play("h4", "g5");
+await play("g5", "h6");
+await play("h6", "h7");
 click("h7");
 click("g8");
 await sleep(120);
@@ -243,7 +261,7 @@ check("Dame ist erste Wahl", promoButtons[0].getAttribute("aria-label") === "Dam
 check("Zug ist noch nicht ausgeführt", !!cellAt("h7").querySelector(".piece-white"));
 // Springer statt Dame wählen
 promoButtons.find(button => button.getAttribute("aria-label") === "Springer").click();
-await sleep(400);
+await waitBot();
 check("Dialog geschlossen", promoOverlay.hidden === true);
 check("Springer auf g8", !!cellAt("g8").querySelector(".piece-white"));
 check("Umwandlung als =S notiert", moveText().includes("=S"), moveText());
@@ -251,8 +269,8 @@ check("Umwandlung als =S notiert", moveText().includes("=S"), moveText());
 console.log("\n=== 6. Schachmatt (Narrenmatt) ===");
 await freshGame();
 workerScript = ["e5", "Qh4#"];
-await play("f2", "f3", 250);
-await play("g2", "g4", 500);
+await play("f2", "f3");
+await play("g2", "g4");
 check("Matt erkannt", /Schachmatt/.test(statusText()), statusText());
 check("Spieler hat verloren", /Bot hat gewonnen/.test(statusText()), statusText());
 check("Spielende-Dialog offen", doc.getElementById("gameOverOverlay").hidden === false);
@@ -268,7 +286,7 @@ check("Tipp nach Spielende gesperrt", doc.getElementById("hintButton").disabled 
 console.log("\n=== 7. Aufgeben und neues Spiel ===");
 await freshGame();
 workerScript = ["e5"];
-await play("f2", "f3", 300);
+await play("f2", "f3");
 doc.getElementById("resignButton").click();
 await sleep(40);
 check("Aufgeben fragt nach", doc.getElementById("resignOverlay").hidden === false);
@@ -293,7 +311,7 @@ check("Zugliste leer", moveText().includes("Noch keine"));
 console.log("\n=== 8. Als Schwarz spielen ===");
 workerScript = ["e4"];
 await freshGame("b");
-await sleep(400);
+await waitBot();
 check("Brett gedreht (erstes Feld h1)", cells[0].dataset.square === "h1");
 check("Bot hat als Weiß eröffnet", moveText().includes("e4"), moveText());
 check("Spieler ist Schwarz am Zug", /Du bist am Zug \(Schwarz\)/.test(statusText()), statusText());
@@ -383,14 +401,14 @@ check("Nach Tipp wieder spielbar", doc.getElementById("hintButton").disabled ===
 console.log("\n=== 13b. En passant ===");
 await freshGame();
 workerScript = ["a6", "d5", "a5"];
-await play("e2", "e4", 200);
-await play("e4", "e5", 200);
+await play("e2", "e4");
+await play("e4", "e5");
 click("e5");
 check("En-passant-Ziel d6 markiert", !!cellAt("d6").querySelector(".hint-ring"));
 check("En passant zeigt Schlagring statt Punkt",
   !cellAt("d6").querySelector(".hint-dot"));
 click("d6");
-await sleep(400);
+await waitBot();
 check("Bauer steht auf d6", !!cellAt("d6").querySelector(".piece-white"));
 check("Geschlagener Bauer auf d5 entfernt", !cellAt("d5").querySelector(".piece"));
 check("En passant als exd6 notiert", moveText().includes("exd6"), moveText());
@@ -408,10 +426,48 @@ await sleep(200);
 check("Neues Spiel setzt sofort zurück", moveText().includes("Noch keine"), moveText());
 check("Kein Bot-Zug nach Abbruch", !!cellAt("e2").querySelector(".piece-white"));
 check("Spieler am Zug nach Abbruch", /Du bist am Zug/.test(statusText()), statusText());
-await sleep(1600);
+await sleep(2400);
 check("Auch später kein verspäteter Bot-Zug", moveText().includes("Noch keine"), moveText());
 workerDelay = 5;
 workerScript = null;
+
+console.log("\n=== 13e. Mindest-Denkzeit von zwei Sekunden ===");
+{
+  // Echte Engine (kein Drehbuch), damit die unterschiedlichen Rechenzeiten
+  // sichtbar werden. Stufe 1 und 2 sind in Millisekunden fertig und müssen
+  // trotzdem zwei Sekunden warten; Stufe 4 rechnet selbst länger.
+  const measured = {};
+  for (const level of ["1", "2", "4"]) {
+    await freshGame("w", level);
+    workerScript = null;
+    const start = Date.now();
+    click("e2"); click("e4");
+    check(`Stufe ${level}: Denk-Anzeige sofort sichtbar`,
+      /denkt nach/.test(statusText()), statusText());
+    check(`Stufe ${level}: Punkte-Animation vorhanden`,
+      doc.querySelectorAll("#statusText .dots i").length === 3);
+    check(`Stufe ${level}: Züge währenddessen gesperrt`, (() => {
+      click("d2");
+      return !cellAt("d2").classList.contains("selected");
+    })());
+    await waitBot(12000);
+    measured[level] = Date.now() - start;
+    check(`Stufe ${level}: mindestens 2000 ms`, measured[level] >= 2000,
+      measured[level] + " ms");
+    check(`Stufe ${level}: Bot hat gezogen`,
+      !moveText().includes("Noch keine"), moveText());
+    check(`Stufe ${level}: Denk-Anzeige wieder weg`,
+      !/denkt nach/.test(statusText()), statusText());
+  }
+  console.log("      Gemessen: " + Object.entries(measured)
+    .map(([level, ms]) => `Stufe ${level} = ${ms} ms`).join(", "));
+  check("Stufe 4 rechnet länger als die Mindestzeit", measured["4"] > 2200,
+    measured["4"] + " ms");
+  check("Schnelle Stufen werden nicht künstlich verlängert",
+    measured["1"] < 3000 && measured["2"] < 3000,
+    `1=${measured["1"]} ms, 2=${measured["2"]} ms`);
+  doc.getElementById("levelSelect").value = "2";
+}
 
 console.log("\n=== 13d. Ohne Web-Worker (Rückfall) ===");
 {
@@ -437,11 +493,18 @@ console.log("\n=== 13d. Ohne Web-Worker (Rückfall) ===");
   check("Brett wird auch ohne Worker aufgebaut", c3.length === 64);
   at("e2").click();
   at("e4").click();
-  await sleep(1600);
   check("Zug ohne Worker ausgeführt", !!at("e4").querySelector(".piece-white"));
+  // Auch ohne Worker gilt die Mindest-Denkzeit von zwei Sekunden.
+  const start3 = Date.now();
+  while (Date.now() - start3 < 9000) {
+    if (!/denkt nach/.test(d3.getElementById("statusText").textContent)) break;
+    await sleep(25);
+  }
   check("Bot antwortet ohne Worker",
     !d3.getElementById("moveList").textContent.includes("Noch keine"),
     d3.getElementById("moveList").textContent);
+  check("Mindest-Denkzeit gilt auch ohne Worker", Date.now() - start3 >= 1900,
+    (Date.now() - start3) + " ms");
   globalThis.document = savedDoc;
   globalThis.window = savedWindow;
   globalThis.localStorage = savedStorage;

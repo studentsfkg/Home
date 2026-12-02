@@ -6,7 +6,7 @@ import { Chess } from "./vendor/chess.js";
 import { LEVELS, chooseMove } from "./engine.js";
 import { PIECE_SETS, getPieceSet, pieceSvg, PIECE_NAMES } from "./pieces.js";
 import {
-  BOARD_THEMES, DEFAULT_DESIGN,
+  BOARD_THEMES, THEME_GROUPS, DEFAULT_DESIGN,
   loadDesign, saveDesign, applyTheme, applyDesign
 } from "./design.js";
 
@@ -183,7 +183,11 @@ function renderStatus() {
     return;
   }
   if (thinking) {
-    statusText.innerHTML = '<span class="thinking">Der Bot denkt nach …</span>';
+    statusBar.classList.add("is-thinking");
+    statusText.innerHTML =
+      '<span class="thinking">Der Bot denkt nach' +
+      '<span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>' +
+      "</span>";
     return;
   }
 
@@ -522,14 +526,31 @@ function cancelSearch() {
   }
 }
 
+// Der Bot soll immer mindestens zwei Sekunden "nachdenken", auch wenn er
+// schon nach wenigen Millisekunden fertig ist. Das wirkt ruhiger und gibt
+// Zeit, den eigenen Zug noch einmal zu sehen.
+const MIN_BOT_MS = 2000;
+
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
 async function askBot() {
   if (finished || game.turn() === playerColor) return;
   thinking = true;
   render();
   const token = searchToken + 1;
+  const startedAt = Date.now();
   const move = await requestMove("bot");
   // Wurde inzwischen ein neues Spiel gestartet oder zurückgenommen?
   if (token !== searchToken || finished) { thinking = false; render(); return; }
+
+  // Restliche Mindest-Denkzeit abwarten. Währenddessen bleibt "thinking"
+  // wahr, damit niemand ziehen kann und die Anzeige weiter läuft.
+  const remaining = MIN_BOT_MS - (Date.now() - startedAt);
+  if (remaining > 0) {
+    await wait(remaining);
+    // In der Wartezeit kann ebenfalls abgebrochen worden sein.
+    if (token !== searchToken || finished) { thinking = false; render(); return; }
+  }
   thinking = false;
 
   if (!move) { checkFinished(); render(); return; }
@@ -674,22 +695,46 @@ document.getElementById("resignCancel").addEventListener("click", () => {
 
 function buildDesignControls() {
   themeSwatches.innerHTML = "";
-  for (const theme of BOARD_THEMES) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "swatch";
-    button.dataset.theme = theme.id;
-    button.setAttribute("aria-pressed", String(design.theme === theme.id));
-    const preview = [0, 1, 2, 3].map(i =>
-      `<span style="background:${i % 2 === 0 ? theme.light : theme.dark}"></span>`
-    ).join("");
-    button.innerHTML = `<span class="preview">${preview}</span><span>${theme.name}</span>`;
-    button.addEventListener("click", () => {
-      design = applyTheme(design, theme.id);
-      saveDesign(design);
-      refreshDesign();
-    });
-    themeSwatches.appendChild(button);
+  for (const group of THEME_GROUPS) {
+    const themes = BOARD_THEMES.filter(theme => theme.group === group.id);
+    if (themes.length === 0) continue;
+
+    const block = document.createElement("div");
+    block.className = "swatch-group";
+    const heading = document.createElement("h4");
+    heading.className = "swatch-heading";
+    heading.textContent = group.name;
+    block.appendChild(heading);
+
+    const grid = document.createElement("div");
+    grid.className = "swatches";
+
+    for (const theme of themes) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "swatch";
+      button.dataset.theme = theme.id;
+      button.setAttribute("aria-pressed", String(design.theme === theme.id));
+      button.title = `${theme.name} – helle Felder ${theme.light}, dunkle Felder ${theme.dark}`;
+      // Kleines Schachbrett-Muster (2 Reihen) plus Farbe der Zugmarkierung.
+      const preview = [0, 1, 2, 3, 4, 5, 6, 7].map(i => {
+        const row = Math.floor(i / 4);
+        const isLight = (i + row) % 2 === 0;
+        return `<span style="background:${isLight ? theme.light : theme.dark}"></span>`;
+      }).join("");
+      button.innerHTML =
+        `<span class="preview">${preview}</span>` +
+        `<span class="swatch-name">${theme.name}</span>` +
+        `<span class="swatch-mark" style="background:${theme.mark}"></span>`;
+      button.addEventListener("click", () => {
+        design = applyTheme(design, theme.id);
+        saveDesign(design);
+        refreshDesign();
+      });
+      grid.appendChild(button);
+    }
+    block.appendChild(grid);
+    themeSwatches.appendChild(block);
   }
 
   pieceSetSelect.innerHTML = "";
