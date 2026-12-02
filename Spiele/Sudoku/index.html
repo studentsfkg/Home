@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="Sudoku mit 200 Leveln auf FKG Students – von Leicht bis Experte, mit Notizen und Tipp-Funktion. Läuft offline im Browser.">
+<title>Sudoku (200 Level) – Spiele – FKG Students</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/">FKG <span>Students</span></a>
+    <a class="back-link" href="/Spiele/">← Spiele</a>
+  </div>
+</header>
+
+<main class="sdk-main">
+  <div class="sdk-top">
+    <div>
+      <h1>Sudoku</h1>
+      <p class="sdk-meta">
+        <span id="levelBadge" class="badge">Level 1 · Leicht</span>
+        <span id="solvedCount" class="solved-count">0 / 200 gelöst</span>
+      </p>
+    </div>
+    <div class="sdk-actions-top">
+      <div class="timer-box" id="timerValue">00:00</div>
+      <button type="button" id="levelsButton" class="btn-sec">Level (1–200)</button>
+    </div>
+  </div>
+
+  <section class="sdk-stage">
+    <div id="board" class="sdk-board" role="grid" aria-label="9 mal 9 Sudoku-Feld"></div>
+
+    <div class="sdk-controls">
+      <div class="tool-row">
+        <button type="button" id="notesButton" class="btn-tool" aria-pressed="false">Notizen: Aus</button>
+        <button type="button" id="eraseButton" class="btn-tool">Löschen</button>
+        <button type="button" id="hintButton" class="btn-tool">Tipp</button>
+        <button type="button" id="checkButton" class="btn-tool">Prüfen</button>
+      </div>
+      <div id="numpad" class="numpad" aria-label="Ziffern 1 bis 9"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Level-Auswahl-Overlay -->
+<div id="levelsOverlay" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="levelsTitle">
+  <div class="dialog dialog-wide">
+    <div class="dialog-head">
+      <h2 id="levelsTitle">Level wählen (1–200)</h2>
+      <button type="button" id="closeLevelsButton" class="btn-close" aria-label="Schließen">✕</button>
+    </div>
+    <div class="level-tabs" id="levelTabs">
+      <button type="button" class="tab active" data-range="1-50">1–50 Leicht</button>
+      <button type="button" class="tab" data-range="51-100">51–100 Mittel</button>
+      <button type="button" class="tab" data-range="101-150">101–150 Schwer</button>
+      <button type="button" class="tab" data-range="151-200">151–200 Experte</button>
+    </div>
+    <div id="levelGrid" class="level-grid"></div>
+  </div>
+</div>
+
+<!-- Gelöst-Overlay -->
+<div id="winOverlay" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="winTitle">
+  <div class="dialog">
+    <h2 id="winTitle">Level geschafft!</h2>
+    <p id="winText">Du hast Level 1 gelöst.</p>
+    <div class="dialog-actions">
+      <button type="button" id="nextLevelButton" class="btn-primary">Nächstes Level</button>
+      <button type="button" id="replayButton" class="btn-sec">Nochmal</button>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/theme.js"></script>
+<script src="/assets/navigation.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
