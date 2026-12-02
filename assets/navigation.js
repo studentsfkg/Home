@@ -247,7 +247,7 @@
         const isActive = normalizePath(item.url) === currentPath;
         html += `
           <div class="fkg-sidebar-section">
-            <a href="${item.url}" class="fkg-project-toggle ${isActive ? "active" : ""}" ${isActive ? 'aria-current="page"' : ""}>
+            <a href="${item.url}" class="fkg-project-toggle ${isActive ? "active" : ""}" style="text-decoration:none" ${isActive ? 'aria-current="page"' : ""}>
               <span>${item.label}</span>
             </a>
           </div>`;
