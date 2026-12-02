@@ -42,9 +42,17 @@ ICH: 5. Brücken testen  →  6. Foto-Speicher einrichten  →  7. Uploads + Ver
 5. **CORS** (damit die Website die Bilder laden darf): Beim Bucket unter **„CORS Rules"** → „Share everything in this bucket with this one origin" → **`https://fkgstudents.dpdns.org`** eintragen.
 
 ### Schritt 2: MEGA (für Archiv/Backups) – ohne Karte
-1. Geh auf **https://mega.io** → **„Sign up"** (kostenlos, 20 GB). E-Mail + Passwort. **Keine Karte.** Bestätige die E-Mail.
-2. Wähl ein **starkes Passwort**. Das war's schon.
+1. Geh auf **https://mega.io** und klick **„Sign up"** (oder „Sign up for 20 GB free storage").
+2. Trag ein: **Vorname, Nachname, E-Mail, Passwort** (starkes Passwort wählen!).
+3. Setz die **zwei Häkchen** („Ich verstehe, dass ich bei Passwort-Verlust meine Daten verliere" + „Ich akzeptiere die Nutzungsbedingungen").
+4. Klick **„Sign up"**.
+5. Öffne dein **E-Mail-Postfach** → Mail von MEGA → auf **„Activate account"** klicken.
+6. Zurück bei MEGA: **E-Mail + Passwort nochmal eingeben** → **„Confirm your account"**.
+7. ⚠️ Jetzt kommt die Plan-Auswahl: Wähl unten **„Free" / „Get started for free"** (NICHT einen bezahlten Plan!). **Keine Karte nötig.**
+8. MEGA zeigt dir einen **Recovery Key** (Rettungs-Schlüssel) → **sicher speichern** (z. B. Notiz/Datei). Damit kannst du dein Konto wiederherstellen, falls du das Passwort vergisst.
+9. Fertig – du hast **20 GB gratis**.
    - 💡 Für dieses Archiv-Konto am besten **keine Zwei-Faktor-Anmeldung (2FA)** einschalten, damit sich meine Brücke automatisch anmelden kann. Falls du doch 2FA willst: sag mir Bescheid, ich baue eine automatische Code-Erzeugung ein.
+   - 🔑 **E-Mail + Passwort** gut merken – die kommen später in den GitHub-Tresor (nicht in den Chat!).
 
 ### Schritt 3: Schlüssel in den GitHub-Tresor 🔒
 **Nur hier rein, NIEMALS in den Chat!**
