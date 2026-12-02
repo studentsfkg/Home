@@ -1,0 +1,60 @@
+# ============================================================================
+# Backblaze B2 Storage-Brücke (Fotos, 10 GB gratis, ohne Karte)
+# Gibt dem Agenten vollen Zugriff auf den B2-Speicher über rclone.
+# Läuft auf GitHubs Computern (freies Internet). Nur manuell startbar.
+#
+# Benötigte GitHub-Secrets:
+#   B2_KEY_ID   = Application Key ID (keyID)
+#   B2_APP_KEY  = Application Key (applicationKey)
+#   B2_BUCKET   = Name des Buckets (z.B. fkg-fotos)
+#
+# Beispiele für 'command':
+#   lsd b2:                          -> alle Buckets anzeigen
+#   ls b2:fkg-fotos                  -> Dateien auflisten
+#   copy bild.jpg b2:fkg-fotos/fotos/ -> Datei hochladen
+#   copy b2:fkg-fotos/fotos/bild.jpg ./ -> Datei herunterladen
+#   delete b2:fkg-fotos/fotos/bild.jpg -> Datei löschen
+#   size b2:fkg-fotos                -> Speicherplatz anzeigen
+#   sync ./fotos b2:fkg-fotos/fotos/  -> Ordner spiegeln
+# ============================================================================
+name: B2 Storage Bridge
+
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "rclone-Befehl (ohne 'rclone' davor), z.B. 'ls b2:fkg-fotos'"
+        required: true
+        default: "lsd b2:"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: b2-storage
+  cancel-in-progress: false
+
+jobs:
+  b2:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository holen
+        uses: actions/checkout@v4
+
+      - name: rclone installieren
+        run: curl -fsSL https://rclone.org/install.sh | sudo bash
+
+      - name: Befehl ausführen
+        env:
+          RCLONE_CONFIG_B2_TYPE: b2
+          RCLONE_CONFIG_B2_ACCOUNT: ${{ secrets.B2_KEY_ID }}
+          RCLONE_CONFIG_B2_KEY: ${{ secrets.B2_APP_KEY }}
+          B2_BUCKET: ${{ secrets.B2_BUCKET }}
+          CMD: ${{ inputs.command }}
+        run: |
+          set -euo pipefail
+          echo ">>> rclone $CMD"
+          # Befehl sicher in Argumente zerlegen (keine Shell-Ausführung von Sonderzeichen)
+          printf '%s' "$CMD" | xargs rclone
+          echo ">>> Fertig."

@@ -1,0 +1,80 @@
+# ============================================================================
+# MEGA Storage-Brücke (Archiv/Backups, 20 GB gratis, ohne Karte)
+# Gibt dem Agenten vollen Zugriff auf den MEGA-Speicher über MEGAcmd.
+# Läuft auf GitHubs Computern (freies Internet). Nur manuell startbar.
+#
+# Benötigte GitHub-Secrets:
+#   MEGA_EMAIL     = MEGA-Konto-E-Mail
+#   MEGA_PASSWORD  = MEGA-Passwort
+#   MEGA_2FA       = (optional) 2FA-Code, falls Zwei-Faktor aktiviert ist
+#
+# Beispiele für 'command':
+#   df                       -> Speicherplatz anzeigen
+#   ls /                     -> Dateien auflisten
+#   mkdir /archiv            -> Ordner anlegen
+#   put backup.zip /archiv/  -> Datei hochladen
+#   get /archiv/backup.zip ./ -> Datei herunterladen
+#   rm /archiv/backup.zip    -> Datei löschen
+#   export /archiv/backup.zip -> öffentlichen Link erzeugen
+# ============================================================================
+name: MEGA Storage Bridge
+
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "MEGAcmd-Befehl (ohne 'mega-' davor), z.B. 'ls /' oder 'put datei.zip /archiv/'"
+        required: true
+        default: "df"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mega-storage
+  cancel-in-progress: false
+
+jobs:
+  mega:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository holen
+        uses: actions/checkout@v4
+
+      - name: MEGAcmd installieren
+        run: |
+          set -euo pipefail
+          cd /tmp
+          curl -fsSL -o megacmd.deb https://mega.nz/linux/repo/xUbuntu_24.04/amd64/megacmd-xUbuntu_24.04_amd64.deb
+          sudo apt-get update -y
+          sudo apt-get install -y ./megacmd.deb
+
+      - name: Login und Befehl ausführen
+        env:
+          MEGA_EMAIL: ${{ secrets.MEGA_EMAIL }}
+          MEGA_PASSWORD: ${{ secrets.MEGA_PASSWORD }}
+          MEGA_2FA: ${{ secrets.MEGA_2FA }}
+          CMD: ${{ inputs.command }}
+        run: |
+          set -euo pipefail
+          # MEGAcmd braucht einen Hintergrund-Server
+          mega-cmd-server >/tmp/mega-server.log 2>&1 &
+          sleep 5
+          if [ -n "${MEGA_2FA:-}" ]; then
+            mega-login "$MEGA_EMAIL" "$MEGA_PASSWORD" --auth-code="$MEGA_2FA"
+          else
+            mega-login "$MEGA_EMAIL" "$MEGA_PASSWORD"
+          fi
+          # Befehl in Unterbefehl + Argumente zerlegen und als mega-<befehl> ausführen
+          SUB="${CMD%% *}"
+          REST=""
+          if [ "$SUB" != "$CMD" ]; then REST="${CMD#* }"; fi
+          echo ">>> mega-$SUB $REST"
+          if [ -n "$REST" ]; then
+            printf '%s' "$REST" | xargs "mega-$SUB"
+          else
+            "mega-$SUB"
+          fi
+          mega-logout >/dev/null 2>&1 || true
+          echo ">>> Fertig."
