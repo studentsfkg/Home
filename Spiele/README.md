@@ -1,7 +1,8 @@
 # Spiele
 
-Bereich für Browser-Spiele auf FKG Students. Aktuell gibt es **Schach gegen den
-Computer** (nur Einzelspieler – es wird nichts an einen Server geschickt).
+Bereich für Browser-Spiele auf FKG Students. Aktuell gibt es **Schach** – wahlweise
+gegen den Computer (offline) oder online zu zweit per 6-stelligem Spielcode
+(mit wählbarer Bedenkzeit, ohne Namen oder Freitext).
 
 ```
 Spiele/
@@ -10,6 +11,7 @@ Spiele/
     ├── index.html      Die Spielseite
     ├── style.css       Aussehen (Brett, Figuren, Bedienelemente)
     ├── app.js          Oberfläche: Brett zeichnen, Züge annehmen, Dialoge
+    ├── online.js       Online-Client (Polling, Sitzung im localStorage)
     ├── engine.js       Der Bot (Suche + Bewertung)
     ├── worker.js       Rechnet den Bot-Zug in einem eigenen Thread
     ├── pieces.js       Vier Figuren-Darstellungen
