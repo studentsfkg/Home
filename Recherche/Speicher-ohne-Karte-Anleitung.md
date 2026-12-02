@@ -56,7 +56,11 @@ ICH: 5. Brücken testen  →  6. Foto-Speicher einrichten  →  7. Uploads + Ver
 
 ### Schritt 3: Schlüssel in den GitHub-Tresor 🔒
 **Nur hier rein, NIEMALS in den Chat!**
-GitHub-Repo → **Settings → Secrets and variables → Actions → „New repository secret"**. Leg diese an:
+1. Öffne direkt: **https://github.com/studentsfkg/Home/settings/secrets/actions**
+   (oder im Repo: **Settings → Secrets and variables → Actions**).
+2. Klick **„New repository secret"**.
+3. Bei **Name** den Namen aus der Tabelle unten eintragen, bei **Secret** den Wert → **„Add secret"**.
+4. Das für **alle 5** wiederholen (jedes Mal „New repository secret").
 
 | Name | Wert |
 |---|---|
