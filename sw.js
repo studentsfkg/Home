@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "fkg-students-v19";
+const CACHE_NAME = "fkg-students-v20";
 
 const APP_FILES = [
   "/",

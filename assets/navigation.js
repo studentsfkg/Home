@@ -141,10 +141,7 @@
     },
     {
       label: "🎮 Spiele",
-      children: [
-        { label: "Übersicht", url: "/Spiele/" },
-        { label: "Schach", url: "/Spiele/Schach/" }
-      ]
+      url: "/Spiele/"
     }
   ];
 
