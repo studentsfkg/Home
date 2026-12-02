@@ -39,6 +39,16 @@ on:
         required: false
         default: false
         type: boolean
+      e2e_test:
+        description: "End-to-End: öffentliches Foto über b2-view abrufen (DB-Eintrag mit e2e_key muss existieren)"
+        required: false
+        default: false
+        type: boolean
+      e2e_key:
+        description: "Foto-Schlüssel (UUID.jpg) für den End-to-End-Test"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -67,6 +77,16 @@ jobs:
           B2_BUCKET: ${{ secrets.B2_BUCKET }}
         run: bash backend/storage/b2-edge-test.sh
 
+      - name: End-to-End-Test (öffentliche Foto-Anzeige)
+        if: ${{ inputs.e2e_test }}
+        env:
+          RCLONE_CONFIG_B2_TYPE: b2
+          RCLONE_CONFIG_B2_ACCOUNT: ${{ secrets.B2_KEY_ID }}
+          RCLONE_CONFIG_B2_KEY: ${{ secrets.B2_APP_KEY }}
+          B2_BUCKET: ${{ secrets.B2_BUCKET }}
+          E2E_KEY: ${{ inputs.e2e_key }}
+        run: bash backend/storage/b2-e2e-test.sh "$E2E_KEY"
+
       - name: B2-API-Test (Foto-Funktions-Weg)
         if: ${{ inputs.api_test }}
         env:
@@ -76,7 +96,7 @@ jobs:
         run: bash backend/storage/b2-api-test.sh
 
       - name: Befehl ausführen
-        if: ${{ !inputs.api_test && !inputs.edge_test }}
+        if: ${{ !inputs.api_test && !inputs.edge_test && !inputs.e2e_test }}
         env:
           RCLONE_CONFIG_B2_TYPE: b2
           RCLONE_CONFIG_B2_ACCOUNT: ${{ secrets.B2_KEY_ID }}
