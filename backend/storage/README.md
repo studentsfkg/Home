@@ -26,22 +26,25 @@ erzeugt. So bleibt der Schlüssel serverseitig und es fällt keine Karte an.
 Beide nur manuell startbar (`workflow_dispatch`), laufen auf GitHub-Runnern mit freiem Internet.
 
 ### B2 (rclone, nativer B2-Backend)
+`{bucket}` wird automatisch durch den echten Bucket-Namen ersetzt (aus dem Secret `B2_BUCKET`,
+bleibt in den Logs maskiert). Getestet am 02.12.2026: `lsd` ✓, `copy` (Upload) ✓, `purge` (Löschen) ✓.
 ```bash
-gh workflow run b2-storage.yml -f command='lsd b2:'
-gh workflow run b2-storage.yml -f command='ls b2:fkg-students-fotos'
-gh workflow run b2-storage.yml -f command='copy bild.jpg b2:fkg-students-fotos/fotos/'
-gh workflow run b2-storage.yml -f command='size b2:fkg-students-fotos'
-gh workflow run b2-storage.yml -f command='sync ./fotos b2:fkg-students-fotos/fotos/'
+gh workflow run b2-storage.yml --ref main -f command='lsd b2:'
+gh workflow run b2-storage.yml --ref main -f command='ls b2:{bucket}'
+gh workflow run b2-storage.yml --ref main -f command='copy bild.jpg b2:{bucket}/fotos/'
+gh workflow run b2-storage.yml --ref main -f command='size b2:{bucket}'
+gh workflow run b2-storage.yml --ref main -f command='sync ./fotos b2:{bucket}/fotos/'
 ```
 Secrets: `B2_KEY_ID`, `B2_APP_KEY`, `B2_BUCKET`.
 
 ### MEGA (MEGAcmd)
+Getestet am 02.12.2026: Login ✓, `df` ✓ (20 GB frei), `mkdir /archiv` ✓, `ls` ✓.
+Der Ordner `/archiv` ist bereits angelegt.
 ```bash
-gh workflow run mega-storage.yml -f command='df'
-gh workflow run mega-storage.yml -f command='mkdir /archiv'
-gh workflow run mega-storage.yml -f command='put backup.zip /archiv/'
-gh workflow run mega-storage.yml -f command='ls /archiv'
-gh workflow run mega-storage.yml -f command='export /archiv/backup.zip'
+gh workflow run mega-storage.yml --ref main -f command='df'
+gh workflow run mega-storage.yml --ref main -f command='put backup.zip /archiv/'
+gh workflow run mega-storage.yml --ref main -f command='ls /archiv'
+gh workflow run mega-storage.yml --ref main -f command='export /archiv/backup.zip'
 ```
 Secrets: `MEGA_EMAIL`, `MEGA_PASSWORD` (optional `MEGA_2FA`).
 
@@ -97,6 +100,10 @@ Der Browser lädt die Datei dann direkt per PUT zu B2 hoch; angezeigt wird sie �
 - MEGA-Archiv-Konto mit starkem Passwort (2FA optional; dann TOTP-Automatik nötig).
 
 ## Status / nächste Schritte
-1. Nutzer legt B2- + MEGA-Konto an, setzt Secrets, merged den PR.
-2. Agent testet die Brücken (`ls`/`df`).
-3. Agent baut die Presign-Upload-Funktion + bindet die Website schrittweise an.
+1. ✅ Nutzer hat B2- + MEGA-Konto angelegt, 5 GitHub-Secrets gesetzt, PR #9 gemergt (02.12.2026).
+2. ✅ Brücken getestet: B2 Lesen/Schreiben/Löschen, MEGA Login/`df`/`mkdir`/`ls` — alles erfolgreich.
+3. ⏳ Foto-Upload bauen: Edge Functions `b2-view` + `b2-upload`. Dafür braucht der Agent:
+   - den **B2-Endpoint** (z. B. `s3.eu-central-003.backblazeb2.com`, steht im Backblaze-Dashboard beim Bucket)
+   - den **exakten Bucket-Namen** (in den Logs maskiert)
+   - die B2-Zugangsdaten als **Supabase-Secrets** (`B2_KEY_ID`, `B2_APP_KEY`, `B2_BUCKET`, `B2_ENDPOINT`)
+     — setzt der Nutzer selbst im Supabase-Dashboard, damit die Schlüssel nie in den Chat gelangen.
