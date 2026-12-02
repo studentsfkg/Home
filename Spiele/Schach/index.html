@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10131c">
+
+<title>Schach – FKG Students</title>
+<meta name="description" content="Schach gegen den Computer – fünf Schwierigkeitsstufen, eigenes Brett- und Figuren-Design. Läuft komplett im Browser.">
+
+<link rel="stylesheet" href="/Spiele/Schach/style.css">
+</head>
+
+<body>
+
+<header>
+    <div class="header-inner">
+        <a href="/" class="brand">FKG <span>Students</span></a>
+        <button class="menu-button" id="menuButton" aria-label="Menü öffnen">☰</button>
+    </div>
+</header>
+
+<main>
+
+    <section class="hero">
+        <h1>Schach</h1>
+        <p>
+            Spiele gegen den Computer – in fünf Schwierigkeitsstufen.
+            Brett und Figuren kannst du dir selbst gestalten.
+            Alles läuft direkt in deinem Browser: kein Konto, keine Daten, die weggeschickt werden.
+        </p>
+    </section>
+
+    <div class="play-area">
+
+        <div class="board-wrap">
+            <div class="board-frame">
+                <div id="board" class="board" role="group" aria-label="Schachbrett"></div>
+
+                <div id="statusBar" class="status-bar" role="status" aria-live="polite">
+                    <span class="turn-dot white" id="turnDot"></span>
+                    <span id="statusText">Weiß ist am Zug – du beginnst.</span>
+                </div>
+
+                <div class="board-actions">
+                    <button class="primary" id="newGameButton">Neues Spiel</button>
+                    <button class="secondary" id="undoButton">Zug zurück</button>
+                    <button class="secondary" id="hintButton">Tipp</button>
+                    <button class="secondary" id="flipButton">Brett drehen</button>
+                    <button class="secondary" id="resignButton">Aufgeben</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="side-panel">
+
+            <div class="card">
+                <h3>Spiel-Einstellungen</h3>
+
+                <div class="field">
+                    <label for="levelSelect">Schwierigkeit</label>
+                    <select id="levelSelect"></select>
+                    <p class="level-hint" id="levelHint"></p>
+                </div>
+
+                <div class="field">
+                    <label for="sideSelect">Du spielst</label>
+                    <select id="sideSelect">
+                        <option value="w">Weiß (du beginnst)</option>
+                        <option value="b">Schwarz (Bot beginnt)</option>
+                        <option value="random">Zufällig</option>
+                    </select>
+                </div>
+
+                <p class="notice">
+                    Änderungen bei Schwierigkeit gelten sofort.
+                    Die Farbe wechselt beim nächsten neuen Spiel.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Geschlagene Figuren</h3>
+                <div class="captured">
+                    <div class="captured-row" id="capturedByWhite">
+                        <span class="label">Von dir geschlagen</span>
+                    </div>
+                    <div class="captured-row" id="capturedByBlack">
+                        <span class="label">Vom Bot geschlagen</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Züge</h3>
+                <div class="moves" id="moveList">
+                    <p class="empty">Noch keine Züge.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <section class="section">
+        <details class="design" id="designPanel">
+            <summary>🎨 Eigenes Design für Brett und Figuren</summary>
+
+            <div class="design-body">
+                <h3>Brett-Vorlage</h3>
+                <div class="swatches" id="themeSwatches"></div>
+
+                <div class="field">
+                    <label for="pieceSetSelect">Figuren-Stil</label>
+                    <select id="pieceSetSelect"></select>
+                    <p class="level-hint" id="pieceSetHint"></p>
+                </div>
+
+                <h3>Eigene Farben</h3>
+                <p class="description">
+                    Sobald du eine Farbe änderst, gilt das Design als „Eigenes".
+                </p>
+
+                <div class="color-grid">
+                    <div class="color-field">
+                        <label for="colorLight">Helle Felder</label>
+                        <input type="color" id="colorLight">
+                    </div>
+                    <div class="color-field">
+                        <label for="colorDark">Dunkle Felder</label>
+                        <input type="color" id="colorDark">
+                    </div>
+                    <div class="color-field">
+                        <label for="colorMark">Letzter Zug</label>
+                        <input type="color" id="colorMark">
+                    </div>
+                    <div class="color-field">
+                        <label for="colorWhiteFill">Weiße Figuren</label>
+                        <input type="color" id="colorWhiteFill">
+                    </div>
+                    <div class="color-field">
+                        <label for="colorWhiteStroke">Kontur weiß</label>
+                        <input type="color" id="colorWhiteStroke">
+                    </div>
+                    <div class="color-field">
+                        <label for="colorBlackFill">Schwarze Figuren</label>
+                        <input type="color" id="colorBlackFill">
+                    </div>
+                    <div class="color-field">
+                        <label for="colorBlackStroke">Kontur schwarz</label>
+                        <input type="color" id="colorBlackStroke">
+                    </div>
+                </div>
+
+                <div class="toggle-row">
+                    <input type="checkbox" id="coordsToggle">
+                    <label for="coordsToggle">Feldnamen anzeigen (a–h, 1–8)</label>
+                </div>
+
+                <div class="board-actions">
+                    <button class="secondary" id="resetDesignButton">Design zurücksetzen</button>
+                </div>
+
+                <p class="notice">
+                    Dein Design wird nur in diesem Browser gespeichert
+                    (<code>localStorage</code>) – nicht auf einem Server.
+                </p>
+            </div>
+        </details>
+    </section>
+
+    <section class="section">
+        <h2>So spielst du</h2>
+        <p class="description">
+            Tippe eine Figur an – die möglichen Zielfelder werden angezeigt.
+            Tippe dann auf ein Zielfeld, oder zieh die Figur einfach mit Maus oder Finger.
+            Mit <strong>Tipp</strong> zeigt dir der Computer einen guten Zug für dich.
+        </p>
+        <p class="description">
+            <strong>Die Stufen:</strong> Anfänger macht häufig Fehler und ist gut zum Lernen.
+            Leicht und Mittel spielen solide. Schwer und Fortgeschritten rechnen mehrere Züge
+            voraus und brauchen dafür einen Moment – die Seite bleibt dabei bedienbar.
+        </p>
+        <p class="notice">
+            Die Spielregeln (Rochade, En passant, Umwandlung, Patt, Zugwiederholung)
+            werden von der Bibliothek <code>chess.js</code> geprüft (BSD-Lizenz).
+            Der Bot ist eigene Arbeit und rechnet vollständig auf deinem Gerät.
+        </p>
+    </section>
+
+</main>
+
+<footer>
+    FKG Students · Digitale Schülerplattform ·
+    <a href="/Spiele/">Spiele</a>
+    <div class="footer-legal">
+      <a href="/Impressum/">Impressum</a><span class="sep">·</span><a href="/Datenschutz/">Datenschutz</a>
+    </div>
+</footer>
+
+<!-- Umwandlung: Bauer erreicht die letzte Reihe -->
+<div class="overlay" id="promotionOverlay" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="promotionTitle">
+        <h3 id="promotionTitle">Bauernumwandlung</h3>
+        <p>Dein Bauer erreicht die letzte Reihe. Wähle eine Figur:</p>
+        <div class="promo-choices" id="promotionChoices"></div>
+    </div>
+</div>
+
+<!-- Aufgeben rückfragen (kein window.confirm – das wird in eingebetteten
+     Ansichten und auf manchen Handys blockiert) -->
+<div class="overlay" id="resignOverlay" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="resignTitle">
+        <h3 id="resignTitle">Spiel aufgeben?</h3>
+        <p>Diese Partie wird als verloren gewertet. Du kannst danach sofort neu starten.</p>
+        <div class="dialog-actions">
+            <button class="primary" id="resignConfirm">Ja, aufgeben</button>
+            <button class="secondary" id="resignCancel">Weiterspielen</button>
+        </div>
+    </div>
+</div>
+
+<!-- Spielende -->
+<div class="overlay" id="gameOverOverlay" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="gameOverTitle">
+        <h3 id="gameOverTitle">Spiel beendet</h3>
+        <p id="gameOverText"></p>
+        <div class="dialog-actions">
+            <button class="primary" id="gameOverNewGame">Neues Spiel</button>
+            <button class="secondary" id="gameOverClose">Brett ansehen</button>
+        </div>
+    </div>
+</div>
+
+<script type="module" src="/Spiele/Schach/app.js"></script>
+<script src="/assets/navigation.js"></script>
+
+</body>
+</html>
