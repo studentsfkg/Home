@@ -54,6 +54,11 @@ on:
         required: false
         default: false
         type: boolean
+      spicker_test:
+        description: "Live-Test der Spicker-Edge-Functions (spicker-upload/view/delete/cleanup) mit echtem B2-Foto"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -96,6 +101,15 @@ jobs:
           E2E_KEY: ${{ inputs.e2e_key }}
         run: bash backend/storage/b2-e2e-test.sh "$E2E_KEY"
 
+      - name: Spicker-Edge-Function-Live-Test (Supabase + echtes B2)
+        if: ${{ inputs.spicker_test }}
+        env:
+          RCLONE_CONFIG_B2_TYPE: b2
+          RCLONE_CONFIG_B2_ACCOUNT: ${{ secrets.B2_KEY_ID }}
+          RCLONE_CONFIG_B2_KEY: ${{ secrets.B2_APP_KEY }}
+          B2_BUCKET: ${{ secrets.B2_BUCKET }}
+        run: bash backend/storage/spicker-edge-test.sh
+
       - name: B2-API-Test (Foto-Funktions-Weg)
         if: ${{ inputs.api_test }}
         env:
@@ -105,7 +119,7 @@ jobs:
         run: bash backend/storage/b2-api-test.sh
 
       - name: Befehl ausführen
-        if: ${{ !inputs.api_test && !inputs.edge_test && !inputs.e2e_test && !inputs.submit_test }}
+        if: ${{ !inputs.api_test && !inputs.edge_test && !inputs.e2e_test && !inputs.submit_test && !inputs.spicker_test }}
         env:
           RCLONE_CONFIG_B2_TYPE: b2
           RCLONE_CONFIG_B2_ACCOUNT: ${{ secrets.B2_KEY_ID }}
