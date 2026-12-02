@@ -49,6 +49,11 @@ on:
         required: false
         default: ""
         type: string
+      submit_test:
+        description: "Einreich-Weg der Website testen (REST-Insert als Besucher/anon)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -65,8 +70,12 @@ jobs:
         uses: actions/checkout@v4
 
       - name: rclone installieren
-        if: ${{ !inputs.api_test }}
+        if: ${{ !inputs.api_test && !inputs.submit_test }}
         run: curl -fsSL https://rclone.org/install.sh | sudo bash
+
+      - name: Einreich-Weg-Test (REST als Besucher)
+        if: ${{ inputs.submit_test }}
+        run: bash backend/storage/b2-submit-test.sh
 
       - name: Edge-Function-Live-Test (Supabase + echtes B2)
         if: ${{ inputs.edge_test }}
@@ -96,7 +105,7 @@ jobs:
         run: bash backend/storage/b2-api-test.sh
 
       - name: Befehl ausführen
-        if: ${{ !inputs.api_test && !inputs.edge_test && !inputs.e2e_test }}
+        if: ${{ !inputs.api_test && !inputs.edge_test && !inputs.e2e_test && !inputs.submit_test }}
         env:
           RCLONE_CONFIG_B2_TYPE: b2
           RCLONE_CONFIG_B2_ACCOUNT: ${{ secrets.B2_KEY_ID }}
