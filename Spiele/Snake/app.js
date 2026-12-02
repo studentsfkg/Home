@@ -13,7 +13,12 @@ let dir = { x: 1, y: 0 };
 let nextDir = { x: 1, y: 0 };
 let food = { x: 14, y: 10 };
 let score = 0;
-let best = Number(localStorage.getItem(BEST_KEY) || 0) || 0;
+let best = 0;
+try {
+  best = Number(localStorage.getItem(BEST_KEY) || 0) || 0;
+} catch {
+  best = 0;
+}
 let running = false;
 let gameOver = false;
 let timer = null;
