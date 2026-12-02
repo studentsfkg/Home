@@ -340,6 +340,7 @@ body {
   grid-template-columns: repeat(2, 1fr);
   gap: 6px;
   margin-bottom: 12px;
+  flex-shrink: 0;
 }
 
 @media (min-width: 480px) {
@@ -369,6 +370,7 @@ body {
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 10px;
+  flex-shrink: 0;
 }
 
 .page-label {
@@ -378,11 +380,13 @@ body {
 }
 
 .level-grid {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 8px;
-  padding-right: 4px;
+  padding: 2px 4px 4px 0;
 }
 
 .lvl-btn {
