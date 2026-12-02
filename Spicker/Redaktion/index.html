@@ -474,8 +474,9 @@ const SUPABASE_KEY = "sb_publishable_olgYybAcmvNySIl_-xyknw_41MZ_XXR";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const ARTICLE_TABLE = "schulnews_articles";
-const IMAGE_BUCKET = "schulnews-images";
 const MAIN_ADMIN_ID = "585afdaa-3699-417f-a13d-4d4f22d62874";
+// Fotos liegen im privaten B2-Speicher; diese Function liefert sie aus.
+const SPICKER_VIEW_URL = SUPABASE_URL + "/functions/v1/spicker-view";
 
 
 /* =====================================
@@ -503,8 +504,18 @@ function formatDateTime(date) {
 
 function safeImageUrl(path) {
     if (!path) return null;
-    const { data } = db.storage.from(IMAGE_BUCKET).getPublicUrl(path);
-    return data.publicUrl;
+    // Öffentliche Foto-Adresse: spicker-view prüft die Freigabe und leitet
+    // auf eine kurz gültige B2-Adresse weiter (nur freigegebene Beiträge).
+    return SPICKER_VIEW_URL + "?key=" + encodeURIComponent(path);
+}
+
+// Vorschau für Redakteure/Admin (auch unveröffentlichte Fotos) über POST.
+async function previewImageUrl(path) {
+    const { data, error } = await db.functions.invoke("spicker-view", {
+        body: { key: path }
+    });
+    if (error || !data?.url) return null;
+    return data.url;
 }
 
 
@@ -615,25 +626,31 @@ articleForm.addEventListener("submit", async (event) => {
         }
 
         if (file) {
-            const extensions = {
-                "image/jpeg": "jpg",
-                "image/png": "png",
-                "image/webp": "webp"
-            };
-            if (!extensions[file.type]) {
+            const allowed = ["image/jpeg", "image/png", "image/webp"];
+            if (!allowed.includes(file.type)) {
                 throw new Error("Bitte verwende JPG, PNG oder WebP.");
             }
             if (file.size > 3 * 1024 * 1024) {
                 throw new Error("Das Bild darf maximal 3 MB groß sein.");
             }
 
-            uploadedPath = crypto.randomUUID() + "." + extensions[file.type];
+            // Foto über die Edge Function in den B2-Speicher hochladen.
+            // Der Dateiname (spicker/UUID) wird vom Server erzeugt.
+            const photoForm = new FormData();
+            photoForm.append("file", file);
 
-            const { error: uploadError } = await db.storage
-                .from(IMAGE_BUCKET)
-                .upload(uploadedPath, file, { contentType: file.type, upsert: false });
+            const { data: uploadData, error: uploadError } =
+                await db.functions.invoke("spicker-upload", { body: photoForm });
 
-            if (uploadError) throw uploadError;
+            if (uploadError) {
+                let detail = "";
+                try { detail = (await uploadError.context.json()).error || ""; } catch (_) {}
+                throw new Error(detail || "Das Foto konnte nicht hochgeladen werden.");
+            }
+            if (!uploadData?.key) {
+                throw new Error("Das Foto konnte nicht hochgeladen werden.");
+            }
+            uploadedPath = uploadData.key;
         }
 
         const { error: insertError } = await db
@@ -656,7 +673,9 @@ articleForm.addEventListener("submit", async (event) => {
         console.error("Einreichungsfehler:", error);
 
         if (uploadedPath) {
-            const { error: cleanupError } = await db.storage.from(IMAGE_BUCKET).remove([uploadedPath]);
+            const { error: cleanupError } = await db.functions.invoke("spicker-delete", {
+                body: { key: uploadedPath }
+            });
             if (cleanupError) console.error("Bild konnte nicht entfernt werden:", cleanupError);
         }
 
@@ -716,10 +735,15 @@ function renderEditorItems(items) {
 
         if (article.image_path) {
             const img = element("img");
-            img.src = safeImageUrl(article.image_path);
             img.alt = "Titelbild: " + article.title;
             img.loading = "lazy";
             card.appendChild(img);
+            // Vorschau über spicker-view (Login wird automatisch mitgeschickt),
+            // damit die Redaktion auch unveröffentlichte Fotos sieht.
+            previewImageUrl(article.image_path).then((url) => {
+                if (url) img.src = url;
+                else img.alt = "Foto konnte nicht geladen werden";
+            }).catch(() => { img.alt = "Foto konnte nicht geladen werden"; });
         }
 
         const content = element("div", "item-content");

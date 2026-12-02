@@ -558,8 +558,9 @@ const db = window.supabase.createClient(
 );
 
 const ARTICLE_TABLE = "schulnews_articles";
-const IMAGE_BUCKET = "schulnews-images";
 const MAIN_ADMIN_ID = "585afdaa-3699-417f-a13d-4d4f22d62874";
+// Fotos liegen im privaten B2-Speicher; diese Function liefert sie aus.
+const SPICKER_VIEW_URL = SUPABASE_URL + "/functions/v1/spicker-view";
 
 
 /* =====================================
@@ -590,11 +591,18 @@ function formatDateTime(date) {
 function safeImageUrl(path) {
     if (!path) return null;
 
-    const { data } = db.storage
-        .from(IMAGE_BUCKET)
-        .getPublicUrl(path);
+    // Öffentliche Foto-Adresse: spicker-view prüft die Freigabe und leitet
+    // auf eine kurz gültige B2-Adresse weiter (nur freigegebene Beiträge).
+    return SPICKER_VIEW_URL + "?key=" + encodeURIComponent(path);
+}
 
-    return data.publicUrl;
+// Vorschau für den Admin (auch unveröffentlichte Fotos) über POST.
+async function previewImageUrl(path) {
+    const { data, error } = await db.functions.invoke("spicker-view", {
+        body: { key: path }
+    });
+    if (error || !data?.url) return null;
+    return data.url;
 }
 
 
@@ -851,10 +859,14 @@ async function renderAdminItems() {
 
         if (article.image_path) {
             const img = element("img");
-            img.src = safeImageUrl(article.image_path);
             img.alt = "Titelbild: " + article.title;
             img.loading = "lazy";
             card.appendChild(img);
+            // Admin-Vorschau über spicker-view (Login wird automatisch mitgeschickt).
+            previewImageUrl(article.image_path).then((url) => {
+                if (url) img.src = url;
+                else img.alt = "Foto konnte nicht geladen werden";
+            }).catch(() => { img.alt = "Foto konnte nicht geladen werden"; });
         }
 
         const statusNames = {
@@ -987,11 +999,16 @@ async function deleteArticle(article) {
 
     try {
         if (article.image_path) {
-            const { error: imageError } = await db.storage
-                .from(IMAGE_BUCKET)
-                .remove([article.image_path]);
+            // Erst das Foto löschen, solange der Datenbankeintrag noch existiert.
+            const { error: imageError } = await db.functions.invoke("spicker-delete", {
+                body: { key: article.image_path }
+            });
 
-            if (imageError) throw imageError;
+            if (imageError) {
+                let detail = "";
+                try { detail = (await imageError.context.json()).error || ""; } catch (_) {}
+                throw new Error(detail || "Das Foto konnte nicht gelöscht werden.");
+            }
         }
 
         const { error } = await db
