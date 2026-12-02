@@ -164,7 +164,7 @@
       /* EINHEITLICHER HEADER + BURGER: auf jeder Seite exakt gleiche Position */
       header{display:flex !important;align-items:center !important;gap:16px !important;height:72px !important;min-height:72px !important;padding:0 20px !important;box-sizing:border-box !important}
       header .header-inner{display:flex !important;align-items:center !important;gap:16px !important;width:100% !important;max-width:none !important;height:100% !important;min-height:0 !important;margin:0 !important;padding:0 !important}
-      .menu-button{order:-1 !important;flex:0 0 42px !important;width:42px !important;height:42px !important;min-width:42px !important;padding:0 !important;margin:0 !important;display:grid !important;place-content:center !important;gap:5px;font-size:22px !important;line-height:1 !important;border-radius:12px !important;cursor:pointer}
+      .menu-button{order:-1 !important;flex:0 0 42px !important;width:42px !important;height:42px !important;min-width:42px !important;padding:0 !important;margin:0 !important;display:grid !important;place-content:center !important;gap:5px;font-size:22px !important;line-height:1 !important;color:var(--text, #f5f7ff) !important;border-radius:12px !important;cursor:pointer}
       /* LOGO OBEN RECHTS: Bild über "FKG Students" – auf jeder Seite gleich */
       .fkg-header-brand{margin-left:auto;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--muted,#a4b0c7);line-height:1}
       .fkg-header-brand img{width:34px;height:34px;object-fit:contain;display:block}
