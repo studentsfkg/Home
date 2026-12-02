@@ -272,7 +272,6 @@
         <a class="fkg-install-guide" href="/Installation/">📖 Ausführliche Anleitung</a>
       </div>
       <div class="fkg-sidebar-extra">
-        <a href="/Installation/">📲 App installieren</a>
         <a href="/Einstellungen/">⚙ Persönliche Einstellungen</a>
       </div>
       <div class="fkg-sidebar-legal">
