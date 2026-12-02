@@ -277,6 +277,10 @@ input[type="color"] {
       Animationen aktivieren
       <input type="checkbox" id="animations">
     </label>
+    <label class="toggle-line" for="snowToggle" style="margin-top: 10px;">
+      Schnee auf der Website
+      <input type="checkbox" id="snowToggle">
+    </label>
   </section>
 
   <section class="panel">
@@ -306,6 +310,13 @@ input[type="color"] {
 <script>
 (() => {
   const api = window.FKGTheme;
+  const snowToggle = document.getElementById("snowToggle");
+  if (snowToggle && window.FKGSnow) {
+    snowToggle.checked = window.FKGSnow.isEnabled();
+    snowToggle.addEventListener("change", () => {
+      window.FKGSnow.setEnabled(snowToggle.checked);
+    });
+  }
   const ids = [
     "colorMode", "background", "style",
     "fontSize", "animations", "customAccent"
