@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="Snake auf FKG Students – Klassiker mit Tastatur-, Wisch- und Touch-Steuerung.">
+<title>Snake – Spiele – FKG Students</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/">FKG <span>Students</span></a>
+    <a class="back-link" href="/Spiele/">← Spiele</a>
+  </div>
+</header>
+
+<main class="snk-main">
+  <div class="snk-top">
+    <h1>Snake</h1>
+    <div class="snk-scores">
+      <span>Punkte: <strong id="scoreText">0</strong></span>
+      <span>Bestwert: <strong id="bestText">0</strong></span>
+      <button type="button" id="startBtn" class="btn-sec">Neu</button>
+    </div>
+  </div>
+
+  <canvas id="canvas" width="400" height="400" aria-label="Snake-Spielfeld"></canvas>
+  <p id="statusText" class="snk-status">Tippe auf eine Richtung oder drücke eine Pfeiltaste.</p>
+
+  <div class="dpad" aria-label="Steuerkreuz">
+    <button type="button" data-dir="up" class="dpad-btn up">▲</button>
+    <button type="button" data-dir="left" class="dpad-btn left">◀</button>
+    <button type="button" data-dir="down" class="dpad-btn down">▼</button>
+    <button type="button" data-dir="right" class="dpad-btn right">▶</button>
+  </div>
+</main>
+
+<script src="/assets/theme.js"></script>
+<script src="/assets/navigation.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
