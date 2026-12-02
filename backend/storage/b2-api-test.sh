@@ -16,10 +16,14 @@ bad()  { echo "FAIL: $1"; FAIL=$((FAIL+1)); }
 
 # --- 1) Authorize -----------------------------------------------------------
 AUTH_JSON=$(curl -fsS -u "${B2_KEY_ID}:${B2_APP_KEY}" "$API/b2_authorize_account") || { bad "authorize"; exit 1; }
+# Backblaze hat zwei Antwortformate: alt (apiUrl oben) und neu (apiInfo.storageApi.apiUrl).
+# Wir unterstützen beide. (Nur Feldnamen ausgeben, keine Werte = keine Geheimnisse.)
+echo "Authorize-Felder: $(echo "$AUTH_JSON" | jq -c 'keys')"
 TOKEN=$(echo "$AUTH_JSON" | jq -r '.authorizationToken')
-API_URL=$(echo "$AUTH_JSON" | jq -r '.apiUrl')
-DL_URL=$(echo "$AUTH_JSON" | jq -r '.downloadUrl')
+API_URL=$(echo "$AUTH_JSON" | jq -r '.apiUrl // .apiInfo.storageApi.apiUrl')
+DL_URL=$(echo "$AUTH_JSON" | jq -r '.downloadUrl // .apiInfo.storageApi.downloadUrl')
 ACCOUNT_ID=$(echo "$AUTH_JSON" | jq -r '.accountId')
+if [ -z "$API_URL" ] || [ "$API_URL" = "null" ]; then bad "authorize: apiUrl fehlt in beiden Formaten"; exit 1; fi
 ok "authorize (apiUrl=$API_URL)"
 
 # --- 2) Bucket finden + ID prüfen -------------------------------------------
