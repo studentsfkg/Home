@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="Block Blast auf FKG Students – 8×8-Block-Puzzle direkt im Browser, offline spielbar.">
+<title>Block Blast – Spiele – FKG Students</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/">FKG <span>Students</span></a>
+    <a class="back-link" href="/Spiele/">← Spiele</a>
+  </div>
+</header>
+
+<main class="bb-main">
+  <div class="bb-top">
+    <div class="bb-title-wrap">
+      <h1>Block Blast</h1>
+      <p class="bb-sub">Lege die Blöcke ins 8×8-Feld. Volle Zeilen oder Spalten verschwinden.</p>
+    </div>
+    <div class="bb-scores">
+      <div class="score-box">
+        <span class="score-label">Punkte</span>
+        <strong id="scoreValue">0</strong>
+      </div>
+      <div class="score-box best">
+        <span class="score-label">Bestwert</span>
+        <strong id="bestValue">0</strong>
+      </div>
+      <button type="button" id="newGameButton" class="btn-new">Neu</button>
+    </div>
+  </div>
+
+  <div id="comboBanner" class="combo-banner" aria-live="polite"></div>
+
+  <section class="bb-stage" aria-label="Spielfeld">
+    <div id="board" class="bb-board" role="grid" aria-label="8 mal 8 Spielfeld"></div>
+
+    <div id="tray" class="bb-tray" aria-label="Verfügbare Blöcke"></div>
+  </section>
+
+  <p class="bb-hint">Tipp: Blöcke einfach aufs Feld ziehen – oder erst Block, dann Zielfeld antippen.</p>
+</main>
+
+<div id="dragGhost" class="drag-ghost" hidden aria-hidden="true"></div>
+
+<div id="gameOverOverlay" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="gameOverTitle">
+  <div class="dialog">
+    <h2 id="gameOverTitle">Kein Zug mehr möglich</h2>
+    <p id="gameOverText">Du hast 0 Punkte erreicht.</p>
+    <div class="dialog-actions">
+      <button type="button" id="playAgainButton" class="btn-primary">Nochmal spielen</button>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/theme.js"></script>
+<script src="/assets/navigation.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
