@@ -27,7 +27,7 @@
   function updateInstallBox() {
     const box = document.querySelector(".fkg-sidebar-install");
     if (box) {
-      box.hidden = fkgIsStandalone() || !(deferredInstallPrompt || fkgIsIos());
+      box.hidden = false;
     }
     // Andere Seiten (z. B. /Installation/) können auf Änderungen reagieren.
     window.dispatchEvent(new CustomEvent("fkg-install-change"));
@@ -270,7 +270,7 @@
     });
 
     html += `
-      <div class="fkg-sidebar-install" hidden>
+      <div class="fkg-sidebar-install">
         <button class="fkg-install-button" type="button">📱 App installieren</button>
         <div class="fkg-install-hint" hidden>
           Auf dem iPhone/iPad: Tippe in Safari unten auf das Teilen-Symbol
