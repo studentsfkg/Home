@@ -598,6 +598,9 @@ const SUPABASE_KEY =
 const ADMIN_ID =
     "585afdaa-3699-417f-a13d-4d4f22d62874";
 
+// Fotos liegen im privaten B2-Speicher; diese Funktion liefert sie aus.
+const B2_VIEW_URL = SUPABASE_URL + "/functions/v1/b2-view";
+
 const db = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
@@ -766,16 +769,26 @@ form.addEventListener("submit", async (event) => {
             throw new Error("Das Foto darf maximal 3 MB groß sein.");
         }
 
-        uploadedPath = crypto.randomUUID() + "." + extensions[file.type];
+        // Foto über die Edge Function in den B2-Speicher hochladen.
+        // Der Dateiname (UUID) wird vom Server erzeugt, nicht vom Browser.
+        const photoForm = new FormData();
+        photoForm.append("file", file);
 
-        const { error: uploadError } = await db.storage
-            .from("fundgrube")
-            .upload(uploadedPath, file, {
-                contentType: file.type,
-                upsert: false
-            });
+        const { data: uploadData, error: uploadError } =
+            await db.functions.invoke("b2-upload", { body: photoForm });
 
-        if (uploadError) throw uploadError;
+        if (uploadError) {
+            let detail = "";
+            try {
+                detail = (await uploadError.context.json()).error || "";
+            } catch (_) { /* Antwort war kein JSON */ }
+            throw new Error(detail || "Das Foto konnte nicht hochgeladen werden.");
+        }
+        if (!uploadData?.key) {
+            throw new Error("Das Foto konnte nicht hochgeladen werden.");
+        }
+
+        uploadedPath = uploadData.key;
 
         const { error: insertError } = await db
             .from("fundgrube_items")
@@ -803,14 +816,10 @@ form.addEventListener("submit", async (event) => {
     } catch (error) {
         console.error("Fundmeldung:", error);
 
+        // Falls der Datenbank-Eintrag scheitert, bleibt das Foto kurz verwaist
+        // liegen; die stündliche Aufräum-Funktion entfernt es automatisch.
         if (uploadedPath) {
-            const { error: cleanupError } = await db.storage
-                .from("fundgrube")
-                .remove([uploadedPath]);
-
-            if (cleanupError) {
-                console.error("Foto konnte nicht aufgeräumt werden:", cleanupError);
-            }
+            console.warn("Verwaistes Foto wird automatisch aufgeräumt:", uploadedPath);
         }
 
         showMessage(
@@ -852,7 +861,7 @@ async function loadPublicItems() {
 
     const { data, error } = await db
         .from("fundgrube_items")
-        .select("id,title,description,location,found_at,created_at")
+        .select("id,title,description,location,found_at,created_at,image_path")
         .eq("status", "approved")
         .order("created_at", { ascending: false });
 
@@ -875,22 +884,12 @@ async function loadPublicItems() {
     publicItemsData = data || [];
     publicImageUrls = {};
 
-    // Alle Fotos in EINER Anfrage holen statt einzeln pro Fundstueck.
-    if (publicItemsData.length > 0) {
-        try {
-            const { data: imageData, error: imageError } =
-                await db.functions.invoke("fundgrube-public-images", {
-                    body: { item_ids: publicItemsData.map(item => item.id) }
-                });
-
-            if (token !== publicLoadToken) return;
-
-            if (!imageError && imageData?.signedUrls) {
-                publicImageUrls = imageData.signedUrls;
-            }
-
-        } catch (error) {
-            console.error("Bildfehler:", error);
+    // Foto-Adressen direkt bauen: b2-view prüft bei jedem Abruf die Freigabe
+    // und leitet auf eine kurz gültige B2-Adresse weiter. Kein Extra-Aufruf nötig.
+    for (const item of publicItemsData) {
+        if (item.image_path) {
+            publicImageUrls[item.id] =
+                B2_VIEW_URL + "?key=" + encodeURIComponent(item.image_path);
         }
     }
 
@@ -1192,15 +1191,16 @@ async function renderAdminItems() {
         adminItems.appendChild(card);
 
         try {
-            const { data: signedData, error: signedError } =
-                await db.storage
-                    .from("fundgrube")
-                    .createSignedUrl(item.image_path, 300);
+            // Admin-Vorschau über b2-view (Login wird automatisch mitgeschickt).
+            const { data: photoData, error: photoError } =
+                await db.functions.invoke("b2-view", {
+                    body: { key: item.image_path }
+                });
 
-            if (signedError || !signedData?.signedUrl) {
+            if (photoError || !photoData?.url) {
                 img.alt = "Foto konnte nicht geladen werden";
             } else {
-                img.src = signedData.signedUrl;
+                img.src = photoData.url;
             }
 
         } catch (error) {
@@ -1253,11 +1253,17 @@ async function deleteItem(item) {
 
     try {
         // Erst das Foto löschen, solange der Datenbankeintrag noch existiert.
-        const { error: storageError } = await db.storage
-            .from("fundgrube")
-            .remove([item.image_path]);
+        const { error: storageError } = await db.functions.invoke("b2-delete", {
+            body: { key: item.image_path }
+        });
 
-        if (storageError) throw storageError;
+        if (storageError) {
+            let detail = "";
+            try {
+                detail = (await storageError.context.json()).error || "";
+            } catch (_) { /* Antwort war kein JSON */ }
+            throw new Error(detail || "Das Foto konnte nicht gelöscht werden.");
+        }
 
         const { error: deleteError } = await db
             .from("fundgrube_items")

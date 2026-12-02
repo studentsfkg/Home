@@ -60,9 +60,10 @@ Weil der Bucket privat ist, gibt es keine offenen Bild-URLs. Stattdessen erzeugt
 und leitet das Bild darauf um (HTTP 302). Die Website nutzt diese Function-URL als `<img src>`:
 
 ```
-https://<projekt>.supabase.co/functions/v1/b2-view?key=fotos/bild.jpg
-   └─► 302 Redirect ─► signierte B2-URL (läuft z. B. nach 1 h ab) ─► Bild
+https://<projekt>.supabase.co/functions/v1/b2-view?key=<uuid>.jpg
+   └─► 302 Redirect ─► signierte B2-URL (läuft nach 1 h ab) ─► Bild
 ```
+Der Key ist genau der `image_path` aus der Datenbank (`<UUID>.<jpg|png|webp>`).
 
 Helfer-Beispiel (Werte nach Setup einsetzen):
 ```js
@@ -78,21 +79,52 @@ Helfer-Beispiel (Werte nach Setup einsetzen):
 Vorteil: stabile Bild-URLs, kein Schlüssel im Browser, keine Karte nötig.
 (B2-Download-Traffic: 30 GB/Monat gratis = 10 GB Speicher × 3; für eine Schul-Website genug.)
 
-## Frontend: Fotos hochladen (Presign über Supabase)
+## Frontend: Fotos hochladen (Edge Function `b2-upload`)
 Damit Schüler Fotos hochladen können, ohne dass der B2-Schlüssel im Browser landet,
-erzeugt eine **Supabase Edge Function** eine kurz gültige Upload-URL (presigned PUT).
-Wichtig für B2: `forcePathStyle: true` im S3-Client.
+nimmt die **Supabase Edge Function** `b2-upload` das Foto als `multipart/form-data`
+(Feld `file`) entgegen und legt es selbst im B2-Bucket ab (native B2-API, kein S3-SDK).
 
-Skizze (wird gebaut, sobald die B2-Secrets existieren):
+- Der Dateiname wird **immer serverseitig** als `<UUID>.<jpg|png|webp>` erzeugt (passt zum DB-Constraint).
+- Geprüft wird: Typ JPG/PNG/WebP (auch per Datei-Header/Magic Bytes), Größe max. 3 MB.
+- Antwort: `{ "key": "<uuid>.<ext>" }`. Diesen Key trägt der Browser als `image_path` in die DB ein.
+- Der B2-Schlüssel bleibt serverseitig; der Browser sieht ihn nie.
+
 ```js
-// supabase/functions/b2-upload/index.ts
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-// S3Client({ region: B2_REGION, endpoint: B2_ENDPOINT, forcePathStyle: true,
-//            credentials: { accessKeyId: B2_KEY_ID, secretAccessKey: B2_APP_KEY } })
-// -> getSignedUrl(s3, new PutObjectCommand({ Bucket, Key, ContentType }), { expiresIn: 900 })
+const form = new FormData();
+form.append("file", file);
+const { data, error } = await db.functions.invoke("b2-upload", { body: form });
+// data.key  ->  image_path für den DB-Eintrag
 ```
-Der Browser lädt die Datei dann direkt per PUT zu B2 hoch; angezeigt wird sie über die `b2-view`-Function (presigned GET, siehe oben).
+
+## Die vier Edge Functions (gebaut, getestet, deployed)
+Alle liegen unter `supabase/functions/` und sind als **ACTIVE** deployed (02.12.2026):
+
+| Function | Aufgabe | Zugriff |
+|---|---|---|
+| `b2-upload` | Foto entgegennehmen → B2 | öffentlich (nur Foto-Upload) |
+| `b2-view` | Foto ausliefern (302 auf signierte B2-URL, 1 h gültig) | öffentlich nur freigegebene ≤ 90 Tage; Admin sieht alle |
+| `b2-delete` | Foto löschen (alle Versionen) | nur Admin (Login) |
+| `b2-cleanup` | Aufräumen: abgelehnte > 14 Tage + verwaiste Fotos > 24 h | Cron, per `x-cleanup-secret` |
+
+`b2-view` und `b2-delete` bilden die RLS-Regeln der Datenbank nach (freigegeben + 90 Tage
+bzw. Admin-UID). Der stündliche Cron-Job `fundgrube-cleanup-hourly` wurde per Migration
+`20261202092140_fundgrube_cleanup_to_b2.sql` auf `b2-cleanup` umgestellt.
+
+**Lokaler Test** (ohne Netz, mit Mock-B2 + Mock-Supabase): **38 PASS / 0 FAIL**.
+```bash
+deno run -A backend/storage/tests/b2-functions.test.ts
+```
+Zusätzlich ist der echte B2-API-Weg über die GitHub-Brücke grün getestet
+(`b2-storage.yml -f api_test=true`): **7 PASS / 0 FAIL** (authorize → list → download-auth →
+upload → download → list versions → delete).
+
+**Live-Test der deployed Functions** gegen den echten B2-Speicher (mit den Supabase-Secrets):
+```bash
+gh workflow run b2-storage.yml --ref main -f edge_test=true
+```
+Ergebnis am 02.12.2026: **7 PASS / 0 FAIL** — echtes Foto über `b2-upload` hochgeladen,
+Fake-Bild abgelehnt, Freigabe-/Login-/Secret-Schutz geprüft, Testfoto wieder entfernt.
+Damit ist bestätigt, dass `B2_KEY_ID`/`B2_APP_KEY` in Supabase funktionieren.
 
 ## Sicherheit
 - Schlüssel nur in GitHub-Secrets bzw. Supabase-Secrets, nie im Repo/Browser/Chat.
@@ -102,8 +134,11 @@ Der Browser lädt die Datei dann direkt per PUT zu B2 hoch; angezeigt wird sie �
 ## Status / nächste Schritte
 1. ✅ Nutzer hat B2- + MEGA-Konto angelegt, 5 GitHub-Secrets gesetzt, PR #9 gemergt (02.12.2026).
 2. ✅ Brücken getestet: B2 Lesen/Schreiben/Löschen, MEGA Login/`df`/`mkdir`/`ls` — alles erfolgreich.
-3. ⏳ Foto-Upload bauen: Edge Functions `b2-view` + `b2-upload`. Dafür braucht der Agent:
-   - den **B2-Endpoint** (z. B. `s3.eu-central-003.backblazeb2.com`, steht im Backblaze-Dashboard beim Bucket)
-   - den **exakten Bucket-Namen** (in den Logs maskiert)
-   - die B2-Zugangsdaten als **Supabase-Secrets** (`B2_KEY_ID`, `B2_APP_KEY`, `B2_BUCKET`, `B2_ENDPOINT`)
-     — setzt der Nutzer selbst im Supabase-Dashboard, damit die Schlüssel nie in den Chat gelangen.
+3. ✅ Foto-Weg gebaut: Edge Functions `b2-upload`, `b2-view`, `b2-delete`, `b2-cleanup`
+   (38 lokale Tests grün, alle ACTIVE deployed), Fundsachen-Frontend umgestellt, Cron umgestellt.
+   B2-API-Test über die Brücke: 7/7 grün. Bucket `fkg-students-fotos`, Endpoint `s3.eu-central-003.backblazeb2.com`.
+4. ✅ `B2_KEY_ID` + `B2_APP_KEY` sind in Supabase gesetzt (02.12.2026). Live-Test der Edge
+   Functions gegen echtes B2: **7/7 grün** (Foto hochgeladen → Schutz geprüft → wieder entfernt).
+   `B2_BUCKET`, `B2_ENDPOINT`, `FUNDGRUBE_ADMIN_ID` waren schon gesetzt.
+5. ⏳ Letzter Schritt: Foto-Praxistest auf der Website (Formular: Foto hochladen → im Admin-Bereich
+   freischalten → öffentlich ansehen → wieder löschen).

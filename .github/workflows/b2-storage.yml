@@ -26,9 +26,19 @@ on:
     inputs:
       command:
         description: "rclone-Befehl (ohne 'rclone' davor), z.B. 'ls b2:{bucket}' — {bucket} = Bucket aus Secret"
-        required: true
+        required: false
         default: "lsd b2:"
         type: string
+      api_test:
+        description: "Stattdessen den B2-API-Test ausführen (Upload/Download/Löschen wie die Foto-Funktionen)"
+        required: false
+        default: false
+        type: boolean
+      edge_test:
+        description: "Live-Test der deployed Supabase Edge Functions (b2-upload/view/delete/cleanup) mit echtem Foto"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -45,9 +55,28 @@ jobs:
         uses: actions/checkout@v4
 
       - name: rclone installieren
+        if: ${{ !inputs.api_test }}
         run: curl -fsSL https://rclone.org/install.sh | sudo bash
 
+      - name: Edge-Function-Live-Test (Supabase + echtes B2)
+        if: ${{ inputs.edge_test }}
+        env:
+          RCLONE_CONFIG_B2_TYPE: b2
+          RCLONE_CONFIG_B2_ACCOUNT: ${{ secrets.B2_KEY_ID }}
+          RCLONE_CONFIG_B2_KEY: ${{ secrets.B2_APP_KEY }}
+          B2_BUCKET: ${{ secrets.B2_BUCKET }}
+        run: bash backend/storage/b2-edge-test.sh
+
+      - name: B2-API-Test (Foto-Funktions-Weg)
+        if: ${{ inputs.api_test }}
+        env:
+          B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APP_KEY: ${{ secrets.B2_APP_KEY }}
+          B2_BUCKET: ${{ secrets.B2_BUCKET }}
+        run: bash backend/storage/b2-api-test.sh
+
       - name: Befehl ausführen
+        if: ${{ !inputs.api_test && !inputs.edge_test }}
         env:
           RCLONE_CONFIG_B2_TYPE: b2
           RCLONE_CONFIG_B2_ACCOUNT: ${{ secrets.B2_KEY_ID }}
