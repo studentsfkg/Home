@@ -352,10 +352,11 @@ function renderCaptured() {
       (advantage > 0 ? `<span class="plus">+${advantage}</span>` : "");
   }
 
+  const opponentLabel = mode === "online" ? "Vom Gegner geschlagen" : "Vom Bot geschlagen";
   fill(capturedWhiteEl, byWhite, "b",
-    playerColor === "w" ? "Von dir geschlagen" : "Vom Bot geschlagen", diff);
+    playerColor === "w" ? "Von dir geschlagen" : opponentLabel, diff);
   fill(capturedBlackEl, byBlack, "w",
-    playerColor === "b" ? "Von dir geschlagen" : "Vom Bot geschlagen", -diff);
+    playerColor === "b" ? "Von dir geschlagen" : opponentLabel, -diff);
 }
 
 // ---------- Ziehen und Tippen ----------
