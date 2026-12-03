@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="Stadt-Tycoon auf FKG Students – baue deine eigene Stadt auf dem 8×8-Raster.">
+<title>Stadt-Tycoon – Spiele – FKG Students</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/">FKG <span>Students</span></a>
+    <a class="back-link" href="/Spiele/">← Spiele</a>
+  </div>
+</header>
+
+<main class="st-main">
+  <div class="st-top">
+    <h1>Stadt-Tycoon</h1>
+    <button type="button" id="resetBtn" class="btn-sec">Neu starten</button>
+  </div>
+
+  <div class="st-stats">
+    <div class="stat"><span>💰 Münzen</span><strong id="moneyVal">250</strong></div>
+    <div class="stat"><span>📈 /Sek</span><strong id="incomeVal">+0</strong></div>
+    <div class="stat"><span>👥 Einwohner</span><strong id="popVal">0</strong></div>
+    <div class="stat"><span>⚡ Strom</span><strong id="powerVal">0/0</strong></div>
+    <div class="stat"><span>😊 Zufriedenheit</span><strong id="happyVal">100%</strong></div>
+  </div>
+
+  <div id="toolbar" class="st-toolbar" aria-label="Bauwerkzeuge"></div>
+  <p id="infoText" class="st-info">Wähle ein Gebäude und tippe auf ein freies Feld.</p>
+
+  <div id="grid" class="st-grid" role="grid" aria-label="Stadt-Raster"></div>
+</main>
+
+<script src="/assets/theme.js"></script>
+<script src="/assets/navigation.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
