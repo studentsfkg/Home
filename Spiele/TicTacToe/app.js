@@ -1,4 +1,4 @@
-const ENDPOINT = "https://rsshyrnohmiotwohspvw.supabase.co/functions/v1/ttt";
+const ENDPOINT = "https://rsshyrnohmiotwohspvw.supabase.co/functions/v1/ttt2";
 const ANON = "sb_publishable_olgYybAcmvNySIl_-xyknw_41MZ_XXR";
 const SESSION_KEY = "fkg-ttt-online";
 const WIN_LINES = [
