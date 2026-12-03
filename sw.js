@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "fkg-students-v33";
+const CACHE_NAME = "fkg-students-v34";
 
 const APP_FILES = [
   "/",
@@ -9,6 +9,9 @@ const APP_FILES = [
   "/Schulleben/Ferien/ferien.json",
   "/manifest.webmanifest",
   "/Spiele/",
+  "/Spiele/StadtTycoon/",
+  "/Spiele/StadtTycoon/style.css",
+  "/Spiele/StadtTycoon/app.js",
   "/Spiele/TicTacToe/",
   "/Spiele/TicTacToe/style.css",
   "/Spiele/TicTacToe/app.js",
