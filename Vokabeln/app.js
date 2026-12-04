@@ -158,6 +158,7 @@ imageInput.addEventListener("change", async e => {
         }
       }
     });
+    await worker.setParameters({ preserve_interword_spaces: "1" });
     const { data } = await worker.recognize(file);
     await worker.terminate();
 
