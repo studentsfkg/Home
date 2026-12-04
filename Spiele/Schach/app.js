@@ -367,7 +367,8 @@ function renderCaptured() {
 
 function select(square) {
   const piece = game.get(square);
-  if (!piece || piece.color !== playerColor) return;
+  const activeColor = mode === "local" ? game.turn() : playerColor;
+  if (!piece || piece.color !== activeColor) return;
   selected = square;
   targets = game.moves({ square, verbose: true });
   render();
@@ -414,8 +415,9 @@ function handleTap(square) {
     tryMove(selected, square);
     return;
   }
-  const piece = game.get(square);
-  if (piece && piece.color === playerColor) {
+    const piece = game.get(square);
+    const activeColor = mode === "local" ? game.turn() : playerColor;
+    if (piece && piece.color === activeColor) {
     if (selected === square) {
       clearSelection();
       render();
@@ -444,7 +446,8 @@ boardEl.addEventListener("pointerdown", event => {
   if (!cell || !playable()) return;
   const square = cell.dataset.square;
   const piece = game.get(square);
-  if (!piece || piece.color !== playerColor) return;
+  const activeColor = mode === "local" ? game.turn() : playerColor;
+  if (!piece || piece.color !== activeColor) return;
   drag = { square, x: event.clientX, y: event.clientY, moved: false, cell, id: event.pointerId };
   // Ab hier gehören alle Zeiger-Ereignisse dem Brett – auch außerhalb davon.
   try { boardEl.setPointerCapture(event.pointerId); } catch { /* egal */ }
