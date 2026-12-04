@@ -200,6 +200,23 @@
                 </div>
             </div>
 
+            <div class="card analysis-card" id="analysisCard" hidden>
+                <div class="analysis-head">
+                    <h3>Postgame-Analyse</h3>
+                    <span class="analysis-eval" id="analysisEval">0.0</span>
+                </div>
+                <div class="eval-bar-wrap" aria-label="Stellungsvorteil">
+                    <div class="eval-bar-white" id="evalBarWhite" style="width: 50%"></div>
+                </div>
+                <p class="analysis-status" id="analysisStatus">Bereit zur Analyse.</p>
+                <div class="analysis-nav">
+                    <button type="button" id="analysisPrevBtn">◀ Zurück</button>
+                    <span id="analysisPlyLabel">Start</span>
+                    <button type="button" id="analysisNextBtn">Vor ▶</button>
+                </div>
+                <div class="analysis-summary" id="analysisSummary"></div>
+            </div>
+
         </div>
     </div>
 
@@ -349,6 +366,7 @@
         <h3 id="gameOverTitle">Spiel beendet</h3>
         <p id="gameOverText"></p>
         <div class="dialog-actions">
+            <button type="button" id="analyzeGameButton">Partie analysieren</button>
             <button class="primary" id="gameOverNewGame">Neues Spiel</button>
             <button class="secondary" id="gameOverClose">Brett ansehen</button>
         </div>
