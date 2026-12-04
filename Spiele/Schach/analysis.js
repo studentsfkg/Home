@@ -49,8 +49,8 @@ export async function analyzeGame(moves, onProgress) {
     const side = chess.turn(); // "w" | "b"
     const beforeHistory = chess.history();
 
-    // Beste Antwort aus Sicht des Ziehenden berechnen (Tiefe 2 für Tempo)
-    const best = chooseMove({ history: beforeHistory, level: 2, hint: true });
+    // Beste Antwort aus Sicht des Ziehenden berechnen (Tiefe 1 für schnelle Analyse)
+    const best = chooseMove({ history: beforeHistory, level: 1, hint: true });
     const bestScoreWhite = side === "w" ? best.score : -best.score;
 
     const played = chess.move(san);
@@ -62,7 +62,7 @@ export async function analyzeGame(moves, onProgress) {
     } else if (chess.isDraw()) {
       afterScoreWhite = 0;
     } else {
-      const reply = chooseMove({ history: chess.history(), level: 2, hint: true });
+      const reply = chooseMove({ history: chess.history(), level: 1, hint: true });
       const oppSide = chess.turn();
       afterScoreWhite = oppSide === "w" ? reply.score : -reply.score;
     }
