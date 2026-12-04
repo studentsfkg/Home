@@ -271,15 +271,16 @@ async function handle(req: Request): Promise<Response> {
       }
       if (!game) throw new HttpError(500, "Kein freier Code gefunden.");
 
+      const reqSide = body.side === "b" ? "b" : body.side === "random" ? (Math.random() < 0.5 ? "w" : "b") : "w";
       const { error: seatError } = await db
         .from("chess_seats")
-        .insert({ game_id: game.id, seat: "w", token_hash: tokenHash });
+        .insert({ game_id: game.id, seat: reqSide, token_hash: tokenHash });
       if (seatError) {
         await db.from("chess_games").delete().eq("id", game.id);
         throw new HttpError(500, "Sitz konnte nicht angelegt werden.");
       }
 
-      return json({ token, state: stateOf(game, "w", replay([]), Date.now()) });
+      return json({ token, state: stateOf(game, reqSide, replay([]), Date.now()) });
     }
 
     // ---------- Beitreten ----------
@@ -294,19 +295,19 @@ async function handle(req: Request): Promise<Response> {
       if (!game) throw new HttpError(404, "Diesen Code gibt es nicht (mehr).");
       if (game.status === "finished") throw new HttpError(410, "Dieses Spiel ist schon beendet.");
 
-      const { data: taken } = await db
+      const { data: existingSeats } = await db
         .from("chess_seats")
         .select("seat")
-        .eq("game_id", game.id)
-        .eq("seat", "b")
-        .maybeSingle();
-      if (taken) throw new HttpError(409, "Dieses Spiel ist schon besetzt.");
+        .eq("game_id", game.id);
+      const seatsList = (existingSeats as { seat: string }[] | null) || [];
+      if (seatsList.length >= 2) throw new HttpError(409, "Dieses Spiel ist schon besetzt.");
+      const joinSeat: "w" | "b" = seatsList.some(s => s.seat === "w") ? "b" : "w";
 
       const token = randomToken();
       const tokenHash = await hashToken(token);
       const { error: seatError } = await db
         .from("chess_seats")
-        .insert({ game_id: game.id, seat: "b", token_hash: tokenHash });
+        .insert({ game_id: game.id, seat: joinSeat, token_hash: tokenHash });
       // Gleichzeitig beigetreten? Der Primärschlüssel lässt nur einen zu.
       if (seatError) throw new HttpError(409, "Dieses Spiel ist schon besetzt.");
 
@@ -326,7 +327,7 @@ async function handle(req: Request): Promise<Response> {
       if (updateError || !updated) throw new HttpError(500, "Spiel konnte nicht gestartet werden.");
 
       const joined = updated as GameRow;
-      return json({ token, state: stateOf(joined, "b", replay(joined.moves), now) });
+      return json({ token, state: stateOf(joined, joinSeat, replay(joined.moves), now) });
     }
 
     // ---------- Alle weiteren Aktionen brauchen einen gültigen Sitz ----------
