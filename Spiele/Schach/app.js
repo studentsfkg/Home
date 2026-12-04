@@ -208,7 +208,7 @@ function render() {
   newGameButton.hidden = isOnline;
   undoButton.hidden = isOnline;
   hintButton.hidden = isOnline;
-  botCard.hidden = isOnline;
+  botCard.hidden = mode !== "bot";
   onlineCard.hidden = !isOnline;
 
   undoButton.disabled = game.history().length === 0 || thinking;
@@ -639,7 +639,7 @@ const MIN_BOT_MS = 2000;
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function askBot() {
-  if (finished || game.turn() === playerColor) return;
+  if (mode !== "bot" || finished || game.turn() === playerColor) return;
   thinking = true;
   render();
   const token = searchToken + 1;
