@@ -148,6 +148,9 @@ function playable() {
     return !!onlineState && onlineState.status === "active" &&
       onlineState.turn === playerColor && !onlineBusy && !finished;
   }
+  if (mode === "local") {
+    return !finished && !thinking;
+  }
   return !finished && !thinking && game.turn() === playerColor;
 }
 
@@ -1042,11 +1045,16 @@ function ensureOnlineClient() {
   return online;
 }
 
+const modeLocalButton = document.getElementById("modeLocalButton");
+
 function switchMode(next) {
   if (mode === next) return;
   mode = next;
   modeBotButton.setAttribute("aria-pressed", String(next === "bot"));
+  if (modeLocalButton) modeLocalButton.setAttribute("aria-pressed", String(next === "local"));
   modeOnlineButton.setAttribute("aria-pressed", String(next === "online"));
+  boardEl.classList.toggle("local-pvp", next === "local");
+  if (botCard) botCard.hidden = next !== "bot";
   showOnlineError(onlineStartError, "");
   showOnlineError(onlineActionError, "");
 
@@ -1237,6 +1245,7 @@ for (const option of CLOCK_OPTIONS) {
 onlineClockSelect.value = "600";
 
 modeBotButton.addEventListener("click", () => switchMode("bot"));
+if (modeLocalButton) modeLocalButton.addEventListener("click", () => switchMode("local"));
 modeOnlineButton.addEventListener("click", () => switchMode("online"));
 
 onlineCreateButton.addEventListener("click", async () => {
