@@ -121,6 +121,10 @@ select:focus-visible, button:focus-visible, .square:focus-visible {
 
 label { display: block; margin: 0 0 7px; font-weight: 600; font-size: 14px; }
 
+.board.local-pvp .piece-black {
+  transform: rotate(180deg);
+}
+
 /* ---------- Postgame-Analyse ---------- */
 .analysis-card[hidden] { display: none; }
 .analysis-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
