@@ -137,7 +137,7 @@
         { label: "Ferienkalender", url: "/Schulleben/Ferien/" },
         { label: "Fundsachen", url: "/Schulleben/Fundsachen/" },
         { label: "Spicker", url: "/Spicker/" },
-        { label: "Vokabeltrainer", url: "/Vokabeln/" }
+        { label: "Vokabeltrainer", url: "/Lernen/Vokabeln/" }
       ]
     },
     {
