@@ -162,7 +162,36 @@ imageInput.addEventListener("change", async e => {
     const { data } = await worker.recognize(file);
     await worker.terminate();
 
-    const text = (data.text || "").trim();
+    let text = (data.text || "").trim();
+    // Falls Tesseract Wörter mit Koordinaten liefert, echte linke/rechte Spalte trennen
+    if (Array.isArray(data.words) && data.words.length > 0) {
+      let minX = Infinity, maxX = -Infinity;
+      for (const w of data.words) {
+        if (!w.text?.trim() || !w.bbox) continue;
+        if (w.bbox.x0 < minX) minX = w.bbox.x0;
+        if (w.bbox.x1 > maxX) maxX = w.bbox.x1;
+      }
+      const midX = (minX + maxX) / 2;
+      const rows = [];
+      for (const w of data.words) {
+        const t = (w.text || "").trim();
+        if (!t || !w.bbox) continue;
+        const cy = (w.bbox.y0 + w.bbox.y1) / 2;
+        let row = rows.find(r => Math.abs(r.y - cy) < 18);
+        if (!row) {
+          row = { y: cy, left: [], right: [] };
+          rows.push(row);
+        }
+        if (w.bbox.x0 < midX) row.left.push(t);
+        else row.right.push(t);
+      }
+      rows.sort((a, b) => a.y - b.y);
+      const paired = rows
+        .filter(r => r.left.length && r.right.length)
+        .map(r => `${r.left.join(" ")} - ${r.right.join(" ")}`);
+      if (paired.length > 0) text = paired.join("\n");
+    }
+
     rawTextInput.value = rawTextInput.value ? `${rawTextInput.value}\n${text}` : text;
     ocrStatus.textContent = "Text erkannt! Unten prüfen und übernehmen.";
   } catch {
