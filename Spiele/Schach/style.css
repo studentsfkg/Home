@@ -121,7 +121,22 @@ select:focus-visible, button:focus-visible, .square:focus-visible {
 
 label { display: block; margin: 0 0 7px; font-weight: 600; font-size: 14px; }
 
-/* ---------- Modus-Umschalter ---------- */
+/* ---------- Postgame-Analyse ---------- */
+.analysis-card[hidden] { display: none; }
+.analysis-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.analysis-head h3 { margin: 0; font-size: 16px; }
+.analysis-eval { font-weight: 800; font-variant-numeric: tabular-nums; font-size: 15px; }
+.eval-bar-wrap {
+  height: 10px; border-radius: 999px; background: #1e293b; overflow: hidden;
+  border: 1px solid var(--line, rgba(255,255,255,.15)); margin-bottom: 10px;
+}
+.eval-bar-white { height: 100%; background: #f8fafc; transition: width .2s ease; }
+.analysis-status { margin: 0 0 10px; font-size: 13px; font-weight: 600; min-height: 18px; }
+.analysis-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.analysis-nav span { font-size: 13px; font-weight: 700; }
+.analysis-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; font-size: 12px; }
+.analysis-badge { display: inline-block; padding: 1px 6px; border-radius: 6px; font-weight: 800; margin-right: 4px; color: #0b1020; }
+
 
 .mode-switch {
     display: flex;

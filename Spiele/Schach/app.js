@@ -3,6 +3,7 @@
 // Alles läuft lokal im Browser – es werden keine Spieldaten verschickt.
 
 import { Chess } from "./vendor/chess.js";
+import { analyzeGame, CATEGORIES } from "./analysis.js";
 import { LEVELS, chooseMove } from "./engine.js";
 import { PIECE_SETS, getPieceSet, pieceSvg, PIECE_NAMES } from "./pieces.js";
 import {
@@ -733,6 +734,8 @@ async function showHint() {
 // ---------- Neues Spiel / Zurück / Aufgeben ----------
 
 function newGame() {
+  const analysisCardEl = document.getElementById("analysisCard");
+  if (analysisCardEl) analysisCardEl.hidden = true;
   cancelSearch();
   clearTip();
   clearSelection();
@@ -1371,6 +1374,78 @@ document.addEventListener("keydown", event => {
   if (!gameOverOverlay.hidden) { gameOverOverlay.hidden = true; return; }
   if (selected) { clearSelection(); render(); }
 });
+
+// ---------- Postgame-Analyse ----------
+
+const analyzeGameButton = document.getElementById("analyzeGameButton");
+const analysisCard = document.getElementById("analysisCard");
+const analysisEval = document.getElementById("analysisEval");
+const evalBarWhite = document.getElementById("evalBarWhite");
+const analysisStatus = document.getElementById("analysisStatus");
+const analysisPrevBtn = document.getElementById("analysisPrevBtn");
+const analysisNextBtn = document.getElementById("analysisNextBtn");
+const analysisPlyLabel = document.getElementById("analysisPlyLabel");
+const analysisSummary = document.getElementById("analysisSummary");
+
+let analysisData = null;
+let analysisPly = 0;
+
+function showAnalysisPly(ply) {
+  if (!analysisData) return;
+  analysisPly = Math.max(0, Math.min(analysisData.entries.length, ply));
+  if (analysisPly === 0) {
+    game = new Chess();
+    analysisEval.textContent = "0.0";
+    evalBarWhite.style.width = "50%";
+    analysisPlyLabel.textContent = "Start";
+    analysisStatus.textContent = "Ausgangsstellung";
+  } else {
+    const entry = analysisData.entries[analysisPly - 1];
+    game = new Chess(entry.fen);
+    analysisEval.textContent = entry.evalText;
+    const clamped = Math.max(-600, Math.min(600, entry.evalWhite));
+    const pct = Math.round(50 + (clamped / 600) * 45);
+    evalBarWhite.style.width = `${pct}%`;
+    analysisPlyLabel.textContent = `Zug ${Math.ceil(entry.ply / 2)} (${entry.side === "w" ? "Weiß" : "Schwarz"})`;
+    analysisStatus.innerHTML =
+      `<span class="analysis-badge" style="background:${entry.category.color}">${entry.category.symbol}</span>` +
+      `${entry.san} – <strong>${entry.category.label}</strong>` +
+      (entry.bestSan && entry.bestSan !== entry.san ? ` (Besser: ${entry.bestSan})` : "");
+  }
+  analysisPrevBtn.disabled = analysisPly <= 0;
+  analysisNextBtn.disabled = analysisPly >= analysisData.entries.length;
+  render();
+}
+
+if (analyzeGameButton) {
+  analyzeGameButton.addEventListener("click", async () => {
+    if (!finished) return;
+    const moves = game.history();
+    if (moves.length === 0) return;
+
+    gameOverOverlay.hidden = true;
+    analysisCard.hidden = false;
+    analysisSummary.innerHTML = "";
+    analysisStatus.textContent = "Analysiere Partie …";
+    analysisPrevBtn.disabled = true;
+    analysisNextBtn.disabled = true;
+
+    analysisData = await analyzeGame(moves, (done, total) => {
+      analysisStatus.textContent = `Analysiere Zug ${done} von ${total} …`;
+    });
+
+    const s = analysisData.summary;
+    analysisSummary.innerHTML = CATEGORIES.map(cat =>
+      `<div><span class="analysis-badge" style="background:${cat.color}">${cat.symbol}</span>` +
+      `${cat.label}: Weiß ${s.w[cat.id]} · Schwarz ${s.b[cat.id]}</div>`
+    ).join("");
+
+    showAnalysisPly(analysisData.entries.length);
+  });
+}
+
+if (analysisPrevBtn) analysisPrevBtn.addEventListener("click", () => showAnalysisPly(analysisPly - 1));
+if (analysisNextBtn) analysisNextBtn.addEventListener("click", () => showAnalysisPly(analysisPly + 1));
 
 // ---------- Start ----------
 
