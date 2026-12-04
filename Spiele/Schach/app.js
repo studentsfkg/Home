@@ -1241,7 +1241,8 @@ onlineCreateButton.addEventListener("click", async () => {
   ensureOnlineClient();
   onlineCreateButton.disabled = true;
   try {
-    await online.create(Number(onlineClockSelect.value));
+    const sideEl = document.getElementById("onlineSideSelect");
+    await online.create(Number(onlineClockSelect.value), sideEl ? sideEl.value : "w");
   } catch (error) {
     showOnlineError(onlineStartError, error?.message || "Spiel konnte nicht angelegt werden.");
   } finally {

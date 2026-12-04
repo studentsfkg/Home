@@ -13,7 +13,7 @@ const SUPABASE_URL = "https://rsshyrnohmiotwohspvw.supabase.co";
 // Öffentlicher Schlüssel (wie auf den anderen Seiten). Er erlaubt nur,
 // die Function aufzurufen – die Datenbank ist für Clients gesperrt.
 const SUPABASE_KEY = "sb_publishable_olgYybAcmvNySIl_-xyknw_41MZ_XXR";
-const ENDPOINT = SUPABASE_URL + "/functions/v1/chess";
+const ENDPOINT = SUPABASE_URL + "/functions/v1/chess_v2";
 const SESSION_KEY = "fkg-schach-online";
 
 // Frageabstände: häufiger, wenn der Gegner am Zug ist.
@@ -203,9 +203,9 @@ export function createOnlineClient({ onState, onStatus, onLost }) {
     get session() { return session; },
     get state() { return state; },
 
-    async create(clockSeconds) {
+    async create(clockSeconds, side = "w") {
       status("connecting", "Spiel wird angelegt …");
-      const data = await call("create", { clock: clockSeconds });
+      const data = await call("create", { clock: clockSeconds, side });
       const result = adopt(data);
       status("online", "");
       startPolling();
