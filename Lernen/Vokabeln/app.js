@@ -190,7 +190,9 @@ imageInput.addEventListener("change", async e => {
     if (typeof createWorker !== "function") {
       throw new Error("Tesseract konnte nicht geladen werden.");
     }
-    const worker = await createWorker("deu", 1, {
+    const langEl = document.getElementById("ocrLangSelect");
+    const lang = langEl ? langEl.value : "deu+eng";
+    const worker = await createWorker(lang, 1, {
       logger: m => {
         if (m.status === "recognizing text" && typeof m.progress === "number") {
           ocrProgressBar.style.width = `${Math.round(m.progress * 100)}%`;
