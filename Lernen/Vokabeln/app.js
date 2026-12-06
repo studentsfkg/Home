@@ -140,17 +140,50 @@ function renderLearn() {
   learnProgress.textContent = `Noch ${queue.length} Karte(n) in dieser Runde`;
 }
 
+async function preprocessImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = reject;
+      i.src = url;
+    });
+    const scale = img.width < 1400 ? Math.min(2, 1400 / img.width) : 1;
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+    // Graustufen + Kontrast erhöhen, damit Tabellenhintergrund verschwindet
+    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const d = imgData.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      const contrasted = gray < 155 ? Math.max(0, gray * 0.6) : 255;
+      d[i] = d[i + 1] = d[i + 2] = contrasted;
+    }
+    ctx.putImageData(imgData, 0, 0);
+    return canvas;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 imageInput.addEventListener("change", async e => {
   const file = e.target.files?.[0];
   if (!file) return;
 
-  ocrStatus.textContent = "Texterkennung wird geladen …";
+  ocrStatus.textContent = "Bild wird vorbereitet …";
   ocrProgressWrap.hidden = false;
   ocrProgressBar.style.width = "10%";
 
   try {
+    const canvas = await preprocessImage(file);
+    ocrStatus.textContent = "Texterkennung wird geladen …";
     const { createWorker } = await import("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js");
-    const worker = await createWorker("deu+eng", 1, {
+    const worker = await createWorker("deu", 1, {
       logger: m => {
         if (m.status === "recognizing text" && typeof m.progress === "number") {
           ocrProgressBar.style.width = `${Math.round(m.progress * 100)}%`;
@@ -159,25 +192,39 @@ imageInput.addEventListener("change", async e => {
       }
     });
     await worker.setParameters({ preserve_interword_spaces: "1" });
-    const { data } = await worker.recognize(file);
+    const { data } = await worker.recognize(canvas, {}, { blocks: true });
     await worker.terminate();
 
+    // Wörter aus blocks -> paragraphs -> lines -> words einsammeln
+    const words = [];
+    if (Array.isArray(data.blocks)) {
+      for (const b of data.blocks) {
+        for (const p of b.paragraphs || []) {
+          for (const l of p.lines || []) {
+            for (const w of l.words || []) words.push(w);
+          }
+        }
+      }
+    } else if (Array.isArray(data.words)) {
+      words.push(...data.words);
+    }
+
     let text = (data.text || "").trim();
-    // Falls Tesseract Wörter mit Koordinaten liefert, echte linke/rechte Spalte trennen
-    if (Array.isArray(data.words) && data.words.length > 0) {
+    if (words.length > 0) {
       let minX = Infinity, maxX = -Infinity;
-      for (const w of data.words) {
+      for (const w of words) {
         if (!w.text?.trim() || !w.bbox) continue;
         if (w.bbox.x0 < minX) minX = w.bbox.x0;
         if (w.bbox.x1 > maxX) maxX = w.bbox.x1;
       }
       const midX = (minX + maxX) / 2;
       const rows = [];
-      for (const w of data.words) {
+      const rowTol = Math.max(16, canvas.height * 0.022);
+      for (const w of words) {
         const t = (w.text || "").trim();
         if (!t || !w.bbox) continue;
         const cy = (w.bbox.y0 + w.bbox.y1) / 2;
-        let row = rows.find(r => Math.abs(r.y - cy) < 18);
+        let row = rows.find(r => Math.abs(r.y - cy) < rowTol);
         if (!row) {
           row = { y: cy, left: [], right: [] };
           rows.push(row);
@@ -193,9 +240,9 @@ imageInput.addEventListener("change", async e => {
     }
 
     rawTextInput.value = rawTextInput.value ? `${rawTextInput.value}\n${text}` : text;
-    ocrStatus.textContent = "Text erkannt! Unten prüfen und übernehmen.";
-  } catch {
-    ocrStatus.textContent = "Texterkennung fehlgeschlagen (offline?). Du kannst den Text auch direkt eintippen.";
+    ocrStatus.textContent = "Text erkannt! Unten prüfen und „Karten übernehmen“ tippen.";
+  } catch (err) {
+    ocrStatus.textContent = "Texterkennung fehlgeschlagen: " + (err?.message || "offline?");
   } finally {
     ocrProgressWrap.hidden = true;
     imageInput.value = "";
