@@ -136,8 +136,7 @@
         { label: "Mensaplan", url: "/Schulleben/Mensa/" },
         { label: "Ferienkalender", url: "/Schulleben/Ferien/" },
         { label: "Fundsachen", url: "/Schulleben/Fundsachen/" },
-        { label: "Spicker", url: "/Spicker/" },
-        { label: "Vokabeltrainer", url: "/Lernen/Vokabeln/" }
+        { label: "Spicker", url: "/Spicker/" }
       ]
     },
     {
