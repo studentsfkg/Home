@@ -182,8 +182,17 @@ imageInput.addEventListener("change", async e => {
   try {
     const canvas = await preprocessImage(file);
     ocrStatus.textContent = "Texterkennung wird geladen …";
-    const { createWorker } = await import("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js");
-    const worker = await createWorker("deu", 1, {
+    let createWorker = window.Tesseract?.createWorker;
+    if (!createWorker) {
+      const mod = await import("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js");
+      createWorker = mod.createWorker || mod.default?.createWorker || window.Tesseract?.createWorker;
+    }
+    if (typeof createWorker !== "function") {
+      throw new Error("Tesseract konnte nicht geladen werden.");
+    }
+    const langEl = document.getElementById("ocrLangSelect");
+    const lang = langEl ? langEl.value : "deu+eng";
+    const worker = await createWorker(lang, 1, {
       logger: m => {
         if (m.status === "recognizing text" && typeof m.progress === "number") {
           ocrProgressBar.style.width = `${Math.round(m.progress * 100)}%`;

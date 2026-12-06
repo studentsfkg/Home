@@ -36,6 +36,13 @@
       <h2>1. Foto oder Text einlesen</h2>
       <p class="muted">Lade ein Foto deiner Vokabelliste hoch. Die Texterkennung läuft direkt in deinem Browser.</p>
       <div class="upload-row">
+        <select id="ocrLangSelect" aria-label="Sprache der Vokabeln">
+          <option value="deu+eng">Englisch / Deutsch</option>
+          <option value="deu+lat">Latein / Deutsch</option>
+          <option value="deu+fra">Französisch / Deutsch</option>
+          <option value="deu+spa">Spanisch / Deutsch</option>
+          <option value="deu+ita">Italienisch / Deutsch</option>
+        </select>
         <label class="btn-primary upload-btn">
           📷 Bild auswählen
           <input type="file" id="imageInput" accept="image/*" hidden>
@@ -104,6 +111,7 @@
   </section>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
 <script src="/assets/theme.js"></script>
 <script src="/assets/navigation.js"></script>
 <script type="module" src="app.js"></script>
