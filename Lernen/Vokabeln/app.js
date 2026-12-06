@@ -7,31 +7,29 @@ const learnSection = document.getElementById("learnSection");
 const cardCountEl = document.getElementById("cardCount");
 const savedCountEl = document.getElementById("savedCount");
 
+const langSelect = document.getElementById("langSelect");
 const imageInput = document.getElementById("imageInput");
 const ocrStatus = document.getElementById("ocrStatus");
-const ocrProgressWrap = document.getElementById("ocrProgressWrap");
-const ocrProgressBar = document.getElementById("ocrProgressBar");
-
-const rawTextInput = document.getElementById("rawTextInput");
-const parseBtn = document.getElementById("parseBtn");
-const clearAllBtn = document.getElementById("clearAllBtn");
+const rawInput = document.getElementById("rawInput");
+const addBtn = document.getElementById("addBtn");
+const clearBtn = document.getElementById("clearBtn");
 const cardsList = document.getElementById("cardsList");
 
-const directionSelect = document.getElementById("directionSelect");
+const dirSelect = document.getElementById("dirSelect");
 const modeSelect = document.getElementById("modeSelect");
 const emptyLearn = document.getElementById("emptyLearn");
-const flashcardBox = document.getElementById("flashcardBox");
+const learnBox = document.getElementById("learnBox");
 const flashcard = document.getElementById("flashcard");
-const cardSideLabel = document.getElementById("cardSideLabel");
+const sideLabel = document.getElementById("sideLabel");
 const cardText = document.getElementById("cardText");
 const cardHint = document.getElementById("cardHint");
 const typeBox = document.getElementById("typeBox");
 const answerInput = document.getElementById("answerInput");
-const checkAnswerBtn = document.getElementById("checkAnswerBtn");
-const learnFeedback = document.getElementById("learnFeedback");
+const checkBtn = document.getElementById("checkBtn");
+const feedbackEl = document.getElementById("feedback");
 const againBtn = document.getElementById("againBtn");
 const knownBtn = document.getElementById("knownBtn");
-const learnProgress = document.getElementById("learnProgress");
+const progressText = document.getElementById("progressText");
 
 let cards = loadCards();
 let queue = [];
@@ -47,24 +45,20 @@ function loadCards() {
 }
 
 function saveCards() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
-  } catch {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cards)); } catch {}
 }
 
 export function parseLines(text) {
-  const result = [];
-  for (const rawLine of text.split(/\r?\n/)) {
-    const line = rawLine.trim();
+  const out = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
     if (!line) continue;
-    const match = line.match(/^(.+?)\s*(?:-|=|:|\t|–|—)\s*(.+)$/);
-    if (match) {
-      const front = match[1].trim();
-      const back = match[2].trim();
-      if (front && back) result.push({ front, back });
+    const m = line.match(/^(.+?)\s*(?:-|=|:|\t|–|—)\s*(.+)$/) || line.match(/^(.+?)\s{2,}(.+)$/);
+    if (m && m[1].trim() && m[2].trim()) {
+      out.push({ front: m[1].trim(), back: m[2].trim() });
     }
   }
-  return result;
+  return out;
 }
 
 function renderList() {
@@ -75,29 +69,95 @@ function renderList() {
     cardsList.innerHTML = '<p class="muted">Noch keine Karten gespeichert.</p>';
     return;
   }
-  cards.forEach((c, idx) => {
+  cards.forEach((c, i) => {
     const row = document.createElement("div");
     row.className = "card-item";
-    row.innerHTML = `<span><strong>${escapeHtml(c.front)}</strong> → ${escapeHtml(c.back)}</span>`;
+    const span = document.createElement("span");
+    span.textContent = `${c.front} → ${c.back}`;
     const del = document.createElement("button");
     del.type = "button";
     del.textContent = "✕";
-    del.setAttribute("aria-label", "Karte löschen");
     del.addEventListener("click", () => {
-      cards.splice(idx, 1);
+      cards.splice(i, 1);
       saveCards();
       renderList();
     });
-    row.appendChild(del);
+    row.append(span, del);
     cardsList.appendChild(row);
   });
 }
 
-function escapeHtml(s) {
-  return s.replace(/[&<>"']/g, ch => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[ch]));
+async function toCanvas(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = rej;
+      i.src = url;
+    });
+    const scale = img.width < 1400 ? Math.min(2, 1400 / img.width) : 1;
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * scale);
+    c.height = Math.round(img.height * scale);
+    const ctx = c.getContext("2d");
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    const id = ctx.getImageData(0, 0, c.width, c.height);
+    const d = id.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      const v = g < 155 ? Math.max(0, g * 0.6) : 255;
+      d[i] = d[i + 1] = d[i + 2] = v;
+    }
+    ctx.putImageData(id, 0, 0);
+    return c;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
+
+imageInput.addEventListener("change", async e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  if (!window.Tesseract || typeof window.Tesseract.recognize !== "function") {
+    ocrStatus.textContent = "Texterkennung ist noch nicht geladen oder offline.";
+    return;
+  }
+  ocrStatus.textContent = "Bild wird vorbereitet …";
+  try {
+    const canvas = await toCanvas(file);
+    const lang = langSelect.value || "deu+eng";
+    const res = await window.Tesseract.recognize(canvas, lang, {
+      logger: m => {
+        if (m.status === "recognizing text" && typeof m.progress === "number") {
+          ocrStatus.textContent = `Erkenne Text … ${Math.round(m.progress * 100)}%`;
+        }
+      }
+    });
+    const text = (res?.data?.text || "").trim();
+    rawInput.value = rawInput.value ? `${rawInput.value}\n${text}` : text;
+    ocrStatus.textContent = text ? "Fertig! Unten prüfen und übernehmen." : "Kein Text erkannt.";
+  } catch (err) {
+    ocrStatus.textContent = "Fehler bei der Texterkennung: " + (err?.message || "unbekannt");
+  } finally {
+    imageInput.value = "";
+  }
+});
+
+addBtn.addEventListener("click", () => {
+  const parsed = parseLines(rawInput.value);
+  if (parsed.length === 0) return;
+  cards.push(...parsed);
+  saveCards();
+  rawInput.value = "";
+  renderList();
+});
+
+clearBtn.addEventListener("click", () => {
+  cards = [];
+  saveCards();
+  renderList();
+});
 
 function startLearn() {
   queue = cards.map((_, i) => i);
@@ -107,171 +167,32 @@ function startLearn() {
 
 function renderLearn() {
   if (cards.length === 0 || queue.length === 0) {
-    emptyLearn.hidden = cards.length > 0;
-    flashcardBox.hidden = true;
-    if (cards.length > 0 && queue.length === 0) {
-      emptyLearn.hidden = false;
-      emptyLearn.textContent = "Alle Karten für diese Runde geschafft! Tippe erneut auf „Üben“ für eine neue Runde.";
-    }
+    emptyLearn.hidden = false;
+    learnBox.hidden = true;
+    emptyLearn.textContent = cards.length === 0
+      ? "Noch keine Karten vorhanden."
+      : "Alle Karten geschafft! Tippe erneut auf „Üben“ für eine neue Runde.";
     return;
   }
   emptyLearn.hidden = true;
-  flashcardBox.hidden = false;
-
-  const card = cards[queue[0]];
-  const frontFirst = directionSelect.value === "front";
-  const qText = frontFirst ? card.front : card.back;
-  const aText = frontFirst ? card.back : card.front;
-
+  learnBox.hidden = false;
+  const c = cards[queue[0]];
+  const frontFirst = dirSelect.value === "front";
   const isType = modeSelect.value === "type";
   typeBox.hidden = !isType;
   cardHint.hidden = isType;
 
   if (flipped) {
-    cardSideLabel.textContent = "Antwort";
-    cardText.textContent = aText;
+    sideLabel.textContent = "Antwort";
+    cardText.textContent = frontFirst ? c.back : c.front;
   } else {
-    cardSideLabel.textContent = frontFirst ? "Fremdwort" : "Deutsch";
-    cardText.textContent = qText;
+    sideLabel.textContent = frontFirst ? "Fremdwort" : "Deutsch";
+    cardText.textContent = frontFirst ? c.front : c.back;
   }
-
-  learnFeedback.textContent = "";
+  feedbackEl.textContent = "";
   answerInput.value = "";
-  learnProgress.textContent = `Noch ${queue.length} Karte(n) in dieser Runde`;
+  progressText.textContent = `Noch ${queue.length} Karte(n)`;
 }
-
-async function preprocessImage(file) {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise((resolve, reject) => {
-      const i = new Image();
-      i.onload = () => resolve(i);
-      i.onerror = reject;
-      i.src = url;
-    });
-    const scale = img.width < 1400 ? Math.min(2, 1400 / img.width) : 1;
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(img.width * scale);
-    canvas.height = Math.round(img.height * scale);
-    const ctx = canvas.getContext("2d");
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-    // Graustufen + Kontrast erhöhen, damit Tabellenhintergrund verschwindet
-    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const d = imgData.data;
-    for (let i = 0; i < d.length; i += 4) {
-      const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-      const contrasted = gray < 155 ? Math.max(0, gray * 0.6) : 255;
-      d[i] = d[i + 1] = d[i + 2] = contrasted;
-    }
-    ctx.putImageData(imgData, 0, 0);
-    return canvas;
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
-imageInput.addEventListener("change", async e => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-
-  ocrStatus.textContent = "Bild wird vorbereitet …";
-  ocrProgressWrap.hidden = false;
-  ocrProgressBar.style.width = "10%";
-
-  try {
-    const canvas = await preprocessImage(file);
-    ocrStatus.textContent = "Texterkennung wird geladen …";
-    let createWorker = window.Tesseract?.createWorker;
-    if (!createWorker) {
-      const mod = await import("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js");
-      createWorker = mod.createWorker || mod.default?.createWorker || window.Tesseract?.createWorker;
-    }
-    if (typeof createWorker !== "function") {
-      throw new Error("Tesseract konnte nicht geladen werden.");
-    }
-    const langEl = document.getElementById("ocrLangSelect");
-    const lang = langEl ? langEl.value : "deu+eng";
-    const worker = await createWorker(lang, 1, {
-      logger: m => {
-        if (m.status === "recognizing text" && typeof m.progress === "number") {
-          ocrProgressBar.style.width = `${Math.round(m.progress * 100)}%`;
-          ocrStatus.textContent = `Erkenne Text … ${Math.round(m.progress * 100)}%`;
-        }
-      }
-    });
-    await worker.setParameters({ preserve_interword_spaces: "1" });
-    const { data } = await worker.recognize(canvas, {}, { blocks: true });
-    await worker.terminate();
-
-    // Wörter aus blocks -> paragraphs -> lines -> words einsammeln
-    const words = [];
-    if (Array.isArray(data.blocks)) {
-      for (const b of data.blocks) {
-        for (const p of b.paragraphs || []) {
-          for (const l of p.lines || []) {
-            for (const w of l.words || []) words.push(w);
-          }
-        }
-      }
-    } else if (Array.isArray(data.words)) {
-      words.push(...data.words);
-    }
-
-    let text = (data.text || "").trim();
-    if (words.length > 0) {
-      let minX = Infinity, maxX = -Infinity;
-      for (const w of words) {
-        if (!w.text?.trim() || !w.bbox) continue;
-        if (w.bbox.x0 < minX) minX = w.bbox.x0;
-        if (w.bbox.x1 > maxX) maxX = w.bbox.x1;
-      }
-      const midX = (minX + maxX) / 2;
-      const rows = [];
-      const rowTol = Math.max(16, canvas.height * 0.022);
-      for (const w of words) {
-        const t = (w.text || "").trim();
-        if (!t || !w.bbox) continue;
-        const cy = (w.bbox.y0 + w.bbox.y1) / 2;
-        let row = rows.find(r => Math.abs(r.y - cy) < rowTol);
-        if (!row) {
-          row = { y: cy, left: [], right: [] };
-          rows.push(row);
-        }
-        if (w.bbox.x0 < midX) row.left.push(t);
-        else row.right.push(t);
-      }
-      rows.sort((a, b) => a.y - b.y);
-      const paired = rows
-        .filter(r => r.left.length && r.right.length)
-        .map(r => `${r.left.join(" ")} - ${r.right.join(" ")}`);
-      if (paired.length > 0) text = paired.join("\n");
-    }
-
-    rawTextInput.value = rawTextInput.value ? `${rawTextInput.value}\n${text}` : text;
-    ocrStatus.textContent = "Text erkannt! Unten prüfen und „Karten übernehmen“ tippen.";
-  } catch (err) {
-    ocrStatus.textContent = "Texterkennung fehlgeschlagen: " + (err?.message || "offline?");
-  } finally {
-    ocrProgressWrap.hidden = true;
-    imageInput.value = "";
-  }
-});
-
-parseBtn.addEventListener("click", () => {
-  const parsed = parseLines(rawTextInput.value);
-  if (parsed.length === 0) return;
-  cards.push(...parsed);
-  saveCards();
-  rawTextInput.value = "";
-  renderList();
-});
-
-clearAllBtn.addEventListener("click", () => {
-  cards = [];
-  saveCards();
-  renderList();
-});
 
 tabCreate.addEventListener("click", () => {
   tabCreate.classList.add("active");
@@ -294,39 +215,18 @@ flashcard.addEventListener("click", () => {
   renderLearn();
 });
 
-checkAnswerBtn.addEventListener("click", () => {
+checkBtn.addEventListener("click", () => {
   if (queue.length === 0) return;
-  const card = cards[queue[0]];
-  const expected = (directionSelect.value === "front" ? card.back : card.front).trim().toLowerCase();
+  const c = cards[queue[0]];
+  const expected = (dirSelect.value === "front" ? c.back : c.front).trim().toLowerCase();
   const given = answerInput.value.trim().toLowerCase();
-  if (given === expected) {
-    learnFeedback.textContent = "Richtig! ✓";
-    learnFeedback.style.color = "#34d399";
-  } else {
-    learnFeedback.textContent = `Richtig wäre: ${directionSelect.value === "front" ? card.back : card.front}`;
-    learnFeedback.style.color = "#f87171";
-  }
+  feedbackEl.textContent = given === expected ? "Richtig! ✓" : `Richtig wäre: ${dirSelect.value === "front" ? c.back : c.front}`;
+  feedbackEl.style.color = given === expected ? "#34d399" : "#f87171";
 });
 
-knownBtn.addEventListener("click", () => {
-  queue.shift();
-  flipped = false;
-  renderLearn();
-});
-
-againBtn.addEventListener("click", () => {
-  if (queue.length > 1) {
-    const first = queue.shift();
-    queue.push(first);
-  }
-  flipped = false;
-  renderLearn();
-});
-
-directionSelect.addEventListener("change", startLearn);
-modeSelect.addEventListener("change", () => {
-  flipped = false;
-  renderLearn();
-});
+knownBtn.addEventListener("click", () => { queue.shift(); flipped = false; renderLearn(); });
+againBtn.addEventListener("click", () => { if (queue.length > 1) queue.push(queue.shift()); flipped = false; renderLearn(); });
+dirSelect.addEventListener("change", startLearn);
+modeSelect.addEventListener("change", () => { flipped = false; renderLearn(); });
 
 renderList();

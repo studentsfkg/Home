@@ -4,9 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b1020">
-<meta name="description" content="Lokaler Vokabeltrainer auf FKG Students – Foto einer Vokabelliste hochladen, Karten erstellen und direkt im Browser üben.">
+<meta name="description" content="Lokaler Vokabeltrainer auf FKG Students – Foto einlesen, Karten erstellen und üben.">
 <title>Vokabeltrainer – FKG Students</title>
 <link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
 <body>
 <header class="site-header">
@@ -17,50 +18,40 @@
 </header>
 
 <main class="vk-main">
-  <div class="vk-top">
-    <div>
-      <h1>Vokabeltrainer</h1>
-      <p class="vk-sub">Alles bleibt lokal auf deinem Gerät – nichts wird hochgeladen.</p>
-    </div>
-  </div>
+  <h1>Vokabeltrainer</h1>
+  <p class="vk-sub">Alles bleibt lokal auf deinem Gerät – nichts wird hochgeladen.</p>
 
-  <!-- Tab-Umschalter -->
   <div class="vk-tabs" role="tablist">
     <button type="button" id="tabCreate" class="vk-tab active">📷 Karten erstellen</button>
     <button type="button" id="tabLearn" class="vk-tab">🧠 Üben (<span id="cardCount">0</span>)</button>
   </div>
 
-  <!-- Bereich 1: Erstellen -->
-  <section id="createSection" class="vk-panel">
+  <section id="createSection">
     <div class="vk-card">
-      <h2>1. Foto oder Text einlesen</h2>
-      <p class="muted">Lade ein Foto deiner Vokabelliste hoch. Die Texterkennung läuft direkt in deinem Browser.</p>
+      <h2>1. Foto einlesen</h2>
       <div class="upload-row">
-        <select id="ocrLangSelect" aria-label="Sprache der Vokabeln">
+        <select id="langSelect" aria-label="Sprache">
           <option value="deu+eng">Englisch / Deutsch</option>
           <option value="deu+lat">Latein / Deutsch</option>
           <option value="deu+fra">Französisch / Deutsch</option>
           <option value="deu+spa">Spanisch / Deutsch</option>
           <option value="deu+ita">Italienisch / Deutsch</option>
         </select>
-        <label class="btn-primary upload-btn">
-          📷 Bild auswählen
+        <label class="btn-primary">
+          📷 Bild wählen
           <input type="file" id="imageInput" accept="image/*" hidden>
         </label>
-        <span id="ocrStatus" class="muted">Bereit</span>
       </div>
-      <div id="ocrProgressWrap" class="progress-wrap" hidden>
-        <div id="ocrProgressBar" class="progress-bar"></div>
-      </div>
+      <p id="ocrStatus" class="muted">Bereit.</p>
     </div>
 
     <div class="vk-card">
-      <h2>2. Vokabeln prüfen oder direkt eingeben</h2>
-      <p class="muted">Eine Vokabel pro Zeile, getrennt mit <code>-</code>, <code>=</code> oder <code>:</code> (z. B. <code>apple - Apfel</code>).</p>
-      <textarea id="rawTextInput" rows="6" placeholder="apple - Apfel&#10;house - Haus&#10;to learn - lernen"></textarea>
+      <h2>2. Vokabeln prüfen oder eintippen</h2>
+      <p class="muted">Eine Vokabel pro Zeile (z. B. <code>apple - Apfel</code>).</p>
+      <textarea id="rawInput" rows="6" placeholder="apple - Apfel&#10;house - Haus"></textarea>
       <div class="row-actions">
-        <button type="button" id="parseBtn" class="btn-primary">Karten übernehmen</button>
-        <button type="button" id="clearAllBtn" class="btn-sec">Alle löschen</button>
+        <button type="button" id="addBtn" class="btn-primary">Karten übernehmen</button>
+        <button type="button" id="clearBtn" class="btn-sec">Alle löschen</button>
       </div>
     </div>
 
@@ -70,48 +61,44 @@
     </div>
   </section>
 
-  <!-- Bereich 2: Üben -->
-  <section id="learnSection" class="vk-panel" hidden>
+  <section id="learnSection" hidden>
     <div class="vk-card">
       <div class="learn-top">
-        <select id="directionSelect" aria-label="Abfragerichtung">
+        <select id="dirSelect" aria-label="Richtung">
           <option value="front">Fremdwort → Deutsch</option>
           <option value="back">Deutsch → Fremdwort</option>
         </select>
-        <select id="modeSelect" aria-label="Übungsmodus">
+        <select id="modeSelect" aria-label="Modus">
           <option value="flip">Karteikarten</option>
           <option value="type">Eintippen</option>
         </select>
       </div>
 
-      <div id="emptyLearn" class="muted" hidden>
-        Noch keine Vokabeln vorhanden. Erstelle zuerst welche unter „Karten erstellen“.
-      </div>
+      <p id="emptyLearn" class="muted" hidden>Noch keine Karten vorhanden.</p>
 
-      <div id="flashcardBox" class="flashcard-box" hidden>
-        <div id="flashcard" class="flashcard" tabindex="0" role="button" aria-label="Karte umdrehen">
-          <span id="cardSideLabel" class="side-label">Vorderseite</span>
+      <div id="learnBox" hidden>
+        <div id="flashcard" class="flashcard" tabindex="0" role="button">
+          <span id="sideLabel" class="side-label">Fremdwort</span>
           <strong id="cardText">...</strong>
           <small id="cardHint" class="muted">Tippen zum Umdrehen</small>
         </div>
 
         <div id="typeBox" class="type-box" hidden>
           <input type="text" id="answerInput" placeholder="Übersetzung eintippen …" autocomplete="off">
-          <button type="button" id="checkAnswerBtn" class="btn-primary">Prüfen</button>
+          <button type="button" id="checkBtn" class="btn-primary">Prüfen</button>
         </div>
-        <p id="learnFeedback" class="feedback"></p>
+        <p id="feedback" class="feedback"></p>
 
         <div class="learn-actions">
           <button type="button" id="againBtn" class="btn-sec">Nochmal</button>
           <button type="button" id="knownBtn" class="btn-primary">Gewusst ✓</button>
         </div>
-        <p id="learnProgress" class="muted"></p>
+        <p id="progressText" class="muted"></p>
       </div>
     </div>
   </section>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
 <script src="/assets/theme.js"></script>
 <script src="/assets/navigation.js"></script>
 <script type="module" src="app.js"></script>
