@@ -290,6 +290,15 @@ adminLogoutBtn.addEventListener("click", async () => {
   checkAdmin();
 });
 
+function updateAdminVisibility() {
+  const adminSection = document.getElementById("admin");
+  if (adminSection) {
+    adminSection.hidden = window.location.hash !== "#admin";
+  }
+}
+
+window.addEventListener("hashchange", updateAdminVisibility);
+updateAdminVisibility();
 checkAdmin();
 </script>
 </body>
