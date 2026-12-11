@@ -60,6 +60,35 @@ h1 { margin: 0 0 8px; font-size: clamp(28px, 5vw, 38px); }
 }
 .card h2 { margin: 2px 0 0; font-size: 18px; }
 .card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.panel {
+  margin-top: 28px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 16px; padding: 20px;
+}
+.panel h2 { margin: 0 0 8px; font-size: 20px; }
+.panel p.muted { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+.form-col { display: flex; flex-direction: column; gap: 10px; }
+input, textarea {
+  width: 100%; background: var(--surface-2); color: var(--text);
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+  font: inherit; font-size: 14px;
+}
+.btn-primary {
+  background: #4f83f1; color: #fff; border: 0; border-radius: 10px;
+  padding: 10px 16px; font-size: 14px; font-weight: 700; cursor: pointer; align-self: flex-start;
+}
+.btn-sec {
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--line);
+  border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.msg { margin: 8px 0 0; font-size: 13px; font-weight: 600; min-height: 18px; }
+.sugg-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.sugg-item {
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px;
+  padding: 12px 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+}
+.sugg-item strong { display: block; margin-bottom: 4px; }
+.sugg-item small { color: var(--muted); font-size: 12px; }
+[hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -105,9 +134,163 @@ h1 { margin: 0 0 8px; font-size: clamp(28px, 5vw, 38px); }
       <p>Zum Beispiel 2048 oder Memory – komplett im Browser und offline spielbar.</p>
     </article>
   </div>
+
+  <!-- Vorschläge einreichen -->
+  <section class="panel" id="suggest">
+    <h2>💡 Vorschlag einreichen</h2>
+    <p class="muted">Was fehlt dir noch auf FKG Students? Schreib uns deine Idee – ohne Anmeldung.</p>
+    <form id="suggestForm" class="form-col">
+      <input type="text" id="suggTitle" maxlength="120" placeholder="Kurzer Titel (z. B. Notenrechner)" required>
+      <textarea id="suggDetails" rows="3" maxlength="800" placeholder="Optional: Was genau soll es können?"></textarea>
+      <button type="submit" class="btn-primary">Vorschlag absenden</button>
+    </form>
+    <p id="suggMsg" class="msg"></p>
+  </section>
+
+  <!-- Admin-Bereich (nur paul.schumacher.2011@gmail.com) -->
+  <section class="panel" id="admin">
+    <h2>🔒 Admin-Bereich (Vorschläge lesen)</h2>
+    <div id="adminLoginBox">
+      <p class="muted">Nur für den Admin-Account (paul.schumacher.2011@gmail.com).</p>
+      <form id="adminLoginForm" class="form-col">
+        <input type="email" id="adminEmail" placeholder="Admin E-Mail" required>
+        <input type="password" id="adminPass" placeholder="Passwort" required>
+        <button type="submit" class="btn-sec">Anmelden</button>
+      </form>
+      <p id="adminMsg" class="msg"></p>
+    </div>
+    <div id="adminContent" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <span class="muted" id="adminUserLabel"></span>
+        <button type="button" id="adminLogoutBtn" class="btn-sec">Abmelden</button>
+      </div>
+      <div id="suggList" class="sugg-list"></div>
+    </div>
+  </section>
 </main>
 
 <script src="/assets/theme.js"></script>
 <script src="/assets/navigation.js"></script>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const SUPABASE_URL = "https://rsshyrnohmiotwohspvw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_olgYybAcmvNySIl_-xyknw_41MZ_XXR";
+const ADMIN_EMAIL = "paul.schumacher.2011@gmail.com";
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const suggestForm = document.getElementById("suggestForm");
+const suggTitle = document.getElementById("suggTitle");
+const suggDetails = document.getElementById("suggDetails");
+const suggMsg = document.getElementById("suggMsg");
+
+const adminLoginBox = document.getElementById("adminLoginBox");
+const adminLoginForm = document.getElementById("adminLoginForm");
+const adminEmail = document.getElementById("adminEmail");
+const adminPass = document.getElementById("adminPass");
+const adminMsg = document.getElementById("adminMsg");
+const adminContent = document.getElementById("adminContent");
+const adminUserLabel = document.getElementById("adminUserLabel");
+const adminLogoutBtn = document.getElementById("adminLogoutBtn");
+const suggList = document.getElementById("suggList");
+
+suggestForm.addEventListener("submit", async e => {
+  e.preventDefault();
+  suggMsg.textContent = "Wird gesendet …";
+  const { error } = await sb.from("feature_suggestions").insert({
+    title: suggTitle.value.trim(),
+    details: suggDetails.value.trim()
+  });
+  if (error) {
+    suggMsg.textContent = "Fehler: " + error.message;
+    suggMsg.style.color = "#f87171";
+  } else {
+    suggTitle.value = "";
+    suggDetails.value = "";
+    suggMsg.textContent = "Danke! Dein Vorschlag wurde gespeichert.";
+    suggMsg.style.color = "#34d399";
+  }
+});
+
+async function loadSuggestions() {
+  const { data, error } = await sb
+    .from("feature_suggestions")
+    .select("*")
+    .order("created_at", { ascending: false });
+  if (error) {
+    suggList.innerHTML = `<p class="muted">Fehler beim Laden: ${error.message}</p>`;
+    return;
+  }
+  if (!data || data.length === 0) {
+    suggList.innerHTML = '<p class="muted">Noch keine Vorschläge eingegangen.</p>';
+    return;
+  }
+  suggList.innerHTML = "";
+  for (const item of data) {
+    const row = document.createElement("div");
+    row.className = "sugg-item";
+    const info = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = item.title;
+    const details = document.createElement("p");
+    details.textContent = item.details || "";
+    const date = document.createElement("small");
+    date.textContent = new Date(item.created_at).toLocaleString("de-DE");
+    info.append(title, details, date);
+
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "btn-sec";
+    del.textContent = "Löschen";
+    del.addEventListener("click", async () => {
+      await sb.from("feature_suggestions").delete().eq("id", item.id);
+      loadSuggestions();
+    });
+    row.append(info, del);
+    suggList.appendChild(row);
+  }
+}
+
+async function checkAdmin() {
+  const { data } = await sb.auth.getUser();
+  const user = data?.user;
+  if (user && (user.email || "").toLowerCase() === ADMIN_EMAIL) {
+    adminLoginBox.hidden = true;
+    adminContent.hidden = false;
+    adminUserLabel.textContent = "Angemeldet als " + user.email;
+    loadSuggestions();
+  } else {
+    adminLoginBox.hidden = false;
+    adminContent.hidden = true;
+  }
+}
+
+adminLoginForm.addEventListener("submit", async e => {
+  e.preventDefault();
+  adminMsg.textContent = "Anmeldung läuft …";
+  const { data, error } = await sb.auth.signInWithPassword({
+    email: adminEmail.value.trim(),
+    password: adminPass.value
+  });
+  if (error) {
+    adminMsg.textContent = "Fehler: " + error.message;
+    return;
+  }
+  if ((data?.user?.email || "").toLowerCase() !== ADMIN_EMAIL) {
+    await sb.auth.signOut();
+    adminMsg.textContent = "Kein Zugriff – nur für den Admin-Account.";
+    return;
+  }
+  adminMsg.textContent = "";
+  checkAdmin();
+});
+
+adminLogoutBtn.addEventListener("click", async () => {
+  await sb.auth.signOut();
+  checkAdmin();
+});
+
+checkAdmin();
+</script>
 </body>
 </html>
