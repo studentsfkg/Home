@@ -229,7 +229,7 @@
       target.appendChild(brand);
     }
 
-    const isStreitschlichter = /^\/Streitschlichter/i.test(location.pathname);
+    const isStreitschlichter = /^\/Streitschlichter\/.+/i.test(location.pathname);
     const existingBrand = document.querySelector(".site-header .brand, header .brand, header .logo");
     if (existingBrand) {
       existingBrand.style.fontWeight = "900";
