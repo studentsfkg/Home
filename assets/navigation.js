@@ -229,6 +229,24 @@
       target.appendChild(brand);
     }
 
+    const isStreitschlichter = /^\/Streitschlichter/i.test(location.pathname);
+    const existingBrand = document.querySelector(".site-header .brand, header .brand");
+    if (existingBrand) {
+      if (isStreitschlichter) {
+        existingBrand.textContent = "Streitschlichter";
+        if (existingBrand.tagName === "A") existingBrand.setAttribute("href", "/Streitschlichter/");
+      } else {
+        existingBrand.innerHTML = "FKG <span>Students</span>";
+        if (existingBrand.tagName === "A") existingBrand.setAttribute("href", "/");
+      }
+      if (existingBrand.tagName !== "A") {
+        existingBrand.style.cursor = "pointer";
+        existingBrand.addEventListener("click", () => {
+          location.href = isStreitschlichter ? "/Streitschlichter/" : "/";
+        });
+      }
+    }
+
     const sidebar = document.createElement("aside");
     sidebar.id = "fkg-sidebar";
     sidebar.setAttribute("aria-label", "Hauptmenü");
