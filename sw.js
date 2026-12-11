@@ -1,10 +1,11 @@
 
-const CACHE_NAME = "fkg-students-v49";
+const CACHE_NAME = "fkg-students-v50";
 
 const APP_FILES = [
   "/",
   "/offline.html",
   "/Installation/",
+  "/Upcoming/",
   "/Lernen/Vokabeln/",
   "/Lernen/Vokabeln/style.css",
   "/Lernen/Vokabeln/app.js",
