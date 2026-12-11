@@ -230,8 +230,12 @@
     }
 
     const isStreitschlichter = /^\/Streitschlichter/i.test(location.pathname);
-    const existingBrand = document.querySelector(".site-header .brand, header .brand");
+    const existingBrand = document.querySelector(".site-header .brand, header .brand, header .logo");
     if (existingBrand) {
+      existingBrand.style.fontWeight = "900";
+      existingBrand.style.fontSize = "17px";
+      existingBrand.style.letterSpacing = ".4px";
+      existingBrand.style.textDecoration = "none";
       if (isStreitschlichter) {
         existingBrand.textContent = "Streitschlichter";
         if (existingBrand.tagName === "A") existingBrand.setAttribute("href", "/Streitschlichter/");
