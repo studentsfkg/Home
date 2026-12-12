@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="Dein persönlicher Stundenplan lokal auf deinem Gerät – FKG Students.">
+<title>Stundenplan – FKG Students</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/">FKG <span>Students</span></a>
+    <a class="back-link" href="/">← Startseite</a>
+  </div>
+</header>
+
+<main>
+  <h1>📅 Mein Stundenplan</h1>
+  <p class="lead">Wird nur lokal auf deinem Gerät gespeichert. Tippe auf ein Feld, um das Fach einzutragen.</p>
+
+  <section class="now-card" id="nowCard">
+    <strong>Aktuell:</strong> <span id="nowText">Wird berechnet …</span>
+  </section>
+
+  <div class="table-wrap">
+    <table id="timetable">
+      <thead>
+        <tr>
+          <th>Std.</th>
+          <th>Mo</th>
+          <th>Di</th>
+          <th>Mi</th>
+          <th>Do</th>
+          <th>Fr</th>
+        </tr>
+      </thead>
+      <tbody id="timetableBody"></tbody>
+    </table>
+  </div>
+
+  <button type="button" id="clearBtn" class="btn-sec">Stundenplan zurücksetzen</button>
+</main>
+
+<script src="/assets/theme.js"></script>
+<script src="/assets/navigation.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
