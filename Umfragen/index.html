@@ -24,18 +24,34 @@
     <p class="muted">Lade Umfragen …</p>
   </section>
 
-  <section class="panel">
-    <h2>➕ Eigene Umfrage erstellen</h2>
-    <p class="muted">Stell der Schule eine neue „Entweder – Oder“-Frage.</p>
-    <form id="newPollForm" class="form-col">
-      <input type="text" id="pollQuestion" maxlength="140" placeholder="Frage (z. B. Lieber Hitzefrei oder Schneefrei?)" required>
-      <div class="two-cols">
-        <input type="text" id="pollOptA" maxlength="80" placeholder="Option A" required>
-        <input type="text" id="pollOptB" maxlength="80" placeholder="Option B" required>
+  <section class="panel" id="admin" hidden>
+    <h2>🔒 Umfragen verwalten (Admin / SMV)</h2>
+    <div id="adminLoginBox">
+      <p class="muted">Nur für paul.schumacher.2011@gmail.com und smv@fkgstudents.dpdns.org.</p>
+      <form id="adminLoginForm" class="form-col">
+        <input type="email" id="adminEmail" placeholder="E-Mail" required>
+        <input type="password" id="adminPass" placeholder="Passwort" required>
+        <button type="submit" class="btn-primary">Anmelden</button>
+      </form>
+      <p id="adminMsg" class="msg"></p>
+    </div>
+
+    <div id="adminContent" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+        <span class="muted" id="adminUserLabel"></span>
+        <button type="button" id="adminLogoutBtn" class="opt-btn" style="padding:6px 12px;width:auto;">Abmelden</button>
       </div>
-      <button type="submit" class="btn-primary">Umfrage veröffentlichen</button>
-    </form>
-    <p id="pollMsg" class="msg"></p>
+      <h3>➕ Neue Umfrage erstellen</h3>
+      <form id="newPollForm" class="form-col">
+        <input type="text" id="pollQuestion" maxlength="140" placeholder="Frage (z. B. Lieber Hitzefrei oder Schneefrei?)" required>
+        <div class="two-cols">
+          <input type="text" id="pollOptA" maxlength="80" placeholder="Option A" required>
+          <input type="text" id="pollOptB" maxlength="80" placeholder="Option B" required>
+        </div>
+        <button type="submit" class="btn-primary">Umfrage veröffentlichen</button>
+      </form>
+      <p id="pollMsg" class="msg"></p>
+    </div>
   </section>
 </main>
 

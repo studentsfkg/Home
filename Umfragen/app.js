@@ -5,12 +5,24 @@ const SUPABASE_KEY = "sb_publishable_olgYybAcmvNySIl_-xyknw_41MZ_XXR";
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const VOTED_KEY = "fkg_pausen_polls_voted_v1";
+const ALLOWED_CREATORS = ["paul.schumacher.2011@gmail.com", "smv@fkgstudents.dpdns.org"];
+
 const pollsContainer = document.getElementById("pollsContainer");
 const newPollForm = document.getElementById("newPollForm");
 const pollQuestion = document.getElementById("pollQuestion");
 const pollOptA = document.getElementById("pollOptA");
 const pollOptB = document.getElementById("pollOptB");
 const pollMsg = document.getElementById("pollMsg");
+
+const adminSection = document.getElementById("admin");
+const adminLoginBox = document.getElementById("adminLoginBox");
+const adminLoginForm = document.getElementById("adminLoginForm");
+const adminEmail = document.getElementById("adminEmail");
+const adminPass = document.getElementById("adminPass");
+const adminMsg = document.getElementById("adminMsg");
+const adminContent = document.getElementById("adminContent");
+const adminUserLabel = document.getElementById("adminUserLabel");
+const adminLogoutBtn = document.getElementById("adminLogoutBtn");
 
 function getVoted() {
   try { return JSON.parse(localStorage.getItem(VOTED_KEY) || "{}"); }
@@ -125,4 +137,50 @@ newPollForm.addEventListener("submit", async e => {
   }
 });
 
+function updateAdminVisibility() {
+  if (adminSection) adminSection.hidden = window.location.hash !== "#admin";
+}
+
+async function checkAdmin() {
+  const { data } = await sb.auth.getUser();
+  const email = (data?.user?.email || "").toLowerCase();
+  if (email && ALLOWED_CREATORS.includes(email)) {
+    adminLoginBox.hidden = true;
+    adminContent.hidden = false;
+    adminUserLabel.textContent = "Angemeldet als " + email;
+  } else {
+    adminLoginBox.hidden = false;
+    adminContent.hidden = true;
+  }
+}
+
+adminLoginForm.addEventListener("submit", async e => {
+  e.preventDefault();
+  adminMsg.textContent = "Anmeldung läuft …";
+  const { data, error } = await sb.auth.signInWithPassword({
+    email: adminEmail.value.trim(),
+    password: adminPass.value
+  });
+  if (error) {
+    adminMsg.textContent = "Fehler: " + error.message;
+    return;
+  }
+  const email = (data?.user?.email || "").toLowerCase();
+  if (!ALLOWED_CREATORS.includes(email)) {
+    await sb.auth.signOut();
+    adminMsg.textContent = "Kein Zugriff – nur für Admin oder SMV.";
+    return;
+  }
+  adminMsg.textContent = "";
+  checkAdmin();
+});
+
+adminLogoutBtn.addEventListener("click", async () => {
+  await sb.auth.signOut();
+  checkAdmin();
+});
+
+window.addEventListener("hashchange", updateAdminVisibility);
+updateAdminVisibility();
+checkAdmin();
 loadPolls();
