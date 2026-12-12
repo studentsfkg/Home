@@ -220,6 +220,20 @@
     const header = document.querySelector("header");
     if (header) {
       const target = header.querySelector(".header-inner") || header;
+
+      // Burger (drei Striche) sicherstellen: falls die Seite keinen hat,
+      // automatisch einen erzeugen – damit auf JEDER Seite das Menü da ist.
+      if (!document.getElementById("menuButton")) {
+        const burger = document.createElement("button");
+        burger.className = "menu-button";
+        burger.id = "menuButton";
+        burger.type = "button";
+        burger.setAttribute("aria-label", "Menü öffnen");
+        burger.setAttribute("aria-expanded", "false");
+        burger.textContent = "☰";
+        target.prepend(burger);
+      }
+
       target.querySelectorAll(".header-tag,.header-info,.header-small,.header-spacer,.small,.fkg-header-brand").forEach(el => el.remove());
       const brand = document.createElement("a");
       brand.className = "fkg-header-brand";
@@ -230,7 +244,16 @@
     }
 
     const isStreitschlichter = /^\/Streitschlichter\/.+/i.test(location.pathname);
-    const existingBrand = document.querySelector(".site-header .brand, header .brand, header .logo");
+    let existingBrand = document.querySelector(".site-header .brand, header .brand, header .logo");
+    // <div class="brand"> zu <a class="brand" href="/"> machen, damit der
+    // "FKG Students"-Text neben dem Burger immer auf die Homepage führt.
+    if (existingBrand && existingBrand.tagName !== "A") {
+      const link = document.createElement("a");
+      link.className = existingBrand.className;
+      link.innerHTML = existingBrand.innerHTML;
+      existingBrand.replaceWith(link);
+      existingBrand = link;
+    }
     if (existingBrand) {
       existingBrand.style.fontWeight = "900";
       existingBrand.style.fontSize = "17px";
@@ -238,16 +261,10 @@
       existingBrand.style.textDecoration = "none";
       if (isStreitschlichter) {
         existingBrand.textContent = "Streitschlichter";
-        if (existingBrand.tagName === "A") existingBrand.setAttribute("href", "/Streitschlichter/");
+        existingBrand.setAttribute("href", "/Streitschlichter/");
       } else {
         existingBrand.innerHTML = "FKG <span>Students</span>";
-        if (existingBrand.tagName === "A") existingBrand.setAttribute("href", "/");
-      }
-      if (existingBrand.tagName !== "A") {
-        existingBrand.style.cursor = "pointer";
-        existingBrand.addEventListener("click", () => {
-          location.href = isStreitschlichter ? "/Streitschlichter/" : "/";
-        });
+        existingBrand.setAttribute("href", "/");
       }
     }
 
