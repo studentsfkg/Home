@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="Pausen-Umfragen (Entweder – Oder) auf FKG Students. Anonym abstimmen und Live-Ergebnisse sehen.">
+<title>Pausen-Umfragen – FKG Students</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/">FKG <span>Students</span></a>
+    <a class="back-link" href="/">← Startseite</a>
+  </div>
+</header>
+
+<main>
+  <h1>🗳️ Pausen-Umfragen</h1>
+  <p class="lead">Entweder – Oder: Stimm anonym ab und sieh sofort, wie der Rest der Schule denkt.</p>
+
+  <section id="pollsContainer" class="polls-list">
+    <p class="muted">Lade Umfragen …</p>
+  </section>
+
+  <section class="panel">
+    <h2>➕ Eigene Umfrage erstellen</h2>
+    <p class="muted">Stell der Schule eine neue „Entweder – Oder“-Frage.</p>
+    <form id="newPollForm" class="form-col">
+      <input type="text" id="pollQuestion" maxlength="140" placeholder="Frage (z. B. Lieber Hitzefrei oder Schneefrei?)" required>
+      <div class="two-cols">
+        <input type="text" id="pollOptA" maxlength="80" placeholder="Option A" required>
+        <input type="text" id="pollOptB" maxlength="80" placeholder="Option B" required>
+      </div>
+      <button type="submit" class="btn-primary">Umfrage veröffentlichen</button>
+    </form>
+    <p id="pollMsg" class="msg"></p>
+  </section>
+</main>
+
+<script src="/assets/theme.js"></script>
+<script src="/assets/navigation.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
