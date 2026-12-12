@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="Klassen-Quiz (wie Kahoot, per 6-stelligem Code) auf FKG Students.">
+<title>Klassen-Quiz – FKG Students</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/">FKG <span>Students</span></a>
+    <a class="back-link" href="/">← Startseite</a>
+  </div>
+</header>
+
+<main>
+  <h1>🏆 Klassen-Quiz</h1>
+  <p class="lead">Live-Quiz mit 6-stelligem Code – für die ganze Klasse auf dem Handy oder iPad.</p>
+
+  <section id="menuView" class="grid-2">
+    <div class="panel">
+      <h2>🎯 Mit Code beitreten</h2>
+      <form id="joinForm" class="form-col">
+        <input type="text" id="joinCode" maxlength="6" placeholder="6-stelliger Code" required>
+        <input type="text" id="joinName" maxlength="20" placeholder="Dein Spitzname" required>
+        <button type="submit" class="btn-primary">Beitreten</button>
+      </form>
+      <p id="joinMsg" class="msg"></p>
+    </div>
+
+    <div class="panel">
+      <h2>✨ Neues Quiz starten</h2>
+      <p class="muted">Startet ein fertiges 5-Fragen-Schulquiz und gibt dir einen Raum-Code.</p>
+      <button type="button" id="createBtn" class="btn-primary">Quiz-Raum erstellen</button>
+      <p id="createMsg" class="msg"></p>
+    </div>
+  </section>
+
+  <section id="roomView" class="panel" hidden>
+    <div class="room-top">
+      <div>
+        <span class="muted">Raum-Code:</span>
+        <strong id="roomCodeEl" class="code-badge">------</strong>
+      </div>
+      <span id="roomStatusEl" class="muted">Lobby</span>
+    </div>
+
+    <div id="lobbyBox">
+      <h3>Mitspieler (<span id="playerCount">0</span>):</h3>
+      <ul id="playerList" class="player-list"></ul>
+      <button type="button" id="startQuizBtn" class="btn-primary" hidden>Quiz starten</button>
+    </div>
+
+    <div id="questionBox" hidden>
+      <h2 id="qTitle"></h2>
+      <div id="qOptions" class="options-grid"></div>
+      <p id="answerFeedback" class="msg"></p>
+      <button type="button" id="nextBtn" class="btn-primary" hidden>Nächste Frage</button>
+    </div>
+
+    <div id="podiumBox" hidden>
+      <h2>🥇 Sieger-Podium</h2>
+      <ol id="podiumList" class="podium-list"></ol>
+      <button type="button" id="leaveBtn" class="btn-sec">Zurück</button>
+    </div>
+  </section>
+</main>
+
+<script src="/assets/theme.js"></script>
+<script src="/assets/navigation.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

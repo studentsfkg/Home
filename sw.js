@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "fkg-students-v60";
+const CACHE_NAME = "fkg-students-v61";
 
 const APP_FILES = [
   "/",
@@ -9,6 +9,12 @@ const APP_FILES = [
   "/Umfragen/",
   "/Umfragen/style.css",
   "/Umfragen/app.js",
+  "/Stundenplan/",
+  "/Stundenplan/style.css",
+  "/Stundenplan/app.js",
+  "/Quiz/",
+  "/Quiz/style.css",
+  "/Quiz/app.js",
   "/Lernen/Vokabeln/",
   "/Lernen/Vokabeln/style.css",
   "/Lernen/Vokabeln/app.js",
