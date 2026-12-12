@@ -1,0 +1,67 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b1020;
+  --surface: #111a2d;
+  --surface-2: #17233a;
+  --text: #f5f7ff;
+  --muted: #a4b0c7;
+  --blue: #79a7ff;
+  --board-bg: #1e3a8a;
+  --empty: #0b1020;
+  --line: rgba(190, 207, 240, .14);
+  --max: 540px;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f6fc;
+  --surface: #ffffff;
+  --surface-2: #e8eef9;
+  --text: #141c2e;
+  --muted: #52607a;
+  --blue: #2f65d8;
+  --board-bg: #2563eb;
+  --empty: #edf2fb;
+  --line: rgba(20, 28, 46, .14);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; color: var(--text); background: var(--bg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  user-select: none; -webkit-user-select: none;
+}
+.site-header {
+  position: sticky; top: 0; z-index: 900;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(14px); border-bottom: 1px solid var(--line);
+}
+.header-inner {
+  max-width: var(--max); margin: auto; padding: 12px 18px;
+  display: flex; align-items: center; gap: 14px;
+}
+.brand { font-weight: 900; font-size: 17px; color: var(--text); text-decoration: none; }
+.brand span { color: var(--blue); }
+.back-link { margin-left: auto; color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; }
+.vg-main { max-width: var(--max); margin: 0 auto; padding: 18px 14px 40px; }
+.vg-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.vg-top h1 { margin: 0; font-size: 26px; }
+.vg-controls { display: flex; gap: 8px; }
+select, .btn-sec {
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--line);
+  border-radius: 10px; padding: 8px 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.vg-status {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px 14px; margin-bottom: 14px; text-align: center; font-weight: 700;
+}
+.vg-board {
+  background: var(--board-bg); padding: 10px; border-radius: 16px;
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, .3);
+}
+.vg-cell {
+  aspect-ratio: 1 / 1; border-radius: 50%; border: 0; background: var(--empty);
+  cursor: pointer; padding: 0; transition: transform .1s ease;
+}
+.vg-cell.p1 { background: radial-gradient(circle at 35% 35%, #f87171, #dc2626); }
+.vg-cell.p2 { background: radial-gradient(circle at 35% 35%, #fde047, #eab308); }
+.vg-cell.win { outline: 3px solid #fff; outline-offset: -3px; }

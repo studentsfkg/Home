@@ -376,4 +376,113 @@ button.primary:hover:not(:disabled) {
         applySettings();
       }
     });
+
+  // ---------- Schnee auf allen Seiten ----------
+  const SNOW_KEY = "fkg-snow";
+  let snowCanvas = null;
+  let snowRaf = null;
+
+  function isSnowEnabled() {
+    try {
+      return localStorage.getItem(SNOW_KEY) !== "off";
+    } catch {
+      return true;
+    }
+  }
+
+  function stopSnow() {
+    if (snowRaf) {
+      cancelAnimationFrame(snowRaf);
+      snowRaf = null;
+    }
+    if (snowCanvas && snowCanvas.parentNode) {
+      snowCanvas.parentNode.removeChild(snowCanvas);
+    }
+    snowCanvas = null;
+  }
+
+  function startSnow() {
+    if (snowCanvas || !document.body) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const canvas = document.createElement("canvas");
+    canvas.id = "fkg-snow-canvas";
+    canvas.setAttribute("aria-hidden", "true");
+    canvas.style.cssText =
+      "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:950;";
+    document.body.appendChild(canvas);
+    snowCanvas = canvas;
+
+    const ctx = canvas.getContext("2d");
+    let w = (canvas.width = window.innerWidth);
+    let h = (canvas.height = window.innerHeight);
+
+    const count = Math.min(70, Math.max(30, Math.floor(w / 22)));
+    const flakes = Array.from({ length: count }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: 1.2 + Math.random() * 2.4,
+      vy: 0.45 + Math.random() * 0.9,
+      vx: (Math.random() - 0.5) * 0.4,
+      a: 0.35 + Math.random() * 0.45
+    }));
+
+    function onResize() {
+      if (!snowCanvas) return;
+      w = snowCanvas.width = window.innerWidth;
+      h = snowCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", onResize);
+
+    function tick() {
+      if (!snowCanvas) {
+        window.removeEventListener("resize", onResize);
+        return;
+      }
+      ctx.clearRect(0, 0, w, h);
+      const isLight = document.documentElement.dataset.theme === "light";
+      for (const f of flakes) {
+        f.y += f.vy;
+        f.x += f.vx + Math.sin(f.y * 0.015) * 0.25;
+        if (f.y > h + 4) {
+          f.y = -4;
+          f.x = Math.random() * w;
+        }
+        if (f.x > w + 4) f.x = -4;
+        if (f.x < -4) f.x = w + 4;
+
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = isLight
+          ? `rgba(120, 155, 220, ${f.a})`
+          : `rgba(255, 255, 255, ${f.a})`;
+        ctx.fill();
+      }
+      snowRaf = requestAnimationFrame(tick);
+    }
+    snowRaf = requestAnimationFrame(tick);
+  }
+
+  function setSnowEnabled(enabled) {
+    try {
+      localStorage.setItem(SNOW_KEY, enabled ? "on" : "off");
+    } catch {
+      // ignorieren
+    }
+    if (enabled) startSnow();
+    else stopSnow();
+  }
+
+  window.FKGSnow = {
+    isEnabled: isSnowEnabled,
+    setEnabled: setSnowEnabled
+  };
+
+  if (isSnowEnabled()) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", startSnow);
+    } else {
+      startSnow();
+    }
+  }
 })();

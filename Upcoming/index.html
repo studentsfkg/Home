@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="Was als Nächstes auf FKG Students kommt – geplante Funktionen, Spiele und Ideen.">
+<title>Upcoming – FKG Students</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0b1020;
+  --surface: #111a2d;
+  --surface-2: #17233a;
+  --text: #f5f7ff;
+  --muted: #a4b0c7;
+  --blue: #79a7ff;
+  --line: rgba(190, 207, 240, .14);
+  --max: 860px;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f6fc;
+  --surface: #ffffff;
+  --surface-2: #e8eef9;
+  --text: #141c2e;
+  --muted: #52607a;
+  --blue: #2f65d8;
+  --line: rgba(20, 28, 46, .14);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; color: var(--text); background: var(--bg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.site-header {
+  position: sticky; top: 0; z-index: 900;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(14px); border-bottom: 1px solid var(--line);
+}
+.header-inner {
+  max-width: var(--max); margin: auto; padding: 12px 18px;
+  display: flex; align-items: center; gap: 14px;
+}
+.brand { font-weight: 900; font-size: 17px; color: var(--text); text-decoration: none; }
+.brand span { color: var(--blue); }
+.back-link { margin-left: auto; color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; }
+main { max-width: var(--max); margin: 0 auto; padding: 28px 16px 56px; }
+h1 { margin: 0 0 8px; font-size: clamp(28px, 5vw, 38px); }
+.lead { margin: 0 0 26px; color: var(--muted); font-size: 15px; line-height: 1.6; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+  padding: 18px; display: flex; flex-direction: column; gap: 8px;
+}
+.tag {
+  align-self: flex-start; font-size: 11px; font-weight: 800; letter-spacing: .5px;
+  text-transform: uppercase; padding: 3px 9px; border-radius: 999px;
+  background: var(--surface-2); color: var(--blue); border: 1px solid var(--line);
+}
+.card h2 { margin: 2px 0 0; font-size: 18px; }
+.card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.panel {
+  margin-top: 28px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 16px; padding: 20px;
+}
+.panel h2 { margin: 0 0 8px; font-size: 20px; }
+.panel p.muted { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+.form-col { display: flex; flex-direction: column; gap: 10px; }
+input, textarea {
+  width: 100%; background: var(--surface-2); color: var(--text);
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+  font: inherit; font-size: 14px;
+}
+.btn-primary {
+  background: #4f83f1; color: #fff; border: 0; border-radius: 10px;
+  padding: 10px 16px; font-size: 14px; font-weight: 700; cursor: pointer; align-self: flex-start;
+}
+.btn-sec {
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--line);
+  border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.msg { margin: 8px 0 0; font-size: 13px; font-weight: 600; min-height: 18px; }
+.sugg-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.sugg-item {
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px;
+  padding: 12px 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+}
+.sugg-item strong { display: block; margin-bottom: 4px; }
+.sugg-item small { color: var(--muted); font-size: 12px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/">FKG <span>Students</span></a>
+    <a class="back-link" href="/">← Startseite</a>
+  </div>
+</header>
+
+<main>
+  <h1>Upcoming</h1>
+  <p class="lead">Hier siehst du, woran wir als Nächstes für FKG Students arbeiten und welche Ideen bald dazukommen.</p>
+
+  <div class="grid">
+    <article class="card">
+      <span class="tag">In Planung</span>
+      <h2>📊 Notenrechner</h2>
+      <p>Fächer und Noten lokal auf deinem Gerät eintragen und sofort deinen aktuellen Schnitt sehen.</p>
+    </article>
+
+    <article class="card">
+      <span class="tag">In Planung</span>
+      <h2>⏳ Klassenarbeits-Countdown</h2>
+      <p>Eigene Termine speichern und auf einen Blick sehen, wie viele Tage bis zur nächsten Arbeit bleiben.</p>
+    </article>
+
+    <article class="card">
+      <span class="tag">In Planung</span>
+      <h2>🍅 Pomodoro-Lern-Timer</h2>
+      <p>Schlichter Lern-Timer mit Pausen-Erinnerung für konzentriertes Lernen.</p>
+    </article>
+
+    <article class="card">
+      <span class="tag">Idee</span>
+      <h2>♟️ KI-Erklärung im Schach</h2>
+      <p>Zusätzlich zur Postgame-Analyse eine kurze Erklärung der wichtigsten Züge auf Deutsch.</p>
+    </article>
+
+    <article class="card">
+      <span class="tag">Idee</span>
+      <h2>🎮 Weitere Spiele</h2>
+      <p>Zum Beispiel 2048 oder Memory – komplett im Browser und offline spielbar.</p>
+    </article>
+  </div>
+
+  <!-- Vorschläge einreichen -->
+  <section class="panel" id="suggest">
+    <h2>💡 Vorschlag einreichen</h2>
+    <p class="muted">Was fehlt dir noch auf FKG Students? Schreib uns deine Idee – ohne Anmeldung.</p>
+    <form id="suggestForm" class="form-col">
+      <input type="text" id="suggTitle" maxlength="120" placeholder="Kurzer Titel (z. B. Notenrechner)" required>
+      <textarea id="suggDetails" rows="3" maxlength="800" placeholder="Optional: Was genau soll es können?"></textarea>
+      <button type="submit" class="btn-primary">Vorschlag absenden</button>
+    </form>
+    <p id="suggMsg" class="msg"></p>
+  </section>
+
+  <!-- Admin-Bereich (nur paul.schumacher.2011@gmail.com) -->
+  <section class="panel" id="admin">
+    <h2>🔒 Admin-Bereich (Vorschläge lesen)</h2>
+    <div id="adminLoginBox">
+      <p class="muted">Nur für den Admin-Account (paul.schumacher.2011@gmail.com).</p>
+      <form id="adminLoginForm" class="form-col">
+        <input type="email" id="adminEmail" placeholder="Admin E-Mail" required>
+        <input type="password" id="adminPass" placeholder="Passwort" required>
+        <button type="submit" class="btn-sec">Anmelden</button>
+      </form>
+      <p id="adminMsg" class="msg"></p>
+    </div>
+    <div id="adminContent" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <span class="muted" id="adminUserLabel"></span>
+        <button type="button" id="adminLogoutBtn" class="btn-sec">Abmelden</button>
+      </div>
+      <div id="suggList" class="sugg-list"></div>
+    </div>
+  </section>
+</main>
+
+<script src="/assets/theme.js"></script>
+<script src="/assets/navigation.js"></script>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const SUPABASE_URL = "https://rsshyrnohmiotwohspvw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_olgYybAcmvNySIl_-xyknw_41MZ_XXR";
+const ADMIN_EMAIL = "paul.schumacher.2011@gmail.com";
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const suggestForm = document.getElementById("suggestForm");
+const suggTitle = document.getElementById("suggTitle");
+const suggDetails = document.getElementById("suggDetails");
+const suggMsg = document.getElementById("suggMsg");
+
+const adminLoginBox = document.getElementById("adminLoginBox");
+const adminLoginForm = document.getElementById("adminLoginForm");
+const adminEmail = document.getElementById("adminEmail");
+const adminPass = document.getElementById("adminPass");
+const adminMsg = document.getElementById("adminMsg");
+const adminContent = document.getElementById("adminContent");
+const adminUserLabel = document.getElementById("adminUserLabel");
+const adminLogoutBtn = document.getElementById("adminLogoutBtn");
+const suggList = document.getElementById("suggList");
+
+suggestForm.addEventListener("submit", async e => {
+  e.preventDefault();
+  suggMsg.textContent = "Wird gesendet …";
+  const { error } = await sb.from("feature_suggestions").insert({
+    title: suggTitle.value.trim(),
+    details: suggDetails.value.trim()
+  });
+  if (error) {
+    suggMsg.textContent = "Fehler: " + error.message;
+    suggMsg.style.color = "#f87171";
+  } else {
+    suggTitle.value = "";
+    suggDetails.value = "";
+    suggMsg.textContent = "Danke! Dein Vorschlag wurde gespeichert.";
+    suggMsg.style.color = "#34d399";
+  }
+});
+
+async function loadSuggestions() {
+  const { data, error } = await sb
+    .from("feature_suggestions")
+    .select("*")
+    .order("created_at", { ascending: false });
+  if (error) {
+    suggList.innerHTML = `<p class="muted">Fehler beim Laden: ${error.message}</p>`;
+    return;
+  }
+  if (!data || data.length === 0) {
+    suggList.innerHTML = '<p class="muted">Noch keine Vorschläge eingegangen.</p>';
+    return;
+  }
+  suggList.innerHTML = "";
+  for (const item of data) {
+    const row = document.createElement("div");
+    row.className = "sugg-item";
+    const info = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = item.title;
+    const details = document.createElement("p");
+    details.textContent = item.details || "";
+    const date = document.createElement("small");
+    date.textContent = new Date(item.created_at).toLocaleString("de-DE");
+    info.append(title, details, date);
+
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "btn-sec";
+    del.textContent = "Löschen";
+    del.addEventListener("click", async () => {
+      await sb.from("feature_suggestions").delete().eq("id", item.id);
+      loadSuggestions();
+    });
+    row.append(info, del);
+    suggList.appendChild(row);
+  }
+}
+
+async function checkAdmin() {
+  const { data } = await sb.auth.getUser();
+  const user = data?.user;
+  if (user && (user.email || "").toLowerCase() === ADMIN_EMAIL) {
+    adminLoginBox.hidden = true;
+    adminContent.hidden = false;
+    adminUserLabel.textContent = "Angemeldet als " + user.email;
+    loadSuggestions();
+  } else {
+    adminLoginBox.hidden = false;
+    adminContent.hidden = true;
+  }
+}
+
+adminLoginForm.addEventListener("submit", async e => {
+  e.preventDefault();
+  adminMsg.textContent = "Anmeldung läuft …";
+  const { data, error } = await sb.auth.signInWithPassword({
+    email: adminEmail.value.trim(),
+    password: adminPass.value
+  });
+  if (error) {
+    adminMsg.textContent = "Fehler: " + error.message;
+    return;
+  }
+  if ((data?.user?.email || "").toLowerCase() !== ADMIN_EMAIL) {
+    await sb.auth.signOut();
+    adminMsg.textContent = "Kein Zugriff – nur für den Admin-Account.";
+    return;
+  }
+  adminMsg.textContent = "";
+  checkAdmin();
+});
+
+adminLogoutBtn.addEventListener("click", async () => {
+  await sb.auth.signOut();
+  checkAdmin();
+});
+
+function updateAdminVisibility() {
+  const adminSection = document.getElementById("admin");
+  if (adminSection) {
+    adminSection.hidden = window.location.hash !== "#admin";
+  }
+}
+
+window.addEventListener("hashchange", updateAdminVisibility);
+updateAdminVisibility();
+checkAdmin();
+</script>
+</body>
+</html>

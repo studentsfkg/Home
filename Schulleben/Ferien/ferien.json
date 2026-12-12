@@ -1,0 +1,57 @@
+{
+  "bundesland": "Bayern",
+  "quelle": "Bayerisches Staatsministerium für Unterricht und Kultus – Ferienordnung (BayMBl. 2022 Nr. 747)",
+  "quellenUrl": "https://www.verkuendung-bayern.de/baymbl/2022-747/",
+  "stand": "2026-12-01",
+  "hinweis": "Offizielle Termine. Berufsschulen und Heimschulen dürfen in geringem Umfang abweichen. Gesetzliche Feiertage kommen zusätzlich dazu.",
+  "schuljahre": [
+    {
+      "label": "2026/2027",
+      "ferien": [
+        { "name": "Sommerferien", "start": "2026-08-03", "ende": "2026-09-14", "icon": "☀️", "typ": "ferien" },
+        { "name": "Allerheiligen-Ferien", "start": "2026-11-02", "ende": "2026-11-06", "icon": "🍂", "typ": "unterrichtsfrei" },
+        { "name": "Buß- und Bettag", "start": "2026-11-18", "ende": "2026-11-18", "icon": "🕯️", "typ": "unterrichtsfrei" },
+        { "name": "Weihnachtsferien", "start": "2026-12-24", "ende": "2027-01-08", "icon": "🎄", "typ": "ferien" },
+        { "name": "Frühjahrsferien", "start": "2027-02-08", "ende": "2027-02-12", "icon": "🎭", "typ": "ferien" },
+        { "name": "Osterferien", "start": "2027-03-22", "ende": "2027-04-02", "icon": "🐣", "typ": "ferien" },
+        { "name": "Pfingstferien", "start": "2027-05-18", "ende": "2027-05-28", "icon": "🌸", "typ": "ferien" }
+      ]
+    },
+    {
+      "label": "2027/2028",
+      "ferien": [
+        { "name": "Sommerferien", "start": "2027-08-02", "ende": "2027-09-13", "icon": "☀️", "typ": "ferien" },
+        { "name": "Allerheiligen-Ferien", "start": "2027-11-02", "ende": "2027-11-05", "icon": "🍂", "typ": "unterrichtsfrei" },
+        { "name": "Buß- und Bettag", "start": "2027-11-17", "ende": "2027-11-17", "icon": "🕯️", "typ": "unterrichtsfrei" },
+        { "name": "Weihnachtsferien", "start": "2027-12-24", "ende": "2028-01-07", "icon": "🎄", "typ": "ferien" },
+        { "name": "Frühjahrsferien", "start": "2028-02-28", "ende": "2028-03-03", "icon": "🎭", "typ": "ferien" },
+        { "name": "Osterferien", "start": "2028-04-10", "ende": "2028-04-21", "icon": "🐣", "typ": "ferien" },
+        { "name": "Pfingstferien", "start": "2028-06-06", "ende": "2028-06-16", "icon": "🌸", "typ": "ferien" }
+      ]
+    },
+    {
+      "label": "2028/2029",
+      "ferien": [
+        { "name": "Sommerferien", "start": "2028-07-31", "ende": "2028-09-11", "icon": "☀️", "typ": "ferien" },
+        { "name": "Allerheiligen-Ferien", "start": "2028-10-30", "ende": "2028-11-03", "icon": "🍂", "typ": "unterrichtsfrei" },
+        { "name": "Buß- und Bettag", "start": "2028-11-22", "ende": "2028-11-22", "icon": "🕯️", "typ": "unterrichtsfrei" },
+        { "name": "Weihnachtsferien", "start": "2028-12-23", "ende": "2029-01-05", "icon": "🎄", "typ": "ferien" },
+        { "name": "Frühjahrsferien", "start": "2029-02-12", "ende": "2029-02-16", "icon": "🎭", "typ": "ferien" },
+        { "name": "Osterferien", "start": "2029-03-26", "ende": "2029-04-06", "icon": "🐣", "typ": "ferien" },
+        { "name": "Pfingstferien", "start": "2029-05-22", "ende": "2029-06-01", "icon": "🌸", "typ": "ferien" }
+      ]
+    },
+    {
+      "label": "2029/2030",
+      "ferien": [
+        { "name": "Sommerferien", "start": "2029-07-30", "ende": "2029-09-10", "icon": "☀️", "typ": "ferien" },
+        { "name": "Allerheiligen-Ferien", "start": "2029-10-29", "ende": "2029-11-02", "icon": "🍂", "typ": "unterrichtsfrei" },
+        { "name": "Buß- und Bettag", "start": "2029-11-21", "ende": "2029-11-21", "icon": "🕯️", "typ": "unterrichtsfrei" },
+        { "name": "Weihnachtsferien", "start": "2029-12-24", "ende": "2030-01-04", "icon": "🎄", "typ": "ferien" },
+        { "name": "Frühjahrsferien", "start": "2030-03-04", "ende": "2030-03-08", "icon": "🎭", "typ": "ferien" },
+        { "name": "Osterferien", "start": "2030-04-15", "ende": "2030-04-26", "icon": "🐣", "typ": "ferien" },
+        { "name": "Pfingstferien", "start": "2030-06-11", "ende": "2030-06-21", "icon": "🌸", "typ": "ferien" }
+      ]
+    }
+  ]
+}

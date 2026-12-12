@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="Minesweeper auf FKG Students – 3 Schwierigkeitsstufen, Flaggen-Modus, offline spielbar.">
+<title>Minesweeper – Spiele – FKG Students</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/">FKG <span>Students</span></a>
+    <a class="back-link" href="/Spiele/">← Spiele</a>
+  </div>
+</header>
+
+<main class="ms-main">
+  <div class="ms-top">
+    <h1>Minesweeper</h1>
+    <div class="ms-controls">
+      <select id="levelSelect" aria-label="Schwierigkeit">
+        <option value="easy">Leicht (9×9 · 10)</option>
+        <option value="medium">Mittel (12×12 · 24)</option>
+        <option value="hard">Schwer (16×16 · 45)</option>
+      </select>
+      <button type="button" id="flagModeBtn" class="btn-sec" aria-pressed="false">🚩 Flagge: Aus</button>
+      <button type="button" id="newBtn" class="btn-sec">Neu</button>
+    </div>
+  </div>
+
+  <div class="ms-bar">
+    <span>Minen: <strong id="minesLeft">10</strong></span>
+    <span id="statusText">Bereit</span>
+    <span>Zeit: <strong id="timerText">00:00</strong></span>
+  </div>
+
+  <div id="board" class="ms-board" role="grid" aria-label="Minesweeper-Feld"></div>
+</main>
+
+<script src="/assets/theme.js"></script>
+<script src="/assets/navigation.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

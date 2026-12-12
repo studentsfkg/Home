@@ -234,10 +234,11 @@ button:disabled {
 
 .item img {
     width: 100%;
-    height: 190px;
-    object-fit: cover;
+    height: 220px;
+    object-fit: contain;
     display: block;
     background: #141925;
+    cursor: zoom-in;
 }
 
 .item-content {
@@ -265,8 +266,26 @@ button:disabled {
     padding: 30px 10px;
 }
 
+#publicSearch {
+    margin-bottom: 4px;
+}
+
+.search-info {
+    margin: 6px 0 16px;
+    font-size: 13px;
+}
+
 .hidden {
     display: none !important;
+}
+
+/* Spam-Schutz (Honeypot): fuer Menschen unsichtbar, Bots fuellen es aus. */
+.hp-field {
+    position: absolute !important;
+    left: -9999px !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
 }
 
 footer {
@@ -310,10 +329,11 @@ footer {
 
 .admin-item img {
     width: 100%;
-    height: 190px;
-    object-fit: cover;
+    height: 220px;
+    object-fit: contain;
     border-radius: 11px;
     background: var(--panel2);
+    cursor: zoom-in;
 }
 
 .admin-item h3 {
@@ -368,7 +388,7 @@ footer {
     }
 
     .admin-item img {
-        height: 220px;
+        height: 250px;
     }
 }
 </style>
@@ -409,6 +429,13 @@ footer {
 
             <form id="reportForm">
 
+                <!-- Spam-Schutz: unsichtbar fuer Menschen, nur Bots fuellen es aus -->
+                <div class="hp-field" aria-hidden="true">
+                    <label for="website">Website (bitte frei lassen)</label>
+                    <input id="website" name="website" type="text"
+                        tabindex="-1" autocomplete="off">
+                </div>
+
                 <label for="title">Was hast du gefunden?</label>
                 <input id="title" type="text" maxlength="100"
                     placeholder="z. B. Schwarze Trinkflasche" required>
@@ -432,6 +459,8 @@ footer {
                 <p class="description">
                     Erlaubte Formate: JPG, PNG und WebP.
                     Maximale Dateigröße: 3 MB.
+                    Bitte fotografiere nur den Gegenstand –
+                    keine Personen, Ausweise oder Namensschilder.
                 </p>
 
                 <button class="primary full" id="submitButton" type="submit">
@@ -448,6 +477,12 @@ footer {
             <p class="description">
                 Hier findest du alle freigegebenen Fundmeldungen.
             </p>
+
+            <label for="publicSearch">Suche</label>
+            <input id="publicSearch" type="search"
+                placeholder="z. B. Schlüssel, Flasche, Turnhalle ..."
+                autocomplete="off">
+            <p class="description search-info" id="publicSearchInfo" aria-live="polite"></p>
 
             <div id="publicItems" class="items">
                 <div class="empty">Fundmeldungen werden geladen ...</div>
@@ -546,6 +581,9 @@ footer {
 
 <footer>
     FKG Students · Digitale Schülerplattform
+    <div class="footer-legal">
+      <a href="/Impressum/">Impressum</a><span class="sep">·</span><a href="/Datenschutz/">Datenschutz</a>
+    </div>
 </footer>
 
 <script>
@@ -561,6 +599,9 @@ const SUPABASE_KEY =
 
 const ADMIN_ID =
     "585afdaa-3699-417f-a13d-4d4f22d62874";
+
+// Fotos liegen im privaten B2-Speicher; diese Funktion liefert sie aus.
+const B2_VIEW_URL = SUPABASE_URL + "/functions/v1/b2-view";
 
 const db = window.supabase.createClient(
     SUPABASE_URL,
@@ -643,8 +684,57 @@ const today = localDateString();
 document.getElementById("foundAt").max = today;
 document.getElementById("foundAt").value = today;
 
+// Spam-Schutz: Zeitfalle + kurze Pause zwischen zwei Meldungen.
+const formOpenedAt = Date.now();
+const SUBMIT_COOLDOWN_MS = 60 * 1000;
+const LAST_SUBMIT_KEY = "fkgLastFundSubmit";
+
+function lastSubmitTime() {
+    try {
+        return Number(localStorage.getItem(LAST_SUBMIT_KEY)) || 0;
+    } catch {
+        return 0;
+    }
+}
+
+function rememberSubmit() {
+    try {
+        localStorage.setItem(LAST_SUBMIT_KEY, String(Date.now()));
+    } catch {
+        // localStorage nicht verfuegbar - dann entfaellt der Cooldown.
+    }
+}
+
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
+
+    // Honeypot + Zeitfalle: Bots bekommen eine scheinbare Erfolgsmeldung,
+    // es wird aber nichts gesendet.
+    const honeypot = document.getElementById("website").value;
+    const secondsOpen = (Date.now() - formOpenedAt) / 1000;
+
+    if (honeypot || secondsOpen < 3) {
+        form.reset();
+        document.getElementById("foundAt").value = today;
+        showMessage(
+            formMessage,
+            "Vielen Dank! Deine Fundmeldung wurde eingereicht und wartet auf die Freigabe.",
+            "success"
+        );
+        return;
+    }
+
+    // Kurze Pause zwischen zwei Meldungen (gegen Massen-Spam).
+    const waitMs = SUBMIT_COOLDOWN_MS - (Date.now() - lastSubmitTime());
+    if (waitMs > 0) {
+        showMessage(
+            formMessage,
+            "Bitte warte noch " + Math.ceil(waitMs / 1000) +
+            " Sekunden, bevor du eine weitere Meldung sendest.",
+            "error"
+        );
+        return;
+    }
 
     submitButton.disabled = true;
     submitButton.textContent = "Wird eingereicht ...";
@@ -677,20 +767,30 @@ form.addEventListener("submit", async (event) => {
             throw new Error("Bitte verwende JPG, PNG oder WebP.");
         }
 
-        if (file.size > 5 * 1024 * 1024) {
-            throw new Error("Das Foto darf maximal 5 MB groß sein.");
+        if (file.size > 3 * 1024 * 1024) {
+            throw new Error("Das Foto darf maximal 3 MB groß sein.");
         }
 
-        uploadedPath = crypto.randomUUID() + "." + extensions[file.type];
+        // Foto über die Edge Function in den B2-Speicher hochladen.
+        // Der Dateiname (UUID) wird vom Server erzeugt, nicht vom Browser.
+        const photoForm = new FormData();
+        photoForm.append("file", file);
 
-        const { error: uploadError } = await db.storage
-            .from("fundgrube")
-            .upload(uploadedPath, file, {
-                contentType: file.type,
-                upsert: false
-            });
+        const { data: uploadData, error: uploadError } =
+            await db.functions.invoke("b2-upload", { body: photoForm });
 
-        if (uploadError) throw uploadError;
+        if (uploadError) {
+            let detail = "";
+            try {
+                detail = (await uploadError.context.json()).error || "";
+            } catch (_) { /* Antwort war kein JSON */ }
+            throw new Error(detail || "Das Foto konnte nicht hochgeladen werden.");
+        }
+        if (!uploadData?.key) {
+            throw new Error("Das Foto konnte nicht hochgeladen werden.");
+        }
+
+        uploadedPath = uploadData.key;
 
         const { error: insertError } = await db
             .from("fundgrube_items")
@@ -704,6 +804,8 @@ form.addEventListener("submit", async (event) => {
 
         if (insertError) throw insertError;
 
+        rememberSubmit();
+
         form.reset();
         document.getElementById("foundAt").value = today;
 
@@ -716,14 +818,10 @@ form.addEventListener("submit", async (event) => {
     } catch (error) {
         console.error("Fundmeldung:", error);
 
+        // Falls der Datenbank-Eintrag scheitert, bleibt das Foto kurz verwaist
+        // liegen; die stündliche Aufräum-Funktion entfernt es automatisch.
         if (uploadedPath) {
-            const { error: cleanupError } = await db.storage
-                .from("fundgrube")
-                .remove([uploadedPath]);
-
-            if (cleanupError) {
-                console.error("Foto konnte nicht aufgeräumt werden:", cleanupError);
-            }
+            console.warn("Verwaistes Foto wird automatisch aufgeräumt:", uploadedPath);
         }
 
         showMessage(
@@ -743,10 +841,21 @@ form.addEventListener("submit", async (event) => {
    ÖFFENTLICHE FUNDSACHEN
 ===================================== */
 
+let publicItemsData = [];
+let publicImageUrls = {};
+let publicLoadToken = 0;
+let publicLoadState = "loading";
+
+const publicSearchInput = document.getElementById("publicSearch");
+const publicSearchInfo = document.getElementById("publicSearchInfo");
+
 async function loadPublicItems() {
     if (location.hash.toLowerCase() === "#admin") return;
 
     const container = document.getElementById("publicItems");
+    const token = ++publicLoadToken;
+
+    publicLoadState = "loading";
 
     container.replaceChildren(
         element("div", "empty", "Fundmeldungen werden geladen ...")
@@ -754,12 +863,19 @@ async function loadPublicItems() {
 
     const { data, error } = await db
         .from("fundgrube_items")
-        .select("id,title,description,location,found_at,created_at")
+        .select("id,title,description,location,found_at,created_at,image_path")
         .eq("status", "approved")
         .order("created_at", { ascending: false });
 
+    // Falls inzwischen eine neuere Anfrage gestartet wurde: Ergebnis verwerfen.
+    if (token !== publicLoadToken) return;
+
     if (error) {
         console.error(error);
+
+        publicItemsData = [];
+        publicImageUrls = {};
+        publicLoadState = "error";
 
         container.replaceChildren(
             element("div", "empty", "Fundmeldungen konnten nicht geladen werden.")
@@ -767,22 +883,94 @@ async function loadPublicItems() {
         return;
     }
 
+    publicItemsData = data || [];
+    publicImageUrls = {};
+
+    // Foto-Adressen direkt bauen: b2-view prüft bei jedem Abruf die Freigabe
+    // und leitet auf eine kurz gültige B2-Adresse weiter. Kein Extra-Aufruf nötig.
+    for (const item of publicItemsData) {
+        if (item.image_path) {
+            publicImageUrls[item.id] =
+                B2_VIEW_URL + "?key=" + encodeURIComponent(item.image_path);
+        }
+    }
+
+    publicLoadState = "ready";
+    renderPublicItems();
+}
+
+function renderPublicItems() {
+    const container = document.getElementById("publicItems");
+
+    // Während des Ladens oder bei einem Fehler nicht die Statusmeldung überschreiben.
+    if (publicLoadState === "loading") {
+        publicSearchInfo.textContent = "";
+        container.replaceChildren(
+            element("div", "empty", "Fundmeldungen werden geladen ...")
+        );
+        return;
+    }
+
+    if (publicLoadState === "error") {
+        publicSearchInfo.textContent = "";
+        container.replaceChildren(
+            element("div", "empty", "Fundmeldungen konnten nicht geladen werden.")
+        );
+        return;
+    }
+
+    const query = (publicSearchInput?.value || "").trim().toLowerCase();
+
     container.replaceChildren();
 
-    if (!data || data.length === 0) {
+    if (publicItemsData.length === 0) {
+        publicSearchInfo.textContent = "";
+
         container.appendChild(
             element("div", "empty", "Aktuell gibt es keine veröffentlichten Fundsachen.")
         );
         return;
     }
 
-    for (const item of data) {
+    const matches = query
+        ? publicItemsData.filter(item =>
+            [item.title, item.description, item.location]
+                .join(" ")
+                .toLowerCase()
+                .includes(query)
+          )
+        : publicItemsData;
+
+    publicSearchInfo.textContent = query
+        ? matches.length + " von " + publicItemsData.length +
+          " Fundmeldungen passen zu „" + publicSearchInput.value.trim() + "“."
+        : "";
+
+    if (matches.length === 0) {
+        container.appendChild(
+            element("div", "empty", "Keine Treffer. Versuche ein anderes Wort.")
+        );
+        return;
+    }
+
+    for (const item of matches) {
         const card = element("article", "item");
         const img = element("img");
         const content = element("div", "item-content");
 
-        img.alt = "Foto der Fundsache";
         img.loading = "lazy";
+
+        if (publicImageUrls[item.id]) {
+            img.src = publicImageUrls[item.id];
+            img.alt = "Foto der Fundsache";
+        } else {
+            img.alt = "Foto momentan nicht verfügbar";
+        }
+
+        img.title = "Klicken für Großansicht";
+        img.addEventListener("click", () => {
+            if (img.src) window.open(img.src, "_blank", "noopener");
+        });
 
         content.append(
             element("h3", "", item.title),
@@ -793,26 +981,10 @@ async function loadPublicItems() {
 
         card.append(img, content);
         container.appendChild(card);
-
-        try {
-            const { data: imageData, error: imageError } =
-                await db.functions.invoke("fundgrube-public-images", {
-                    body: { item_id: item.id }
-                });
-
-            if (imageError || !imageData?.signedUrl) {
-                img.alt = "Foto momentan nicht verfügbar";
-                continue;
-            }
-
-            img.src = imageData.signedUrl;
-
-        } catch (error) {
-            console.error("Bildfehler:", error);
-            img.alt = "Foto momentan nicht verfügbar";
-        }
     }
 }
+
+publicSearchInput?.addEventListener("input", renderPublicItems);
 
 
 /* =====================================
@@ -972,6 +1144,11 @@ async function renderAdminItems() {
         img.alt = "Foto: " + item.title;
         img.loading = "lazy";
 
+        img.title = "Klicken für Großansicht";
+        img.addEventListener("click", () => {
+            if (img.src) window.open(img.src, "_blank", "noopener");
+        });
+
         const statusNames = {
             pending: "Ausstehend",
             approved: "Freigegeben",
@@ -1026,15 +1203,16 @@ async function renderAdminItems() {
         adminItems.appendChild(card);
 
         try {
-            const { data: signedData, error: signedError } =
-                await db.storage
-                    .from("fundgrube")
-                    .createSignedUrl(item.image_path, 300);
+            // Admin-Vorschau über b2-view (Login wird automatisch mitgeschickt).
+            const { data: photoData, error: photoError } =
+                await db.functions.invoke("b2-view", {
+                    body: { key: item.image_path }
+                });
 
-            if (signedError || !signedData?.signedUrl) {
+            if (photoError || !photoData?.url) {
                 img.alt = "Foto konnte nicht geladen werden";
             } else {
-                img.src = signedData.signedUrl;
+                img.src = photoData.url;
             }
 
         } catch (error) {
@@ -1087,11 +1265,17 @@ async function deleteItem(item) {
 
     try {
         // Erst das Foto löschen, solange der Datenbankeintrag noch existiert.
-        const { error: storageError } = await db.storage
-            .from("fundgrube")
-            .remove([item.image_path]);
+        const { error: storageError } = await db.functions.invoke("b2-delete", {
+            body: { key: item.image_path }
+        });
 
-        if (storageError) throw storageError;
+        if (storageError) {
+            let detail = "";
+            try {
+                detail = (await storageError.context.json()).error || "";
+            } catch (_) { /* Antwort war kein JSON */ }
+            throw new Error(detail || "Das Foto konnte nicht gelöscht werden.");
+        }
 
         const { error: deleteError } = await db
             .from("fundgrube_items")

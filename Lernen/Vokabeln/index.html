@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="Lokaler Vokabeltrainer auf FKG Students – Foto einlesen, Karten erstellen und üben.">
+<title>Vokabeltrainer – FKG Students</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/">FKG <span>Students</span></a>
+    <a class="back-link" href="/">← Startseite</a>
+  </div>
+</header>
+
+<main class="vk-main">
+  <h1>Vokabeltrainer</h1>
+  <p class="vk-sub">Alles bleibt lokal auf deinem Gerät – nichts wird hochgeladen.</p>
+
+  <div class="vk-tabs" role="tablist">
+    <button type="button" id="tabCreate" class="vk-tab active">📷 Karten erstellen</button>
+    <button type="button" id="tabLearn" class="vk-tab">🧠 Üben (<span id="cardCount">0</span>)</button>
+  </div>
+
+  <section id="createSection">
+    <div class="vk-card">
+      <h2>1. Foto einlesen</h2>
+      <div class="upload-row">
+        <select id="langSelect" aria-label="Sprache">
+          <option value="deu+eng">Englisch / Deutsch</option>
+          <option value="deu+lat">Latein / Deutsch</option>
+          <option value="deu+fra">Französisch / Deutsch</option>
+          <option value="deu+spa">Spanisch / Deutsch</option>
+          <option value="deu+ita">Italienisch / Deutsch</option>
+        </select>
+        <label class="btn-primary">
+          📷 Bild wählen
+          <input type="file" id="imageInput" accept="image/*" hidden>
+        </label>
+      </div>
+      <p id="ocrStatus" class="muted">Bereit.</p>
+    </div>
+
+    <div class="vk-card">
+      <h2>2. Vokabeln prüfen oder eintippen</h2>
+      <p class="muted">Eine Vokabel pro Zeile (z. B. <code>apple - Apfel</code>).</p>
+      <textarea id="rawInput" rows="6" placeholder="apple - Apfel&#10;house - Haus"></textarea>
+      <div class="row-actions">
+        <button type="button" id="addBtn" class="btn-primary">Karten übernehmen</button>
+        <button type="button" id="clearBtn" class="btn-sec">Alle löschen</button>
+      </div>
+    </div>
+
+    <div class="vk-card">
+      <h2>Gespeicherte Karten (<span id="savedCount">0</span>)</h2>
+      <div id="cardsList" class="cards-list"></div>
+    </div>
+  </section>
+
+  <section id="learnSection" hidden>
+    <div class="vk-card">
+      <div class="learn-top">
+        <select id="dirSelect" aria-label="Richtung">
+          <option value="front">Fremdwort → Deutsch</option>
+          <option value="back">Deutsch → Fremdwort</option>
+        </select>
+        <select id="modeSelect" aria-label="Modus">
+          <option value="flip">Karteikarten</option>
+          <option value="type">Eintippen</option>
+        </select>
+      </div>
+
+      <p id="emptyLearn" class="muted" hidden>Noch keine Karten vorhanden.</p>
+
+      <div id="learnBox" hidden>
+        <div id="flashcard" class="flashcard" tabindex="0" role="button">
+          <span id="sideLabel" class="side-label">Fremdwort</span>
+          <strong id="cardText">...</strong>
+          <small id="cardHint" class="muted">Tippen zum Umdrehen</small>
+        </div>
+
+        <div id="typeBox" class="type-box" hidden>
+          <input type="text" id="answerInput" placeholder="Übersetzung eintippen …" autocomplete="off">
+          <button type="button" id="checkBtn" class="btn-primary">Prüfen</button>
+        </div>
+        <p id="feedback" class="feedback"></p>
+
+        <div class="learn-actions">
+          <button type="button" id="againBtn" class="btn-sec">Nochmal</button>
+          <button type="button" id="knownBtn" class="btn-primary">Gewusst ✓</button>
+        </div>
+        <p id="progressText" class="muted"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="/assets/theme.js"></script>
+<script src="/assets/navigation.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
