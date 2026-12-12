@@ -19,7 +19,7 @@
 
 <main>
   <h1>🏆 Klassen-Quiz</h1>
-  <p class="lead">Live-Quiz mit 6-stelligem Code – für die ganze Klasse auf dem Handy oder iPad.</p>
+  <p class="lead">Live-Quiz wie Kahoot mit 6-stelligem Code – für die ganze Klasse auf dem Handy oder iPad.</p>
 
   <section id="menuView" class="grid-2">
     <div class="panel">
@@ -42,7 +42,7 @@
 
   <section id="builderView" class="panel builder-panel">
     <h2>✏️ Eigenes Quiz erstellen</h2>
-    <p class="muted">Erstelle deine eigenen Fragen, lade das Quiz als Datei herunter und lade es später wieder hoch, um es zu spielen.</p>
+    <p class="muted">Erstelle deine eigenen Fragen (Quiz, Wahr/Falsch, Puzzle, Slider, Umfrage, Wortwolke, Offen, Brainstorm, Skala, Info), lade das Quiz als Datei herunter und lade es später wieder hoch.</p>
     <div class="form-col">
       <input type="text" id="quizTitle" maxlength="80" placeholder="Quiz-Titel (z. B. Mathe-Test)">
       <div id="questionList" class="question-list"></div>
@@ -76,11 +76,17 @@
 
     <div id="questionBox" hidden>
       <h2 id="qTitle"></h2>
-      <!-- Host sieht nur die Frage + Antworten als Liste (nicht klickbar) -->
+      <div id="timerWrap" class="timer-wrap">
+        <div id="timerBar" class="timer-bar"></div>
+        <span id="timerText" class="timer-text"></span>
+      </div>
+      <!-- Host sieht nur die Frage + richtige Antworten als Liste (nicht klickbar) -->
       <ol id="qHostAnswers" class="host-answers" hidden></ol>
-      <!-- Teilnehmer sehen nur die klickbaren Antwortfelder -->
-      <div id="qOptions" class="options-grid"></div>
+      <!-- Teilnehmer sehen hier je nach Fragetyp die Antwortfelder -->
+      <div id="qOptions"></div>
       <p id="answerFeedback" class="msg"></p>
+      <!-- Host sieht hier Live-Ergebnisse (Umfrage, Wortwolke, Skala, ...) -->
+      <div id="hostResults" class="host-results" hidden></div>
       <button type="button" id="nextBtn" class="btn-primary" hidden>Nächste Frage</button>
     </div>
 
