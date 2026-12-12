@@ -47,8 +47,9 @@ h1 { margin: 0 0 8px; font-size: clamp(26px, 5vw, 36px); }
 .panel {
   background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px;
 }
+.builder-panel { margin-top: 16px; }
 .form-col { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
-input {
+input[type="text"] {
   width: 100%; background: var(--surface-2); color: var(--text);
   border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 14px;
 }
@@ -60,8 +61,29 @@ input {
   background: var(--surface-2); color: var(--text); border: 1px solid var(--line);
   border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
 }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.file-label { display: inline-block; }
 .msg { margin: 8px 0 0; font-size: 13px; font-weight: 600; min-height: 18px; }
-.room-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.role-hint { margin: 0 0 12px; font-weight: 700; }
+
+/* Fragen-Editor */
+.question-list { display: flex; flex-direction: column; gap: 12px; }
+.q-editor {
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.q-editor-head { display: flex; justify-content: space-between; align-items: center; }
+.q-editor-head strong { font-size: 14px; }
+.q-del {
+  background: transparent; color: #f87171; border: 1px solid var(--line);
+  border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.opt-row { display: flex; align-items: center; gap: 8px; }
+.opt-row input[type="radio"] { flex: 0 0 auto; width: 18px; height: 18px; accent-color: #4f83f1; }
+.opt-row input[type="text"] { flex: 1; }
+.opt-letter { flex: 0 0 22px; font-weight: 800; color: var(--blue); font-size: 13px; text-align: center; }
+
+.room-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .code-badge { font-size: 20px; letter-spacing: 3px; color: var(--blue); margin-left: 6px; }
 .player-list { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 10px 0 16px; }
 .player-list li { background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 700; }
@@ -74,5 +96,11 @@ input {
 }
 .ans-btn:hover:not(:disabled) { border-color: var(--blue); }
 .ans-btn.picked { border-color: var(--blue); box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue) 35%, transparent); }
+.ans-btn:disabled { cursor: default; opacity: .85; }
+
+/* Host-Ansicht: nur Frage + Antworten als Liste */
+.host-answers { margin: 14px 0; padding-left: 22px; font-size: 16px; line-height: 1.9; }
+.host-answers li.correct { color: #34d399; font-weight: 800; }
+
 .podium-list { padding-left: 20px; font-size: 16px; line-height: 1.9; }
 [hidden] { display: none !important; }
