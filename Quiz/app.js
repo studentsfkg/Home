@@ -33,8 +33,6 @@ let isHost = false;
 let answeredIndex = -1;
 let renderedIndex = -1;
 let missedResetIndex = -1;
-let myScoredIndex = -1;
-let myScored = false;
 let pollTimer = null;
 let timerTimer = null;
 let currentQuestion = null;
@@ -600,7 +598,7 @@ async function submitAnswer(answer, feedbackText, points, scored) {
     room_code: currentCode,
     player: myName,
     question_index: renderedIndex,
-    answer: { ...answer, pts: points }
+    answer: { ...answer, pts: points, correct: !!scored }
   });
   const { data: latest } = await sb.from("quiz_rooms").select("players").eq("code", currentCode).single();
   const pMap = normalizePlayers(latest?.players || {});
@@ -703,6 +701,12 @@ async function refreshRoom() {
     const answeredSet = new Set(rows.map(r => r.player));
     const activeNames = names;
 
+    // Eigene Antwort (z. B. nach Reload/Rejoin) erkennen: keine Doppelantwort, keine Doppelpunkte
+    if (!isHost && answeredSet.has(myName) && answeredIndex !== renderedIndex) {
+      answeredIndex = renderedIndex;
+      qOptions.querySelectorAll("button, input, textarea").forEach(el => { el.disabled = true; });
+    }
+
     if (isHost) refreshHostResults(qObj, activeNames.length, rows);
 
     // Auswertung automatisch: sobald alle geantwortet haben ODER die Zeit um ist
@@ -768,9 +772,14 @@ function applyReveal(qObj, players, rows, allAnswered, answeredSet) {
     answerFeedback.hidden = false;
     answerFeedback.classList.add("reveal");
     if (scoring) {
-      if (!answeredSet.has(myName)) answerFeedback.textContent = "⏱️ Zeit um – keine Antwort abgegeben.";
-      else if (myScoredIndex === renderedIndex && myScored) answerFeedback.textContent = "✅ Richtig!";
-      else answerFeedback.textContent = "❌ Leider falsch!";
+      // Korrektheit aus der gespeicherten Antwort lesen – überlebt Reload/Rejoin des Geräts
+      const myRow = rows.find(r => r.player === myName);
+      if (!myRow) {
+        answerFeedback.textContent = "⏱️ Zeit um – keine Antwort abgegeben.";
+      } else {
+        const correct = myRow.answer && (myRow.answer.correct === true || (myRow.answer.correct === undefined && (myRow.answer.pts || 0) > 0));
+        answerFeedback.textContent = correct ? "✅ Richtig!" : "❌ Leider falsch!";
+      }
     } else {
       answerFeedback.textContent = answeredSet.has(myName) ? "✅ Antwort abgegeben." : "Keine Antwort abgegeben.";
     }
@@ -813,7 +822,7 @@ function renderOverview(players, rows, allAnswered) {
 
     const streak = document.createElement("span");
     streak.className = "streak-chip" + (p.streak >= 1 ? "" : " cold");
-    streak.textContent = p.streak >= 1 ? `🔥 ×${p.streak}` : "🔥 ×0";
+    streak.textContent = `🔥 Streak ×${p.streak}`;
 
     const total = document.createElement("span");
     total.className = "ov-total";
