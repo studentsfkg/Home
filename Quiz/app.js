@@ -33,6 +33,7 @@ let isHost = false;
 let answeredIndex = -1;
 let renderedIndex = -1;
 let missedResetIndex = -1;
+let pollSeq = 0;
 let pollTimer = null;
 let timerTimer = null;
 let currentQuestion = null;
@@ -83,6 +84,9 @@ const nextBtn = document.getElementById("nextBtn");
 const podiumBox = document.getElementById("podiumBox");
 const podiumList = document.getElementById("podiumList");
 const leaveBtn = document.getElementById("leaveBtn");
+
+// Sichtbare Versionsnummer: zeigt, welche Version tatsächlich auf dem Gerät läuft
+document.getElementById("appVersion").textContent = "69";
 
 function genCode() {
   return String(Math.floor(100000 + Math.random() * 900000));
@@ -633,7 +637,9 @@ async function missedStreakReset() {
 
 async function refreshRoom() {
   if (!currentCode) return;
+  const seq = ++pollSeq;
   const { data } = await sb.from("quiz_rooms").select("*").eq("code", currentCode).single();
+  if (seq !== pollSeq || !currentCode) return; // veraltete Polls nicht mehr anzeigen
   if (!data) return;
 
   const players = normalizePlayers(data.players || {});
@@ -698,6 +704,7 @@ async function refreshRoom() {
       .eq("room_code", currentCode)
       .eq("question_index", data.current_index);
     const rows = ansRows || [];
+    if (seq !== pollSeq || !currentCode) return;
     const answeredSet = new Set(rows.map(r => r.player));
     const activeNames = names;
 
@@ -716,6 +723,7 @@ async function refreshRoom() {
       if (!isHost && SCORING_TYPES.includes(qObj.type) && !answeredSet.has(myName)) {
         await missedStreakReset();
       }
+      if (seq !== pollSeq || !currentCode) return;
       applyReveal(qObj, players, rows, allAnswered, answeredSet);
     }
   } else if (data.status === "finished") {
@@ -772,12 +780,13 @@ function applyReveal(qObj, players, rows, allAnswered, answeredSet) {
     answerFeedback.hidden = false;
     answerFeedback.classList.add("reveal");
     if (scoring) {
-      // Korrektheit aus der gespeicherten Antwort lesen – überlebt Reload/Rejoin des Geräts
-      const myRow = rows.find(r => r.player === myName);
-      if (!myRow) {
+      // Korrektheit aus der gespeicherten Antwort lesen – überlebt Reload/Rejoin des Geräts.
+      // Mehrere Zeilen (z. B. Doppelantworten aus alten Sessions): eine richtige reicht für "Richtig".
+      const myRows = rows.filter(r => r.player === myName);
+      if (myRows.length === 0) {
         answerFeedback.textContent = "⏱️ Zeit um – keine Antwort abgegeben.";
       } else {
-        const correct = myRow.answer && (myRow.answer.correct === true || (myRow.answer.correct === undefined && (myRow.answer.pts || 0) > 0));
+        const correct = myRows.some(r => r.answer && (r.answer.correct === true || (r.answer.correct === undefined && (r.answer.pts || 0) > 0)));
         answerFeedback.textContent = correct ? "✅ Richtig!" : "❌ Leider falsch!";
       }
     } else {
