@@ -69,6 +69,7 @@
 
     <div id="lobbyBox">
       <h3>Mitspieler (<span id="playerCount">0</span>):</h3>
+      <p class="muted">Host kann Spieler hier mit „✕“ kicken – der Gekickte verlässt das Quiz automatisch.</p>
       <ul id="playerList" class="player-list"></ul>
       <p id="lobbyHint" class="muted"></p>
       <button type="button" id="startQuizBtn" class="btn-primary" hidden>Quiz starten</button>
@@ -87,6 +88,11 @@
       <p id="answerFeedback" class="msg"></p>
       <!-- Host sieht hier Live-Ergebnisse (Umfrage, Wortwolke, Skala, ...) -->
       <div id="hostResults" class="host-results" hidden></div>
+      <!-- Automatische Punkte-Übersicht, sobald alle geantwortet haben (Host + Teilnehmer) -->
+      <div id="overviewBox" class="overview-box" hidden>
+        <h3 id="overviewTitle">Punkte-Übersicht</h3>
+        <ol id="overviewList" class="overview-list"></ol>
+      </div>
       <button type="button" id="nextBtn" class="btn-primary" hidden>Nächste Frage</button>
     </div>
 

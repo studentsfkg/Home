@@ -32,6 +32,7 @@ let myName = "";
 let isHost = false;
 let answeredIndex = -1;
 let renderedIndex = -1;
+let missedResetIndex = -1;
 let pollTimer = null;
 let timerTimer = null;
 let currentQuestion = null;
@@ -75,6 +76,9 @@ const qHostAnswers = document.getElementById("qHostAnswers");
 const qOptions = document.getElementById("qOptions");
 const answerFeedback = document.getElementById("answerFeedback");
 const hostResults = document.getElementById("hostResults");
+const overviewBox = document.getElementById("overviewBox");
+const overviewTitle = document.getElementById("overviewTitle");
+const overviewList = document.getElementById("overviewList");
 const nextBtn = document.getElementById("nextBtn");
 const podiumBox = document.getElementById("podiumBox");
 const podiumList = document.getElementById("podiumList");
@@ -95,6 +99,39 @@ function shuffle(arr) {
 
 function newQuestion(type = "quiz") {
   return { type, q: "", opts: ["", "", "", ""], a: 0, points: 1000, timeLimit: 30, min: 0, max: 100, correctValue: 50, scaleMax: 5 };
+}
+
+/** Spieler-Daten normalisieren (alte Räume speicherten nur eine Zahl als Punkte). */
+function normalizePlayers(raw) {
+  const out = {};
+  for (const [name, v] of Object.entries(raw || {})) {
+    if (typeof v === "number") {
+      out[name] = { points: v, streak: 0, best: 0, kicked: false };
+    } else {
+      out[name] = { points: 0, streak: 0, best: 0, kicked: false, ...(v || {}) };
+    }
+  }
+  return out;
+}
+
+function emptyPlayer() {
+  return { points: 0, streak: 0, best: 0, kicked: false };
+}
+
+/** Punkte mit Zeitbonus: volle Punkte sofort, mindestens 50 % bei Ablauf. */
+function calcPoints(base, elapsed, limit) {
+  if (!base || base <= 0) return 0;
+  const factor = 1 - 0.5 * Math.min(1, elapsed / (limit || 30));
+  return Math.round(base * factor);
+}
+
+function elapsedSeconds() {
+  if (!currentStartedAt) return 0;
+  return Math.max(0, (Date.now() - new Date(currentStartedAt).getTime()) / 1000);
+}
+
+function timeIsUp() {
+  return currentStartedAt && elapsedSeconds() >= (currentTimeLimit || 30);
 }
 
 /* ---------- Fragen-Editor ---------- */
@@ -123,7 +160,6 @@ function renderEditor() {
     head.append(title, del);
     box.appendChild(head);
 
-    // Typ
     const typeWrap = document.createElement("div");
     const typeLabel = document.createElement("label");
     typeLabel.className = "q-label";
@@ -143,7 +179,6 @@ function renderEditor() {
     typeWrap.append(typeLabel, typeSel);
     box.appendChild(typeWrap);
 
-    // Fragetext
     const qInput = document.createElement("input");
     qInput.type = "text";
     qInput.maxLength = 200;
@@ -152,7 +187,6 @@ function renderEditor() {
     qInput.addEventListener("input", () => { editorQuestions[qi].q = qInput.value; });
     box.appendChild(qInput);
 
-    // Typ-spezifische Felder
     const fields = document.createElement("div");
     fields.className = "form-col";
     fields.style.marginTop = "0";
@@ -181,8 +215,7 @@ function renderEditor() {
         fields.appendChild(row);
       });
     } else if (item.type === "truefalse") {
-      const opts = ["Wahr", "Falsch"];
-      opts.forEach((label, oi) => {
+      ["Wahr", "Falsch"].forEach((label, oi) => {
         const row = document.createElement("div");
         row.className = "opt-row";
         const radio = document.createElement("input");
@@ -281,7 +314,6 @@ function renderEditor() {
     }
     box.appendChild(fields);
 
-    // Punkte + Zeit
     const row2 = document.createElement("div");
     row2.className = "q-row";
     const ptsWrap = document.createElement("div");
@@ -500,9 +532,15 @@ joinForm.addEventListener("submit", async e => {
     joinMsg.textContent = "Raum nicht gefunden.";
     return;
   }
-  const players = data.players || {};
-  if (!players[name]) players[name] = 0;
+  const players = normalizePlayers(data.players || {});
+  if (players[name]?.kicked) {
+    joinMsg.textContent = "Dieser Name wurde vom Host gekickt.";
+    joinMsg.style.color = "#f87171";
+    return;
+  }
+  if (!players[name]) players[name] = emptyPlayer();
   await sb.from("quiz_rooms").update({ players }).eq("code", code);
+  joinMsg.textContent = "";
   isHost = false;
   myName = name;
   enterRoom(code);
@@ -516,6 +554,7 @@ function enterRoom(code) {
   roomCodeEl.textContent = code;
   answeredIndex = -1;
   renderedIndex = -1;
+  missedResetIndex = -1;
   roleHint.textContent = isHost
     ? "Du bist der Host – du siehst die Frage mit den Antworten und schaltest weiter."
     : "Du bist Teilnehmer – tippe auf die richtige Antwort.";
@@ -524,9 +563,17 @@ function enterRoom(code) {
   timerTimer = setInterval(updateTimer, 500);
 }
 
-function elapsedSeconds() {
-  if (!currentStartedAt) return 0;
-  return Math.max(0, (Date.now() - new Date(currentStartedAt).getTime()) / 1000);
+/** Gekickte Teilnehmer verlassen das Quiz automatisch. */
+function leaveAsKicked() {
+  clearInterval(pollTimer);
+  clearInterval(timerTimer);
+  pollTimer = timerTimer = null;
+  currentCode = "";
+  roomView.hidden = true;
+  menuView.hidden = false;
+  builderView.hidden = false;
+  joinMsg.textContent = "Du wurdest vom Host gekickt und hast das Quiz verlassen.";
+  joinMsg.style.color = "#f87171";
 }
 
 function updateTimer() {
@@ -542,26 +589,48 @@ function updateTimer() {
   }
 }
 
-async function submitAnswer(answer, feedbackText, points) {
+/**
+ * Antwort absenden: Antwort + erreichte Punkte in quiz_answers speichern,
+ * eigene Punkte/Streak im Raum aktualisieren.
+ */
+async function submitAnswer(answer, feedbackText, points, scored) {
   await sb.from("quiz_answers").insert({
     room_code: currentCode,
     player: myName,
     question_index: renderedIndex,
-    answer
+    answer: { ...answer, pts: points }
   });
-  if (points > 0) {
-    const { data: latest } = await sb.from("quiz_rooms").select("players").eq("code", currentCode).single();
-    const pMap = latest?.players || {};
-    pMap[myName] = (pMap[myName] || 0) + points;
-    await sb.from("quiz_rooms").update({ players: pMap }).eq("code", currentCode);
+  const { data: latest } = await sb.from("quiz_rooms").select("players").eq("code", currentCode).single();
+  const pMap = normalizePlayers(latest?.players || {});
+  const p = pMap[myName] || emptyPlayer();
+  p.points += points;
+  if (SCORING_TYPES.includes(currentQuestion?.type)) {
+    if (scored) {
+      p.streak += 1;
+      p.best = Math.max(p.best, p.streak);
+    } else {
+      p.streak = 0;
+    }
   }
-  answerFeedback.textContent = feedbackText;
+  pMap[myName] = p;
+  await sb.from("quiz_rooms").update({ players: pMap }).eq("code", currentCode);
+  const streakText = (SCORING_TYPES.includes(currentQuestion?.type) && scored && p.streak >= 2)
+    ? ` – 🔥 Streak ×${p.streak}`
+    : "";
+  answerFeedback.textContent = feedbackText + streakText;
 }
 
-function calcPoints(base, elapsed, limit) {
-  if (!base || base <= 0) return 0;
-  const factor = 1 - 0.5 * Math.min(1, elapsed / (limit || 30));
-  return Math.round(base * factor);
+/** Nicht geantwortete Wertungsfrage bricht den Streak (einmal pro Frage). */
+async function missedStreakReset() {
+  if (isHost || missedResetIndex === renderedIndex) return;
+  missedResetIndex = renderedIndex;
+  const { data: latest } = await sb.from("quiz_rooms").select("players").eq("code", currentCode).single();
+  const pMap = normalizePlayers(latest?.players || {});
+  const p = pMap[myName];
+  if (!p || p.streak === 0) return;
+  p.streak = 0;
+  pMap[myName] = p;
+  await sb.from("quiz_rooms").update({ players: pMap }).eq("code", currentCode);
 }
 
 async function refreshRoom() {
@@ -569,9 +638,16 @@ async function refreshRoom() {
   const { data } = await sb.from("quiz_rooms").select("*").eq("code", currentCode).single();
   if (!data) return;
 
+  const players = normalizePlayers(data.players || {});
+
+  // Gekickte Teilnehmer fliegen automatisch raus
+  if (!isHost && players[myName]?.kicked) {
+    leaveAsKicked();
+    return;
+  }
+
   roomStatusEl.textContent = data.status;
-  const players = data.players || {};
-  const names = Object.keys(players);
+  const names = Object.keys(players).filter(n => !players[n].kicked);
 
   if (data.status === "lobby") {
     lobbyBox.hidden = false;
@@ -581,7 +657,17 @@ async function refreshRoom() {
     playerList.innerHTML = "";
     for (const n of names) {
       const li = document.createElement("li");
-      li.textContent = n;
+      const span = document.createElement("span");
+      span.textContent = n;
+      li.appendChild(span);
+      if (isHost) {
+        const kickBtn = document.createElement("button");
+        kickBtn.type = "button";
+        kickBtn.className = "kick-btn";
+        kickBtn.textContent = "✕ kicken";
+        kickBtn.addEventListener("click", () => kickPlayer(n));
+        li.appendChild(kickBtn);
+      }
       playerList.appendChild(li);
     }
     startQuizBtn.hidden = !isHost;
@@ -603,24 +689,103 @@ async function refreshRoom() {
     if (renderedIndex !== data.current_index) {
       renderedIndex = data.current_index;
       puzzlePick = [];
+      overviewBox.hidden = true;
       if (isHost) renderHostQuestion(qObj);
       else renderParticipantQuestion(qObj);
     }
     nextBtn.hidden = !isHost;
     nextBtn.textContent = (data.current_index + 1 >= (data.questions || []).length) ? "Quiz beenden" : "Nächste Frage";
-    if (isHost) refreshHostResults(qObj, names.length);
+
+    // Antworten dieser Frage laden (einmal pro Poll)
+    const { data: ansRows } = await sb.from("quiz_answers")
+      .select("*")
+      .eq("room_code", currentCode)
+      .eq("question_index", data.current_index);
+    const rows = ansRows || [];
+    const answeredSet = new Set(rows.map(r => r.player));
+    const activeNames = names;
+
+    if (isHost) refreshHostResults(qObj, activeNames.length, rows);
+
+    // Automatische Punkte-Übersicht: sobald alle geantwortet haben (oder Zeit um)
+    const allAnswered = activeNames.length > 0 && activeNames.every(n => answeredSet.has(n));
+    const overviewDue = qObj.type !== "info" && (allAnswered || timeIsUp());
+    if (overviewDue) {
+      if (!isHost && SCORING_TYPES.includes(qObj.type) && !answeredSet.has(myName)) {
+        await missedStreakReset();
+      }
+      renderOverview(players, rows, allAnswered);
+    }
   } else if (data.status === "finished") {
     lobbyBox.hidden = true;
     questionBox.hidden = true;
     podiumBox.hidden = false;
-    const sorted = Object.entries(players).sort((a, b) => b[1] - a[1]);
+    const sorted = Object.entries(players)
+      .filter(([, p]) => !p.kicked)
+      .sort((a, b) => b[1].points - a[1].points);
     podiumList.innerHTML = "";
-    for (const [n, pts] of sorted) {
+    for (const [n, p] of sorted) {
       const li = document.createElement("li");
-      li.textContent = `${n} – ${pts} Punkte`;
+      li.textContent = `${n} – ${p.points} Punkte` + (p.best >= 2 ? ` (Best-Streak 🔥 ${p.best})` : "");
       podiumList.appendChild(li);
     }
   }
+}
+
+/** Host kickt einen Spieler – der Gekickte verlässt sein Gerät automatisch. */
+async function kickPlayer(name) {
+  const { data: latest } = await sb.from("quiz_rooms").select("players").eq("code", currentCode).single();
+  const pMap = normalizePlayers(latest?.players || {});
+  if (!pMap[name]) return;
+  pMap[name].kicked = true;
+  await sb.from("quiz_rooms").update({ players: pMap }).eq("code", currentCode);
+  refreshRoom();
+}
+
+/** Punkte-Übersicht für Host + Teilnehmer, sobald alle geantwortet haben. */
+function renderOverview(players, rows, allAnswered) {
+  overviewBox.hidden = false;
+  overviewTitle.textContent = allAnswered
+    ? "🎉 Alle haben geantwortet – Punkte-Übersicht"
+    : "⏱️ Zeit um – Punkte-Übersicht";
+
+  const ptsByPlayer = {};
+  rows.forEach(r => {
+    const pts = r.answer && Number.isFinite(r.answer.pts) ? r.answer.pts : 0;
+    ptsByPlayer[r.player] = (ptsByPlayer[r.player] || 0) + pts;
+  });
+
+  const active = Object.entries(players).filter(([, p]) => !p.kicked);
+  active.sort((a, b) => b[1].points - a[1].points);
+
+  overviewList.innerHTML = "";
+  active.forEach(([name, p], i) => {
+    const li = document.createElement("li");
+
+    const rank = document.createElement("span");
+    rank.className = "ov-rank";
+    rank.textContent = `${i + 1}.`;
+
+    const nameEl = document.createElement("span");
+    nameEl.className = "ov-name";
+    nameEl.textContent = name;
+
+    const gain = document.createElement("span");
+    const gainPts = ptsByPlayer[name] || 0;
+    gain.className = "ov-gain" + (gainPts > 0 ? "" : " zero");
+    gain.textContent = `+${gainPts}`;
+
+    const streak = document.createElement("span");
+    streak.className = "streak-chip" + (p.streak >= 1 ? "" : " cold");
+    streak.textContent = p.streak >= 1 ? `🔥 ×${p.streak}` : "🔥 ×0";
+
+    const total = document.createElement("span");
+    total.className = "ov-total";
+    total.textContent = `⭐ ${p.points}`;
+
+    li.append(rank, nameEl, gain, streak, total);
+    overviewList.appendChild(li);
+  });
 }
 
 function renderHostQuestion(qObj) {
@@ -699,7 +864,7 @@ function renderParticipantQuestion(qObj) {
         grid.querySelectorAll(".ans-btn").forEach(b => { b.disabled = true; });
         const isCorrect = idx === qObj.a;
         const pts = isCorrect ? calcPoints(qObj.points, elapsedSeconds(), currentTimeLimit) : 0;
-        await submitAnswer({ choice: idx }, isCorrect ? `Richtig! +${pts} Punkte` : "Leider falsch!", pts);
+        await submitAnswer({ choice: idx }, isCorrect ? `Richtig! +${pts} Punkte` : "Leider falsch!", pts, isCorrect);
       });
       grid.appendChild(btn);
     });
@@ -753,7 +918,7 @@ function renderParticipantQuestion(qObj) {
       submit.disabled = true;
       const isCorrect = puzzlePick.every((v, i) => v === i);
       const pts = isCorrect ? calcPoints(qObj.points, elapsedSeconds(), currentTimeLimit) : 0;
-      await submitAnswer({ order: puzzlePick }, isCorrect ? `Richtig! +${pts} Punkte` : "Leider falsch!", pts);
+      await submitAnswer({ order: puzzlePick }, isCorrect ? `Richtig! +${pts} Punkte` : "Leider falsch!", pts, isCorrect);
     });
     qOptions.append(pool, seq, submit);
   } else if (qObj.type === "slider") {
@@ -781,7 +946,7 @@ function renderParticipantQuestion(qObj) {
       const rangeSize = (qObj.max - qObj.min) || 1;
       const accuracy = 1 - Math.abs(answerVal - qObj.correctValue) / rangeSize;
       const pts = (qObj.points || 0) > 0 ? Math.round(qObj.points * Math.max(0, accuracy) * (1 - 0.5 * Math.min(1, elapsedSeconds() / currentTimeLimit))) : 0;
-      await submitAnswer({ value: answerVal }, `Abgegeben: ${answerVal} – +${pts} Punkte`, pts);
+      await submitAnswer({ value: answerVal }, `Abgegeben: ${answerVal} – +${pts} Punkte`, pts, pts > 0);
     });
     wrap.append(val, range, submit);
     qOptions.appendChild(wrap);
@@ -799,7 +964,7 @@ function renderParticipantQuestion(qObj) {
         answeredIndex = renderedIndex;
         btn.classList.add("picked");
         grid.querySelectorAll(".ans-btn").forEach(b => { b.disabled = true; });
-        await submitAnswer({ choice: idx }, "Stimme abgegeben!", 0);
+        await submitAnswer({ choice: idx }, "Stimme abgegeben!", 0, null);
       });
       grid.appendChild(btn);
     });
@@ -822,7 +987,7 @@ function renderParticipantQuestion(qObj) {
       answeredIndex = renderedIndex;
       input.disabled = true;
       submit.disabled = true;
-      await submitAnswer({ word }, "Wort abgesendet!", 0);
+      await submitAnswer({ word }, "Wort abgesendet!", 0, null);
     });
     wrap.append(input, submit);
     qOptions.appendChild(wrap);
@@ -844,7 +1009,7 @@ function renderParticipantQuestion(qObj) {
       answeredIndex = renderedIndex;
       input.disabled = true;
       submit.disabled = true;
-      await submitAnswer({ text }, "Antwort abgesendet!", 0);
+      await submitAnswer({ text }, "Antwort abgesendet!", 0, null);
     });
     wrap.append(input, submit);
     qOptions.appendChild(wrap);
@@ -868,12 +1033,12 @@ function renderParticipantQuestion(qObj) {
       answeredIndex = renderedIndex;
       input.disabled = true;
       submit.disabled = true;
-      await submitAnswer({ text }, "Idee abgesendet! Tippe jetzt auf 👍, um Ideen zu unterstützen.", 0);
-      loadBrainstormList(qObj);
+      await submitAnswer({ text }, "Idee abgesendet! Tippe jetzt auf 👍, um Ideen zu unterstützen.", 0, null);
+      loadBrainstormList();
     });
     wrap.append(input, submit, list);
     qOptions.appendChild(wrap);
-    loadBrainstormList(qObj);
+    loadBrainstormList();
   } else if (qObj.type === "scale") {
     const row = document.createElement("div");
     row.className = "scale-row";
@@ -888,7 +1053,7 @@ function renderParticipantQuestion(qObj) {
         answeredIndex = renderedIndex;
         btn.classList.add("picked");
         row.querySelectorAll(".scale-btn").forEach(b => { b.disabled = true; });
-        await submitAnswer({ value: v }, "Bewertung abgegeben!", 0);
+        await submitAnswer({ value: v }, "Bewertung abgegeben!", 0, null);
       });
       row.appendChild(btn);
     }
@@ -896,12 +1061,12 @@ function renderParticipantQuestion(qObj) {
   }
 }
 
-async function loadBrainstormList(qObj) {
+async function loadBrainstormList() {
   const list = document.getElementById("brainstormList");
   if (!list) return;
   const { data } = await sb.from("quiz_answers").select("*").eq("room_code", currentCode).eq("question_index", renderedIndex);
   const rows = data || [];
-  const ideas = rows.filter(r => r.answer && r.answer.text);
+  const ideas = rows.filter(r => r.answer && r.answer.text && !( "upvote_for" in (r.answer || {}) ));
   const upvotes = rows.filter(r => r.answer && r.answer.upvote_for);
   const counts = {};
   upvotes.forEach(r => { counts[r.answer.upvote_for] = (counts[r.answer.upvote_for] || 0) + 1; });
@@ -928,7 +1093,7 @@ async function loadBrainstormList(qObj) {
         question_index: renderedIndex,
         answer: { upvote_for: idea.id }
       });
-      loadBrainstormList(qObj);
+      loadBrainstormList();
     });
     li.append(span, btn);
     ul.appendChild(li);
@@ -936,11 +1101,8 @@ async function loadBrainstormList(qObj) {
   list.appendChild(ul);
 }
 
-async function refreshHostResults(qObj, totalPlayers) {
-  const { data } = await sb.from("quiz_answers").select("*").eq("room_code", currentCode).eq("question_index", renderedIndex);
-  const rows = data || [];
+function refreshHostResults(qObj, totalPlayers, rows) {
   hostResults.innerHTML = "";
-
   const head = document.createElement("h3");
   hostResults.appendChild(head);
 
@@ -1004,7 +1166,7 @@ async function refreshHostResults(qObj, totalPlayers) {
     });
     hostResults.appendChild(ul);
   } else if (qObj.type === "brainstorm") {
-    const ideas = rows.filter(r => r.answer && r.answer.text);
+    const ideas = rows.filter(r => r.answer && r.answer.text && !("upvote_for" in (r.answer || {})));
     const upvotes = rows.filter(r => r.answer && r.answer.upvote_for);
     const counts = {};
     upvotes.forEach(r => { counts[r.answer.upvote_for] = (counts[r.answer.upvote_for] || 0) + 1; });
