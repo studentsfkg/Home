@@ -33,6 +33,8 @@ let isHost = false;
 let answeredIndex = -1;
 let renderedIndex = -1;
 let missedResetIndex = -1;
+let myScoredIndex = -1;
+let myScored = false;
 let pollTimer = null;
 let timerTimer = null;
 let currentQuestion = null;
@@ -614,10 +616,8 @@ async function submitAnswer(answer, feedbackText, points, scored) {
   }
   pMap[myName] = p;
   await sb.from("quiz_rooms").update({ players: pMap }).eq("code", currentCode);
-  const streakText = (SCORING_TYPES.includes(currentQuestion?.type) && scored && p.streak >= 2)
-    ? ` – 🔥 Streak ×${p.streak}`
-    : "";
-  answerFeedback.textContent = feedbackText + streakText;
+  // Kein Ergebnis-Feedback vor der Auswertung – sonst könnten Mitspieler Schlüsse ziehen
+  answerFeedback.textContent = feedbackText;
 }
 
 /** Nicht geantwortete Wertungsfrage bricht den Streak (einmal pro Frage). */
@@ -683,13 +683,11 @@ async function refreshRoom() {
     currentQuestion = qObj;
     currentStartedAt = data.question_started_at;
     currentTimeLimit = qObj.timeLimit || 30;
-    qTitle.textContent = `Frage ${data.current_index + 1}: ${qObj.q}`;
-    timerWrap.hidden = qObj.type === "info";
 
     if (renderedIndex !== data.current_index) {
       renderedIndex = data.current_index;
       puzzlePick = [];
-      overviewBox.hidden = true;
+      qTitle.textContent = `Frage ${data.current_index + 1}: ${qObj.q}`;
       if (isHost) renderHostQuestion(qObj);
       else renderParticipantQuestion(qObj);
     }
@@ -707,14 +705,14 @@ async function refreshRoom() {
 
     if (isHost) refreshHostResults(qObj, activeNames.length, rows);
 
-    // Automatische Punkte-Übersicht: sobald alle geantwortet haben (oder Zeit um)
+    // Auswertung automatisch: sobald alle geantwortet haben ODER die Zeit um ist
     const allAnswered = activeNames.length > 0 && activeNames.every(n => answeredSet.has(n));
-    const overviewDue = qObj.type !== "info" && (allAnswered || timeIsUp());
-    if (overviewDue) {
+    const revealDue = qObj.type !== "info" && (allAnswered || timeIsUp());
+    if (revealDue) {
       if (!isHost && SCORING_TYPES.includes(qObj.type) && !answeredSet.has(myName)) {
         await missedStreakReset();
       }
-      renderOverview(players, rows, allAnswered);
+      applyReveal(qObj, players, rows, allAnswered, answeredSet);
     }
   } else if (data.status === "finished") {
     lobbyBox.hidden = true;
@@ -742,8 +740,46 @@ async function kickPlayer(name) {
   refreshRoom();
 }
 
-/** Punkte-Übersicht für Host + Teilnehmer, sobald alle geantwortet haben. */
+/**
+ * Auswertung (alle geantwortet ODER Zeit um):
+ * - Host: Frage + Antwortmöglichkeiten verschwinden, es bleibt NUR die Punkte-Tabelle
+ *   (bei Nicht-Wertungsfragen zusätzlich die Ergebnisse, z. B. Umfrage-Balken).
+ * - Teilnehmer: nur noch das Feedback, ob die eigene Antwort richtig/falsch war –
+ *   und zwar erst jetzt, damit niemand vorher Schlüsse ziehen kann. Keine Tabelle!
+ */
+function applyReveal(qObj, players, rows, allAnswered, answeredSet) {
+  const scoring = SCORING_TYPES.includes(qObj.type);
+
+  if (isHost) {
+    qTitle.hidden = true;
+    timerWrap.hidden = true;
+    qHostAnswers.hidden = true;
+    qOptions.hidden = true;
+    answerFeedback.hidden = true;
+    hostResults.hidden = scoring; // Wertungsfrage: nur Tabelle; Umfrage & Co.: zusätzlich Ergebnisse
+    overviewBox.hidden = false;
+    renderOverview(players, rows, allAnswered);
+  } else {
+    qTitle.hidden = true;
+    timerWrap.hidden = true;
+    qOptions.hidden = true;
+    hostResults.hidden = true;
+    overviewBox.hidden = true;
+    answerFeedback.hidden = false;
+    answerFeedback.classList.add("reveal");
+    if (scoring) {
+      if (!answeredSet.has(myName)) answerFeedback.textContent = "⏱️ Zeit um – keine Antwort abgegeben.";
+      else if (myScoredIndex === renderedIndex && myScored) answerFeedback.textContent = "✅ Richtig!";
+      else answerFeedback.textContent = "❌ Leider falsch!";
+    } else {
+      answerFeedback.textContent = answeredSet.has(myName) ? "✅ Antwort abgegeben." : "Keine Antwort abgegeben.";
+    }
+  }
+}
+
+/** Punkte-Tabelle (nur Host): Rang, Punkte diese Frage, Streak, Gesamtpunkte. */
 function renderOverview(players, rows, allAnswered) {
+  if (!isHost) return;
   overviewBox.hidden = false;
   overviewTitle.textContent = allAnswered
     ? "🎉 Alle haben geantwortet – Punkte-Übersicht"
@@ -789,54 +825,59 @@ function renderOverview(players, rows, allAnswered) {
 }
 
 function renderHostQuestion(qObj) {
+  // Host sieht Frage + Antwortmöglichkeiten, aber NIE die richtige Antwort
+  qTitle.hidden = false;
   qOptions.hidden = true;
   answerFeedback.hidden = true;
-  hostResults.hidden = false;
-  hostResults.innerHTML = "";
+  hostResults.hidden = true;
+  overviewBox.hidden = true;
+  timerWrap.hidden = qObj.type === "info";
   qHostAnswers.hidden = false;
   qHostAnswers.innerHTML = "";
+  qHostAnswers.style.listStyle = "none";
 
   if (qObj.type === "quiz") {
+    const letters = ["A", "B", "C", "D"];
     qObj.opts.forEach((optText, idx) => {
       const li = document.createElement("li");
-      li.textContent = optText + (idx === qObj.a ? "  ✓ (richtig)" : "");
-      if (idx === qObj.a) li.className = "correct";
+      li.textContent = `${letters[idx]}) ${optText}`;
       qHostAnswers.appendChild(li);
     });
   } else if (qObj.type === "truefalse") {
-    ["Wahr", "Falsch"].forEach((label, idx) => {
+    ["Wahr", "Falsch"].forEach(label => {
       const li = document.createElement("li");
-      li.textContent = label + (idx === qObj.a ? "  ✓ (richtig)" : "");
-      if (idx === qObj.a) li.className = "correct";
+      li.textContent = label;
       qHostAnswers.appendChild(li);
     });
   } else if (qObj.type === "puzzle") {
-    qObj.opts.forEach((optText, idx) => {
+    // Teile in zufälliger Reihenfolge zeigen – die richtige Ordnung bleibt verborgen
+    shuffle(qObj.opts).forEach(optText => {
       const li = document.createElement("li");
-      li.textContent = `${idx + 1}. ${optText}`;
+      li.textContent = optText;
       qHostAnswers.appendChild(li);
     });
-  } else if (qObj.type === "slider") {
-    const li = document.createElement("li");
-    li.textContent = `Richtige Zahl: ${qObj.correctValue} (von ${qObj.min} bis ${qObj.max})`;
-    li.className = "correct";
-    qHostAnswers.appendChild(li);
   } else if (qObj.type === "poll") {
     qObj.opts.forEach(optText => {
+      if (!optText) return;
       const li = document.createElement("li");
       li.textContent = optText;
       qHostAnswers.appendChild(li);
     });
   } else {
+    // Slider & Co.: keine Antwortliste – die richtige Zahl bleibt verborgen
     qHostAnswers.hidden = true;
   }
 }
 
 function renderParticipantQuestion(qObj) {
+  qTitle.hidden = false;
   qHostAnswers.hidden = true;
   hostResults.hidden = true;
+  overviewBox.hidden = true;
+  timerWrap.hidden = qObj.type === "info";
   qOptions.hidden = false;
   answerFeedback.hidden = false;
+  answerFeedback.classList.remove("reveal");
   answerFeedback.textContent = "";
   qOptions.innerHTML = "";
 
@@ -864,7 +905,7 @@ function renderParticipantQuestion(qObj) {
         grid.querySelectorAll(".ans-btn").forEach(b => { b.disabled = true; });
         const isCorrect = idx === qObj.a;
         const pts = isCorrect ? calcPoints(qObj.points, elapsedSeconds(), currentTimeLimit) : 0;
-        await submitAnswer({ choice: idx }, isCorrect ? `Richtig! +${pts} Punkte` : "Leider falsch!", pts, isCorrect);
+        await submitAnswer({ choice: idx }, "Antwort abgegeben – das Ergebnis kommt, wenn alle fertig sind.", pts, isCorrect);
       });
       grid.appendChild(btn);
     });
@@ -918,7 +959,7 @@ function renderParticipantQuestion(qObj) {
       submit.disabled = true;
       const isCorrect = puzzlePick.every((v, i) => v === i);
       const pts = isCorrect ? calcPoints(qObj.points, elapsedSeconds(), currentTimeLimit) : 0;
-      await submitAnswer({ order: puzzlePick }, isCorrect ? `Richtig! +${pts} Punkte` : "Leider falsch!", pts, isCorrect);
+      await submitAnswer({ order: puzzlePick }, "Antwort abgegeben – das Ergebnis kommt, wenn alle fertig sind.", pts, isCorrect);
     });
     qOptions.append(pool, seq, submit);
   } else if (qObj.type === "slider") {
@@ -946,7 +987,7 @@ function renderParticipantQuestion(qObj) {
       const rangeSize = (qObj.max - qObj.min) || 1;
       const accuracy = 1 - Math.abs(answerVal - qObj.correctValue) / rangeSize;
       const pts = (qObj.points || 0) > 0 ? Math.round(qObj.points * Math.max(0, accuracy) * (1 - 0.5 * Math.min(1, elapsedSeconds() / currentTimeLimit))) : 0;
-      await submitAnswer({ value: answerVal }, `Abgegeben: ${answerVal} – +${pts} Punkte`, pts, pts > 0);
+      await submitAnswer({ value: answerVal }, "Antwort abgegeben – das Ergebnis kommt, wenn alle fertig sind.", pts, pts > 0);
     });
     wrap.append(val, range, submit);
     qOptions.appendChild(wrap);
@@ -1238,4 +1279,6 @@ leaveBtn.addEventListener("click", () => {
   clearInterval(pollTimer);
   clearInterval(timerTimer);
   location.reload();
+});
+ad();
 });

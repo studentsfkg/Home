@@ -189,4 +189,7 @@ input[type="text"], input[type="number"], select, textarea {
 }
 .kick-btn:hover { background: color-mix(in srgb, #f87171 15%, transparent); }
 
+/* Feedback in der Auswertung (Teilnehmer sehen NUR das) */
+.msg.reveal { font-size: 20px; text-align: center; padding: 16px 8px; }
+
 [hidden] { display: none !important; }
