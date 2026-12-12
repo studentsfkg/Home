@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "fkg-students-v68";
+const CACHE_NAME = "fkg-students-v69";
 
 const APP_FILES = [
   "/",
@@ -68,7 +68,7 @@ const APP_FILES = [
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_FILES))
+      .then(cache => cache.addAll(APP_FILES.map(path => new Request(path, { cache: "reload" }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -96,32 +96,11 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then(response => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache =>
-              cache.put(request, copy)
-            );
-          }
-          return response;
-        })
-        .catch(async () => {
-          return (
-            await caches.match(request) ||
-            await caches.match("/offline.html") ||
-            Response.error()
-          );
-        })
-    );
-    return;
-  }
-
+  // Immer zuerst aus dem Netz laden (cache: "no-cache" umgeht den HTTP-Cache),
+  // damit neue Versionen SOFORT ankommen. Offline dient der eigene Cache als Fallback.
   event.respondWith(
-    caches.match(request).then(cached => {
-      const network = fetch(request).then(response => {
+    fetch(request, { cache: "no-cache" })
+      .then(response => {
         if (response.ok) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then(cache =>
@@ -129,9 +108,14 @@ self.addEventListener("fetch", event => {
           );
         }
         return response;
-      });
-
-      return cached || network;
-    })
+      })
+      .catch(async () => {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        if (request.mode === "navigate") {
+          return (await caches.match("/offline.html")) || Response.error();
+        }
+        return Response.error();
+      })
   );
 });

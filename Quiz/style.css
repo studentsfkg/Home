@@ -191,5 +191,6 @@ input[type="text"], input[type="number"], select, textarea {
 
 /* Feedback in der Auswertung (Teilnehmer sehen NUR das) */
 .msg.reveal { font-size: 20px; text-align: center; padding: 16px 8px; }
+.version-line { text-align: center; margin-top: 28px; font-size: 12px; opacity: .7; }
 
 [hidden] { display: none !important; }
