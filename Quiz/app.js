@@ -1280,5 +1280,3 @@ leaveBtn.addEventListener("click", () => {
   clearInterval(timerTimer);
   location.reload();
 });
-ad();
-});
