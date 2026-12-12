@@ -95,3 +95,4 @@ input {
   padding: 10px 16px; font-size: 14px; font-weight: 700; cursor: pointer; align-self: flex-start;
 }
 .msg { margin: 8px 0 0; font-size: 13px; font-weight: 600; min-height: 18px; }
+[hidden] { display: none !important; }
