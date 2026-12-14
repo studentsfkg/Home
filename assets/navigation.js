@@ -132,7 +132,6 @@
     {
       label: "🏫 Schulleben",
       children: [
-        { label: "Stundenpläne", url: "/Schulleben/Stundenpl%C3%A4ne/" },
         { label: "Mensaplan", url: "/Schulleben/Mensa/" },
         { label: "Ferienkalender", url: "/Schulleben/Ferien/" },
         { label: "Fundsachen", url: "/Schulleben/Fundsachen/" },
