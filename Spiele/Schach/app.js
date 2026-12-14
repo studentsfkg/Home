@@ -1408,7 +1408,7 @@ function showAnalysisPly(ply) {
   if (analysisPly === 0) {
     game = new Chess();
     analysisEval.textContent = "0.0";
-    evalBarWhite.style.width = "50%";
+    evalBarWhite.style.transform = "scaleX(0.5)";
     analysisPlyLabel.textContent = "Start";
     analysisStatus.textContent = "Ausgangsstellung";
   } else {
@@ -1417,7 +1417,7 @@ function showAnalysisPly(ply) {
     analysisEval.textContent = entry.evalText;
     const clamped = Math.max(-600, Math.min(600, entry.evalWhite));
     const pct = Math.round(50 + (clamped / 600) * 45);
-    evalBarWhite.style.width = `${pct}%`;
+    evalBarWhite.style.transform = `scaleX(${pct / 100})`;
     analysisPlyLabel.textContent = `Zug ${Math.ceil(entry.ply / 2)} (${entry.side === "w" ? "Weiß" : "Schwarz"})`;
     analysisStatus.innerHTML =
       `<span class="analysis-badge" style="background:${entry.category.color}">${entry.category.symbol}</span>` +

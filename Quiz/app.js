@@ -86,7 +86,7 @@ const podiumList = document.getElementById("podiumList");
 const leaveBtn = document.getElementById("leaveBtn");
 
 // Sichtbare Versionsnummer: zeigt, welche Version tatsächlich auf dem Gerät läuft
-document.getElementById("appVersion").textContent = "69";
+document.getElementById("appVersion").textContent = "70";
 
 function genCode() {
   return String(Math.floor(100000 + Math.random() * 900000));
@@ -585,8 +585,12 @@ function updateTimer() {
   const limit = currentTimeLimit || 30;
   const elapsed = elapsedSeconds();
   const remaining = Math.max(0, limit - elapsed);
-  timerBar.style.width = `${(remaining / limit) * 100}%`;
-  timerText.textContent = remaining > 0 ? `⏱️ ${Math.ceil(remaining)}s` : "⏱️ Zeit um!";
+  timerBar.style.transform = `scaleX(${remaining / limit})`;
+  const secs = Math.ceil(remaining);
+  // Dringlichkeit in Worten – nicht nur über Farbe/Icon
+  timerText.textContent = remaining > 0
+    ? (secs <= 5 ? `⏳ Nur noch ${secs} Sekunden!` : `⏱️ ${secs}s`)
+    : "⏱️ Zeit um – keine Antworten mehr möglich!";
   if (remaining <= 0 && !isHost && answeredIndex !== renderedIndex) {
     qOptions.querySelectorAll("button, input, textarea").forEach(el => { el.disabled = true; });
     if (!answerFeedback.textContent) answerFeedback.textContent = "Zeit um! Keine Antwort mehr möglich.";
@@ -1190,7 +1194,7 @@ function refreshHostResults(qObj, totalPlayers, rows) {
       track.className = "res-bar-track";
       const fill = document.createElement("div");
       fill.className = "res-bar-fill";
-      fill.style.width = `${pct}%`;
+      fill.style.transform = `scaleX(${pct / 100})`;
       track.appendChild(fill);
       const pctEl = document.createElement("span");
       pctEl.className = "res-bar-pct";
@@ -1256,7 +1260,7 @@ function refreshHostResults(qObj, totalPlayers, rows) {
       track.className = "res-bar-track";
       const fill = document.createElement("div");
       fill.className = "res-bar-fill";
-      fill.style.width = `${pct}%`;
+      fill.style.transform = `scaleX(${pct / 100})`;
       track.appendChild(fill);
       const pctEl = document.createElement("span");
       pctEl.className = "res-bar-pct";
