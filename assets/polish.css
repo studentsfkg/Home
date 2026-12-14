@@ -1,0 +1,86 @@
+/* ============================================================
+   FKG Students – Design Polish
+   Die 17 Design-Polish-Regeln („Before you publish") als globale
+   Basis für alle Seiten. Nutzt die Design-Tokens jeder Seite
+   (--bg, --surface, --surface-2, --text, --muted, --blue, --line)
+   → Regel 10: überall dasselbe Design-System.
+   ============================================================ */
+
+/* Regel 12: nichts scrollt seitwärts */
+html, body { overflow-x: clip; }
+img, svg, video, canvas, iframe { max-width: 100%; height: auto; }
+input, select, textarea { max-width: 100%; }
+code, pre, table { overflow-wrap: anywhere; }
+
+/* Regel 1: weniger Ausrichtungslinien – Weichraum statt Trennlinie */
+header.site-header {
+  border-bottom: none;
+  box-shadow: 0 12px 32px -20px color-mix(in srgb, var(--text, #fff) 30%, transparent);
+}
+
+/* Regel 4 + 16: eine Farbfamilie + Schatten in Elementfarbe getönt */
+.btn-primary {
+  box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--blue, #4f83f1) 45%, transparent);
+}
+.btn-primary:active {
+  box-shadow: 0 3px 10px -6px color-mix(in srgb, var(--blue, #4f83f1) 45%, transparent);
+}
+
+/* Regel 5: Buttons bleiben einzeilig */
+.btn-primary, .btn-sec, .kick-btn, .scale-btn, .menu-button {
+  white-space: nowrap;
+}
+
+/* Regel 6: eased gradients – weiche S-Kurven-Verläufe statt harter Kanten */
+.timer-bar, .res-bar-fill, .bar-fill {
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--blue, #4f83f1) 35%, transparent) 0%,
+    color-mix(in srgb, var(--blue, #4f83f1) 55%, transparent) 50%,
+    color-mix(in srgb, var(--blue, #4f83f1) 75%, transparent) 100%);
+}
+
+/* Regel 7: geschlagene Nullen in Code und Kennungen (0 ≠ O) */
+code, pre, .code-badge, .code-input {
+  font-variant-numeric: slashed-zero;
+}
+
+/* Regel 8: Überlappungen als Gruppe einblenden */
+@keyframes group-fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.overview-box, .msg.reveal, .host-results {
+  animation: group-fade 0.25s ease both;
+}
+
+/* Regel 9: Highlights ragen heraus */
+mark, .hl {
+  background: color-mix(in srgb, var(--blue, #4f83f1) 25%, transparent);
+  padding: 0.05em 0.3em;
+  margin: 0 -0.15em;
+  border-radius: 0.3em;
+}
+
+/* Regel 11: Fokusring behalten (Tastatur-Navigation sichtbar) */
+:focus-visible {
+  outline: 3px solid var(--blue, #4f83f1);
+  outline-offset: 2px;
+}
+*:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Regel 13: keine dünne Kleinschrift */
+.muted, .msg, small, .q-label, caption, figcaption {
+  font-weight: 500;
+}
+
+/* Regel 17: Anführungszeichen hängen lassen */
+body { hanging-punctuation: first last; }
+blockquote, .quote {
+  text-indent: -0.42em;
+}
+
+/* Regel 15 (Basis): volle Bildschirme nutzen svh –
+   die Höhen selbst stehen in den Seiten-Stylesheets
+   (min-height: 100vh + Fallback 100svh). */

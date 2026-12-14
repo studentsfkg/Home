@@ -68,7 +68,7 @@ function renderPolls(polls) {
 
       const bar = document.createElement("div");
       bar.className = "opt-bar";
-      bar.style.width = hasVoted ? `${pct}%` : "0%";
+      bar.style.transform = `scaleX(${hasVoted ? pct / 100 : 0})`;
 
       const inner = document.createElement("div");
       inner.className = "opt-inner";
