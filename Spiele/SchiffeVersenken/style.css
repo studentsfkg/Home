@@ -147,7 +147,7 @@ button:disabled {
 
 .mode-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   gap: 14px;
   margin: 18px 0;
 }
@@ -163,12 +163,19 @@ button:disabled {
   border: 1px solid var(--border);
   cursor: pointer;
   transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  /* Die Moduskarten sind Buttons – der Text DARF hier umbrechen,
+     damit er immer vollständig im Kasten bleibt. */
+  white-space: normal;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .mode-card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: var(--shadow-accent); }
 .mode-card:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-.mode-card h3 { margin: 0; }
-.mode-card p { margin: 0; color: var(--muted); font-size: 13px; }
+.mode-card h3 { margin: 0; overflow-wrap: break-word; }
+.mode-card p { margin: 0; color: var(--muted); font-size: 13px; overflow-wrap: break-word; }
 
 .mode-icon { font-size: 26px; line-height: 1; }
 
