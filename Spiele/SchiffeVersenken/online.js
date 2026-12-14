@@ -189,6 +189,19 @@ export class OnlineSession {
     return { ok: true, state: result.state };
   }
 
+  // Von der öffentlichen Lobby zugewiesenes Spiel übernehmen.
+  // Der Lobby-Token ist selbst der Spiel-Token.
+  async adoptMatched(code, token, seat) {
+    this.code = code;
+    this.token = token;
+    this.seat = seat;
+    this.lastVersion = -1;
+    this.save();
+    const state = await this.pollOnce();
+    void this.startPolling();
+    return state;
+  }
+
   async place(ships) {
     const result = await this.request("place", { ships });
     if (!result.ok) return result;

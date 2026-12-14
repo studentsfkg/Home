@@ -69,6 +69,7 @@ select, input, .btn-sec {
 .join-row, .code-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .join-row input { flex: 1; min-width: 140px; text-transform: uppercase; }
 .err-text { margin: 0; color: #f87171; font-size: 13px; font-weight: 600; }
+.hint-text { margin: 0; color: var(--muted, #a6adbd); font-size: 13px; font-weight: 600; }
 .muted-text { margin: 0; color: var(--muted); font-size: 13px; }
 .ttt-status {
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px;

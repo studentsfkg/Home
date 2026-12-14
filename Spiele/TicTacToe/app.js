@@ -285,6 +285,63 @@ joinBtn.addEventListener("click", async () => {
   }
 });
 
+// Öffentliche Lobby: per „Gegner suchen" automatisch mit jemandem
+// zusammenfinden, der dasselbe klickt.
+const searchBtn = document.getElementById("searchBtn");
+const searchStatus = document.getElementById("searchStatus");
+let lobbyHandle = null;
+
+searchBtn.addEventListener("click", () => {
+  if (lobbyHandle) {
+    lobbyHandle.cancel();
+    lobbyHandle = null;
+    searchBtn.textContent = "Gegner suchen";
+    searchStatus.hidden = true;
+    return;
+  }
+  onlineError.hidden = true;
+  if (!window.FkgLobby) {
+    onlineError.textContent = "Die Suche ist gerade nicht verfügbar.";
+    onlineError.hidden = false;
+    return;
+  }
+  searchBtn.textContent = "Suche abbrechen";
+  searchStatus.hidden = false;
+  searchStatus.textContent = "Suche nach einem Gegner …";
+  lobbyHandle = window.FkgLobby.search("tictactoe", {
+    onUpdate: update => {
+      if (update.phase === "searching") return;
+      if (update.phase === "cancelled") {
+        searchBtn.textContent = "Gegner suchen";
+        searchStatus.hidden = true;
+        return;
+      }
+      lobbyHandle = null;
+      searchBtn.textContent = "Gegner suchen";
+      if (update.phase === "error") {
+        searchStatus.hidden = true;
+        onlineError.textContent = update.message || "Suche fehlgeschlagen.";
+        onlineError.hidden = false;
+        return;
+      }
+      // Match gefunden: Spiel übernehmen – der Lobby-Token ist der Spiel-Token.
+      searchStatus.textContent = "Gegner gefunden!";
+      saveSession({ code: update.code, token: update.token, seat: update.seat });
+      api({ action: "state", code: update.code, token: update.token })
+        .then(d => {
+          searchStatus.hidden = true;
+          applyOnlineState(d.state);
+          if (d.state.status !== "finished") startPolling();
+        })
+        .catch(err => {
+          searchStatus.hidden = true;
+          onlineError.textContent = err.message || "Spiel konnte nicht geladen werden.";
+          onlineError.hidden = false;
+        });
+    }
+  });
+});
+
 copyBtn.addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(codeDisplay.textContent);
