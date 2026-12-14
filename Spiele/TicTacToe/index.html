@@ -47,6 +47,8 @@
 
   <div id="onlineCard" class="ttt-card" hidden>
     <div id="onlineStart" class="online-start">
+      <button type="button" id="searchBtn" class="btn-primary">Gegner suchen</button>
+      <p id="searchStatus" class="hint-text" role="status" hidden></p>
       <button type="button" id="createBtn" class="btn-primary">Neues Spiel erstellen</button>
       <div class="join-row">
         <input id="codeInput" type="text" maxlength="6" placeholder="Code eingeben (z. B. A7K9P2)" aria-label="Spielcode">
@@ -70,6 +72,7 @@
 
 <script src="/assets/theme.js"></script>
 <script src="/assets/navigation.js"></script>
+<script src="/assets/lobby.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -79,6 +79,8 @@ const onlineClockSelect = document.getElementById("onlineClockSelect");
 const onlineCreateButton = document.getElementById("onlineCreateButton");
 const onlineCodeInput = document.getElementById("onlineCodeInput");
 const onlineJoinButton = document.getElementById("onlineJoinButton");
+const onlineSearchButton = document.getElementById("onlineSearchButton");
+const onlineSearchStatus = document.getElementById("onlineSearchStatus");
 const onlineStartError = document.getElementById("onlineStartError");
 const onlineActionError = document.getElementById("onlineActionError");
 const onlineCodeDisplay = document.getElementById("onlineCodeDisplay");
@@ -1295,6 +1297,62 @@ onlineCodeInput.addEventListener("input", () => {
   const clean = onlineCodeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
   if (clean !== onlineCodeInput.value) onlineCodeInput.value = clean;
 });
+
+// Öffentliche Lobby: per „Gegner suchen" automatisch mit jemandem
+// zusammenfinden, der dasselbe klickt.
+let lobbyHandle = null;
+
+function setSearchUi(searching, text) {
+  if (onlineSearchButton) {
+    onlineSearchButton.textContent = searching ? "Suche abbrechen" : "Gegner suchen";
+  }
+  if (onlineSearchStatus) {
+    onlineSearchStatus.hidden = !text;
+    onlineSearchStatus.textContent = text || "";
+  }
+}
+
+if (onlineSearchButton) {
+  onlineSearchButton.addEventListener("click", () => {
+    if (lobbyHandle) {
+      lobbyHandle.cancel();
+      lobbyHandle = null;
+      setSearchUi(false, "");
+      return;
+    }
+    showOnlineError(onlineStartError, "");
+    setSearchUi(true, "Suche nach einem Gegner …");
+    lobbyHandle = window.FkgLobby.search("chess", {
+      clock: Number(onlineClockSelect.value),
+      onUpdate: async update => {
+        if (update.phase === "searching") {
+          setSearchUi(true, update.message || "Suche nach einem Gegner …");
+          return;
+        }
+        if (update.phase === "cancelled") {
+          setSearchUi(false, "");
+          return;
+        }
+        lobbyHandle = null;
+        if (update.phase === "error") {
+          setSearchUi(false, "");
+          showOnlineError(onlineStartError, update.message || "Suche fehlgeschlagen.");
+          return;
+        }
+        // matched: Spiel wie gewohnt übernehmen.
+        setSearchUi(false, "Gegner gefunden!");
+        ensureOnlineClient();
+        try {
+          await online.adoptMatched(update.code, update.token, update.seat);
+        } catch (error) {
+          showOnlineError(onlineStartError, error?.message || "Spiel konnte nicht geladen werden.");
+        }
+        render();
+        setSearchUi(false, "");
+      }
+    });
+  });
+}
 
 onlineCopyButton.addEventListener("click", async () => {
   const code = onlineState?.code ?? "";

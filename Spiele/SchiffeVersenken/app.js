@@ -36,6 +36,8 @@ const state = {
   online: null,
   onlineStatus: "",
   onlineError: "",
+  searching: false,
+  lobbyHandle: null,
   handoverResolve: null,
 };
 
@@ -49,7 +51,8 @@ function initElements() {
     "game-status", "board-enemy", "board-own", "btn-resign", "btn-menu",
     "handover", "btn-handover-go", "analysis-panel", "analysis-body",
     "toast", "level-select", "online-panel", "online-form", "online-code-input",
-    "btn-online-create", "btn-online-join", "btn-online-leave", "online-code-show",
+    "btn-online-create", "btn-online-join", "btn-online-leave", "btn-online-search",
+    "online-code-show", "online-search-status",
     "online-copy", "online-conn", "game-players",
   ]) els[id] = $(id);
 }
@@ -129,6 +132,52 @@ async function startOnlineJoin() {
   state.me = "b";
   applyServerState(result.state);
   void state.online.startPolling();
+}
+
+// Öffentliche Lobby: per „Gegner suchen" automatisch mit jemandem
+// zusammenfinden, der dasselbe klickt.
+function startOnlineSearch() {
+  if (state.lobbyHandle) {
+    state.lobbyHandle.cancel();
+    state.lobbyHandle = null;
+    state.searching = false;
+    state.mode = null;
+    render();
+    return;
+  }
+  state.mode = "online";
+  state.onlineError = "";
+  state.searching = true;
+  render();
+  state.lobbyHandle = window.FkgLobby.search("schiffe", {
+    onUpdate: update => {
+      if (update.phase === "searching") {
+        render();
+        return;
+      }
+      if (update.phase === "cancelled") {
+        state.searching = false;
+        state.mode = null;
+        state.lobbyHandle = null;
+        render();
+        return;
+      }
+      state.lobbyHandle = null;
+      state.searching = false;
+      if (update.phase === "error") {
+        state.onlineError = update.message || "Suche fehlgeschlagen.";
+        state.mode = null;
+        render();
+        return;
+      }
+      // matched: Spiel übernehmen – der Lobby-Token ist der Spiel-Token.
+      state.me = update.seat;
+      state.online.adoptMatched(update.code, update.token, update.seat).then(serverState => {
+        if (serverState) applyServerState(serverState);
+        render();
+      });
+    },
+  });
 }
 
 /* ========================= Server-Status übernehmen ====================== */
@@ -611,6 +660,15 @@ function render() {
     els["online-form"].hidden = false;
     const errEl = els["online-form"].querySelector(".online-error");
     if (errEl) errEl.textContent = state.onlineError ?? "";
+    const searchBtn = els["btn-online-search"];
+    if (searchBtn) {
+      searchBtn.textContent = state.searching ? "Suche abbrechen" : "Gegner suchen";
+    }
+    const searchStatus = els["online-search-status"];
+    if (searchStatus) {
+      searchStatus.hidden = !state.searching;
+      searchStatus.textContent = state.searching ? "Suche nach einem Gegner …" : "";
+    }
   }
 }
 
@@ -672,6 +730,7 @@ function wire() {
   els["btn-handover-go"].addEventListener("click", () => state.handoverResolve?.());
   els["btn-online-create"].addEventListener("click", () => void startOnlineCreate());
   els["btn-online-join"].addEventListener("click", () => void startOnlineJoin());
+  els["btn-online-search"].addEventListener("click", startOnlineSearch);
   els["btn-online-leave"].addEventListener("click", backToMenu);
   els["online-copy"].addEventListener("click", async () => {
     const code = state.online?.code ?? "";

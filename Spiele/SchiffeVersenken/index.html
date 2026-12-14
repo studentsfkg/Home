@@ -61,9 +61,13 @@
 
       <div class="card" id="online-form">
         <h2>Online-Spiel</h2>
-        <p class="lead">Erstelle ein Spiel und gib den Code weiter – oder tritt mit einem Code bei.</p>
+        <p class="lead">Suche einen zufälligen Gegner – oder erstelle ein Spiel und gib den Code weiter.</p>
         <div class="button-row">
-          <button type="button" id="btn-online-create" class="button--primary">Spiel erstellen</button>
+          <button type="button" id="btn-online-search" class="button--primary">Gegner suchen</button>
+        </div>
+        <p class="lead" id="online-search-status" role="status" hidden></p>
+        <div class="button-row">
+          <button type="button" id="btn-online-create">Spiel erstellen</button>
           <input type="text" id="online-code-input" placeholder="Code eingeben" maxlength="6" autocomplete="off" spellcheck="false" aria-label="6-stelliger Code">
           <button type="button" id="btn-online-join">Beitreten</button>
         </div>
@@ -142,6 +146,7 @@
   </main>
 
   <script src="/assets/navigation.js"></script>
+  <script src="/assets/lobby.js"></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>

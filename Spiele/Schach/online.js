@@ -221,6 +221,15 @@ export function createOnlineClient({ onState, onStatus, onLost }) {
       return result;
     },
 
+    // Von der öffentlichen Lobby zugewiesenes Spiel übernehmen.
+    // Der Lobby-Token ist selbst der Spiel-Token.
+    async adoptMatched(code, token, seat) {
+      status("connecting", "Gegner gefunden – Spiel wird geladen …");
+      session = { code, token, seat };
+      saveSession(session);
+      return this.resume();
+    },
+
     // Vorhandene Sitzung fortsetzen (nach Neuladen der Seite).
     async resume() {
       if (!session) return null;
