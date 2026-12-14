@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schiffe versenken – FKG Students</title>
+  <meta name="description" content="Schiffe versenken auf FKG Students: Gegen den Computer mit 5 Schwierigkeitsstufen, zu zweit auf einem Gerät oder online per Code – mit Postgame-Analyse.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FKG Students">
+  <meta property="og:title" content="Schiffe versenken – FKG Students">
+  <meta property="og:description" content="Gegen den Computer, zu zweit oder online per Code spielen – mit Postgame-Analyse.">
+  <meta property="og:image" content="https://fkgstudents.dpdns.org/assets/icon-512.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#10131c">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="/assets/polish.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <button class="menu-button" id="menuButton" type="button" aria-label="Menü öffnen" aria-expanded="false">☰</button>
+      <a class="brand" href="/">FKG <span>Students</span></a>
+      <a class="back-link" href="/Spiele/" aria-label="Zurück zur Spieleübersicht">← Übersicht</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <h1>Schiffe versenken</h1>
+    <p class="lead">Platziere deine Flotte, finde die gegnerischen Schiffe und versenke sie alle. Spiele gegen den Computer, zu zweit auf einem Gerät oder online per Code.</p>
+
+    <!-- Modus-Auswahl -->
+    <section id="screen-menu" aria-label="Spielmodus wählen">
+      <div class="mode-grid">
+        <button class="mode-card" type="button" data-mode="bot">
+          <span class="mode-icon" aria-hidden="true">🤖</span>
+          <h3>Gegen den Computer</h3>
+          <p>5 Schwierigkeitsstufen von Anfänger bis Fortgeschritten.</p>
+        </button>
+        <button class="mode-card" type="button" data-mode="local">
+          <span class="mode-icon" aria-hidden="true">👥</span>
+          <h3>Zu zweit</h3>
+          <p>Ein Gerät, abwechselnd – mit Handover-Bildschirm.</p>
+        </button>
+        <button class="mode-card" type="button" data-mode="online">
+          <span class="mode-icon" aria-hidden="true">🌐</span>
+          <h3>Online zu zweit</h3>
+          <p>Mit 6-stelligem Code mit jemandem verbinden.</p>
+        </button>
+      </div>
+
+      <div class="card">
+        <label for="level-select">Schwierigkeitsgrad (für den Computer-Modus)</label>
+        <select id="level-select">
+          <option value="0">Anfänger</option>
+          <option value="1">Leicht</option>
+          <option value="2" selected>Mittel</option>
+          <option value="3">Schwer</option>
+          <option value="4">Fortgeschritten</option>
+        </select>
+      </div>
+
+      <div class="card" id="online-form">
+        <h2>Online-Spiel</h2>
+        <p class="lead">Erstelle ein Spiel und gib den Code weiter – oder tritt mit einem Code bei.</p>
+        <div class="button-row">
+          <button type="button" id="btn-online-create" class="button--primary">Spiel erstellen</button>
+          <input type="text" id="online-code-input" placeholder="Code eingeben" maxlength="6" autocomplete="off" spellcheck="false" aria-label="6-stelliger Code">
+          <button type="button" id="btn-online-join">Beitreten</button>
+        </div>
+        <p class="online-error" role="status"></p>
+      </div>
+    </section>
+
+    <!-- Platzieren -->
+    <section id="screen-setup" hidden aria-label="Schiffe platzieren">
+      <div class="card">
+        <h2>Schiffe platzieren</h2>
+        <p id="setup-hint" class="lead"></p>
+        <div class="boards">
+          <div class="board-wrap">
+            <h3>Dein Spielfeld</h3>
+            <div id="setup-board" class="board"></div>
+          </div>
+        </div>
+        <ul id="ship-list" class="ship-list"></ul>
+        <div class="button-row">
+          <button type="button" id="btn-rotate">Waagerecht</button>
+          <button type="button" id="btn-random">Zufällig platzieren</button>
+          <button type="button" id="btn-clear">Alles löschen</button>
+          <button type="button" id="btn-ready" class="button--primary">Fertig</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Spiel -->
+    <section id="screen-game" hidden aria-label="Spielbrett">
+      <div class="card">
+        <div class="status" id="game-status" role="status"></div>
+        <div class="game-players" id="game-players"></div>
+        <div class="boards">
+          <div class="board-wrap">
+            <h3>Gegnerische Gewässer</h3>
+            <div id="board-enemy" class="board"></div>
+          </div>
+          <div class="board-wrap">
+            <h3>Deine Flotte</h3>
+            <div id="board-own" class="board"></div>
+          </div>
+        </div>
+        <div class="button-row">
+          <button type="button" id="btn-resign" class="button--danger">Aufgeben</button>
+          <button type="button" id="btn-menu">Zurück zum Menü</button>
+        </div>
+      </div>
+
+      <div class="card" id="online-panel" hidden>
+        <h2>Online-Spiel</h2>
+        <p>Code für deinen Gegner: <span class="code-show" id="online-code-show">––––––</span>
+          <button type="button" id="online-copy">Kopieren</button>
+        </p>
+        <p class="conn" id="online-conn"></p>
+        <button type="button" id="btn-online-leave">Spiel verlassen</button>
+      </div>
+
+      <div class="card analysis-panel" id="analysis-panel" hidden>
+        <h2>Postgame-Analyse</h2>
+        <div id="analysis-body"></div>
+      </div>
+    </section>
+
+    <!-- Handover für den Modus „Zu zweit“ -->
+    <div class="handover" id="handover" hidden>
+      <h3></h3>
+      <p></p>
+      <button type="button" id="btn-handover-go" class="button--primary">Bin bereit</button>
+    </div>
+
+    <div class="toast" id="toast" role="status" hidden></div>
+
+    <p class="footer-note">Regeln: 10×10-Feld, Flotte 4-3-2-2-1 (Schlachtschiff, Kreuzer, Zerstörer, U-Boot, Schnellboot). Treffer – nochmal schießen. Wer zuerst alle Schiffe versenkt, gewinnt.</p>
+    <noscript><p class="footer-note">Für dieses Spiel wird JavaScript benötigt.</p></noscript>
+  </main>
+
+  <script src="/assets/navigation.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

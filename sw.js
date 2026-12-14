@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "fkg-students-v71";
+const CACHE_NAME = "fkg-students-v72";
 
 const APP_FILES = [
   "/",
@@ -58,6 +58,13 @@ const APP_FILES = [
   "/Spiele/Schach/pieces.js",
   "/Spiele/Schach/design.js",
   "/Spiele/Schach/vendor/chess.js",
+  "/Spiele/SchiffeVersenken/",
+  "/Spiele/SchiffeVersenken/style.css",
+  "/Spiele/SchiffeVersenken/app.js",
+  "/Spiele/SchiffeVersenken/rules.js",
+  "/Spiele/SchiffeVersenken/engine.js",
+  "/Spiele/SchiffeVersenken/analysis.js",
+  "/Spiele/SchiffeVersenken/online.js",
   "/assets/navigation.js",
   "/assets/theme.js",
   "/assets/polish.css",
