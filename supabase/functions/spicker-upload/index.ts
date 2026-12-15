@@ -5,7 +5,10 @@
 // im selben Bucket (die Fundgrube-Aufräumung fasst sie dadurch nicht an).
 // Prüfungen: Typ (JPG/PNG/WebP, auch per Datei-Header), Größe max. 3 MB.
 // Danach trägt der Browser den Beitrag mit image_path = key in die DB ein.
-// Secrets: B2_KEY_ID, B2_APP_KEY, B2_BUCKET.
+// Zugriff: nur angemeldete Redakteure und der Admin (JWT im Authorization-Header).
+// Secrets: B2_KEY_ID, B2_APP_KEY, B2_BUCKET, SUPABASE_SERVICE_ROLE_KEY, SPICKER_ADMIN_ID.
+import { createClient } from "npm:@supabase/supabase-js@2";
+
 const MAX_BYTES = 3 * 1024 * 1024;
 const KEY_PREFIX = "spicker/";
 const B2_AUTH_URL = Deno.env.get("B2_AUTH_URL") ??
@@ -146,12 +149,48 @@ async function uploadToB2(
   }
 }
 
+// Prüft, ob der Aufrufer als Redakteur oder Admin angemeldet ist.
+async function requestUserId(req: Request): Promise<string | null> {
+  const url = Deno.env.get("SUPABASE_URL");
+  const anon = Deno.env.get("SUPABASE_ANON_KEY");
+  const match = (req.headers.get("authorization") ?? "").match(
+    /^Bearer\s+(.+)$/i,
+  );
+  if (!url || !anon || !match) return null;
+  const client = createClient(url, anon, { auth: { persistSession: false } });
+  const { data, error } = await client.auth.getUser(match[1]);
+  return !error && data.user ? data.user.id : null;
+}
+
+async function isEditorRequest(req: Request): Promise<boolean> {
+  const userId = await requestUserId(req);
+  if (!userId) return false;
+  const adminId = Deno.env.get("SPICKER_ADMIN_ID");
+  if (adminId && userId === adminId) return true;
+  const url = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !serviceKey) return false;
+  const supabase = createClient(url, serviceKey, {
+    auth: { persistSession: false },
+  });
+  const { data: editor } = await supabase
+    .from("schulnews_editors")
+    .select("user_id")
+    .eq("user_id", userId)
+    .maybeSingle();
+  return !!editor;
+}
+
 async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: CORS_HEADERS });
   }
   if (req.method !== "POST") {
     return json({ error: "Nur POST erlaubt." }, 405);
+  }
+
+  if (!(await isEditorRequest(req))) {
+    return json({ error: "Nicht autorisiert." }, 401);
   }
 
   try {
