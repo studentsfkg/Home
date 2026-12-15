@@ -98,6 +98,7 @@ input, textarea {
 <meta property="og:image" content="https://fkgstudents.dpdns.org/assets/icon-512.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/assets/polish.css">
+<script>if(top!==self){try{top.location.replace(location.href)}catch(e){document.documentElement.style.display="none"}}</script>
 </head>
 <body>
 <header class="site-header">
@@ -227,7 +228,11 @@ async function loadSuggestions() {
     .select("*")
     .order("created_at", { ascending: false });
   if (error) {
-    suggList.innerHTML = `<p class="muted">Fehler beim Laden: ${error.message}</p>`;
+    suggList.innerHTML = "";
+    const err = document.createElement("p");
+    err.className = "muted";
+    err.textContent = "Fehler beim Laden: " + (error.message || "Unbekannter Fehler");
+    suggList.append(err);
     return;
   }
   if (!data || data.length === 0) {

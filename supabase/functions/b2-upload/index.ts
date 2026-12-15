@@ -3,7 +3,10 @@
 // Der Dateiname wird IMMER serverseitig erzeugt (UUID) – nie vom Browser.
 // Prüfungen: Typ (JPG/PNG/WebP, auch per Datei-Header), Größe max. 3 MB.
 // Danach trägt der Browser die Meldung mit image_path = key in die DB ein.
-// Secrets: B2_KEY_ID, B2_APP_KEY, B2_BUCKET.
+// Rate-Limit: max. 20 Uploads pro Gerät und Tag (Hash aus IP + User-Agent).
+// Secrets: B2_KEY_ID, B2_APP_KEY, B2_BUCKET, SUPABASE_SERVICE_ROLE_KEY.
+import { createClient } from "npm:@supabase/supabase-js@2";
+
 const MAX_BYTES = 3 * 1024 * 1024;
 const B2_AUTH_URL = Deno.env.get("B2_AUTH_URL") ??
   "https://api.backblazeb2.com/b2api/v3/b2_authorize_account";
@@ -143,12 +146,56 @@ async function uploadToB2(
   }
 }
 
+// Rate-Limit pro Gerät und Tag. Fail-open: bei Störungen der DB wird der
+// Upload erlaubt (verfügbarkeit schlägt Drosselung), nur der Zähler fehlt.
+const RATE_LIMIT_PER_DAY = 20;
+
+async function rateLimited(req: Request): Promise<boolean> {
+  try {
+    const url = Deno.env.get("SUPABASE_URL");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!url || !serviceKey) return false;
+    const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() ||
+      "?";
+    const ua = req.headers.get("user-agent") ?? "?";
+    const digest = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(ip + "|" + ua),
+    );
+    const deviceHash = Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+    const supabase = createClient(url, serviceKey, {
+      auth: { persistSession: false },
+    });
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const { count, error } = await supabase
+      .from("upload_rate")
+      .select("id", { count: "exact", head: true })
+      .eq("ip_hash", deviceHash)
+      .gte("created_at", since);
+    if (error) return false;
+    if ((count ?? 0) >= RATE_LIMIT_PER_DAY) return true;
+    await supabase.from("upload_rate").insert({ ip_hash: deviceHash });
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: CORS_HEADERS });
   }
   if (req.method !== "POST") {
     return json({ error: "Nur POST erlaubt." }, 405);
+  }
+
+  if (await rateLimited(req)) {
+    return json(
+      { error: "Zu viele Uploads. Bitte versuche es später erneut." },
+      429,
+    );
   }
 
   try {

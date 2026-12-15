@@ -88,7 +88,17 @@ function renderPolls(polls) {
         if (!error) {
           setVoted(p.id, choice);
           loadPolls();
+          return;
         }
+        if (/abgestimmt/i.test(error.message || "")) {
+          // Server weiß es besser als der Browser: Stimme wurde schon gezählt.
+          setVoted(p.id, choice);
+          loadPolls();
+          return;
+        }
+        btn.disabled = false;
+        pollMsg.textContent = "Deine Stimme konnte nicht gezählt werden. Bitte versuche es erneut.";
+        pollMsg.style.color = "#f87171";
       });
       return btn;
     };
@@ -110,7 +120,11 @@ async function loadPolls() {
     .select("*")
     .order("created_at", { ascending: false });
   if (error) {
-    pollsContainer.innerHTML = `<p class="muted">Fehler beim Laden: ${error.message}</p>`;
+    pollsContainer.innerHTML = "";
+    const err = document.createElement("p");
+    err.className = "muted";
+    err.textContent = "Fehler beim Laden: " + (error.message || "Unbekannter Fehler");
+    pollsContainer.append(err);
     return;
   }
   renderPolls(data);
