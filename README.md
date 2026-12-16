@@ -9,7 +9,7 @@ ein inoffizielles Schülerprojekt. Live: **https://fkgstudents.dpdns.org**
 |---|---|
 | Startseite | Überblick + Schnellzugriff (`index.html`) |
 | Streitschlichter | Infos, Aufgaben und vertrauliches Kontaktformular |
-| Stundenpläne | Wochenpläne pro Klasse (Daten: `stundenplaene.json`) |
+| Stundenplan | Wochenpläne pro Klasse (`/Stundenplan/`) |
 | Mensaplan | Wochenangebot der Mensa (noch fest im HTML) |
 | Fundsachen | Fundmeldungen mit Foto, Moderation, öffentliche Fundgrube |
 | Spicker | Beiträge mit Redaktionssystem, automatischem Ablauf |
@@ -21,8 +21,8 @@ ein inoffizielles Schülerprojekt. Live: **https://fkgstudents.dpdns.org**
 - Statisches HTML/CSS/JavaScript, kein Build-Schritt
 - PWA: `manifest.webmanifest` + Service Worker (`sw.js`, Offline-Seite)
 - Zentrale Navigation + Theme: `assets/navigation.js`, `assets/theme.js`
-- Backend: Supabase (Datenbank, Auth, Storage, Edge Functions) –
-  Details und Bauplan siehe [`supabase/README.md`](supabase/README.md)
+- Backend: Supabase (Datenbank, Auth, Edge Functions) – technische Details
+  liegen in internen Unterlagen der Projektbetreuung
 - Hosting: GitHub Pages vom Branch `main`, Domain über `CNAME`
 
 ## Lokal entwickeln
