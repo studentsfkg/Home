@@ -79,7 +79,7 @@ check("alle Seiten enthalten den Frame-Buster", missing.length === 0, missing.jo
 check("keine Seite enthält ihn doppelt", duplicates.length === 0, duplicates.join(", "));
 check("überall vor </head> (vor dem Body sichtbar)", afterHead.length === 0, afterHead.join(", "));
 check("alle Seiten bleiben parsebar", unparsable.length === 0, unparsable.join(", "));
-check("Service-Worker ist auf v74 gebumpt", readFileSync(path.join(root, "sw.js"), "utf8").includes("fkg-students-v74"));
+check("Service-Worker ist auf v75 gebumpt", readFileSync(path.join(root, "sw.js"), "utf8").includes("fkg-students-v75"));
 
 // ------------------------------------------------------------- Stub-Werkzeug
 function sbStub() {

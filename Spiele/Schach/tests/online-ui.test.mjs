@@ -566,7 +566,7 @@ console.log("\n=== 17. Kein Freitext wird gesendet ===");
   const strings = requestLog.flatMap(entry =>
     Object.entries(entry).filter(([, value]) => typeof value === "string").map(([key]) => key)
   );
-  const allowed = new Set(["action", "code", "token", "from", "to", "promotion"]);
+  const allowed = new Set(["action", "code", "token", "from", "to", "promotion", "side"]);
   const unexpected = [...new Set(strings)].filter(key => !allowed.has(key));
   check("Nur Protokollfelder", unexpected.length === 0, unexpected.join(", "));
   const freeText = requestLog.some(entry =>
