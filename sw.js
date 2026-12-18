@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "fkg-students-v75";
+const CACHE_NAME = "fkg-students-v76";
 
 const APP_FILES = [
   "/",
@@ -52,7 +52,6 @@ const APP_FILES = [
   "/Spiele/Schach/style.css",
   "/Spiele/Schach/app.js",
   "/Spiele/Schach/analysis.js",
-  "/Spiele/Schach/review.js",
   "/Spiele/Schach/online.js",
   "/Spiele/Schach/engine.js",
   "/Spiele/Schach/worker.js",
