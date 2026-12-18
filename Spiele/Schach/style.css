@@ -837,3 +837,115 @@ footer a { color: var(--accent); text-decoration: none; }
     color: var(--text);
     font-weight: 600;
 }
+
+/* Zug-für-Zug: Symbole, Vorteilsbalken und Verlaufsdiagramm */
+
+.review-chart {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 10px 0 12px;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(124, 156, 255, 0.16);
+}
+
+.review-chart-bg {
+    fill: var(--panel2);
+}
+
+.review-chart-mid {
+    stroke: var(--border);
+    stroke-width: 1;
+    stroke-dasharray: 4 4;
+}
+
+.review-chart-line {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.review-moves {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    max-height: 340px;
+    overflow-y: auto;
+}
+
+.review-move {
+    margin: 0 0 6px;
+    padding: 9px 12px;
+    background: var(--panel2);
+    border-radius: 12px;
+}
+
+.review-move-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.review-move-label {
+    min-width: 88px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+.review-symbol {
+    min-width: 32px;
+    padding: 2px 7px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.review-symbol--brilliant { color: #22d3ee; background: rgba(34, 211, 238, 0.16); }
+.review-symbol--good      { color: #34d399; background: rgba(52, 211, 153, 0.16); }
+.review-symbol--standard  { color: #94a3b8; background: rgba(148, 163, 184, 0.16); }
+.review-symbol--inaccuracy{ color: #fbbf24; background: rgba(251, 191, 36, 0.16); }
+.review-symbol--mistake   { color: #fb923c; background: rgba(251, 146, 60, 0.16); }
+.review-symbol--blunder   { color: #f87171; background: rgba(248, 113, 113, 0.16); }
+
+.review-move-eval {
+    min-width: 48px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+.review-evalbar {
+    flex: 1;
+    min-width: 64px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--panel);
+    position: relative;
+    overflow: hidden;
+}
+
+.review-evalbar i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(124, 156, 255, 0.5), var(--accent));
+}
+
+.review-evalbar--neg i {
+    background: linear-gradient(90deg, var(--red), rgba(255, 133, 133, 0.5));
+}
+
+.review-move-comment {
+    margin: 5px 0 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--muted);
+}
