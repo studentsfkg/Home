@@ -24,7 +24,7 @@ try {
   }
 }
 
-const { reviewButtonVisible, requestReview, reviewToHTML, renderReviewInto } =
+const { reviewButtonVisible, requestReview, reviewToHTML, renderReviewInto, formatVorteil, reviewChart } =
   await import(path.join(root, "review.js"));
 
 let pass = 0;
@@ -158,6 +158,55 @@ check("Unsichtbar bei laufender Partie",
   renderReviewInto(statusEl, bodyEl, { state: "idle" });
   check("Idle zeigt den Ruhezustand", statusEl.textContent.includes("Noch kein Review"));
 }
+
+// ---------- Zug-für-Zug-Analyse ----------
+
+{
+  const review = {
+    gesamteindruck: "Knappe Partie.",
+    zuege: [
+      { zug: "e4", vorteil: 0.3, symbol: "!", kurz: "Solider Start" },
+      { zug: "e5", vorteil: -0.4, symbol: "?!", kurz: "<img src=x onerror=alert(1)>" },
+      { zug: "Nf3", vorteil: 99, symbol: "??", kurz: "" }
+    ],
+    schluesselmomente: [], fehler: [], lernpunkte: []
+  };
+  const html = reviewToHTML(review);
+
+  check("Zug für Zug wird angezeigt", html.includes("Zug für Zug") && html.includes("review-moves"));
+  check("Nummerierung weiß/schwarz", html.includes("1. e4") && html.includes("1... e5") && html.includes("2. Nf3"));
+  check("Symbolklasse kommt aus der Whitelist",
+    html.includes("review-symbol--good") && html.includes("review-symbol--blunder"));
+  check("Vorteilswerte werden formatiert", html.includes("+0.3") && html.includes("-0.4") && html.includes("+M"));
+  check("Kurzkommentar wird maskiert", !html.includes("<img") && html.includes("&lt;img"));
+  check("Vorteilsbalken ist begrenzt", /width:50\.0%/.test(html) && !/width:5[1-9]/.test(html));
+  check("Negativer Vorteil färbt den Balken", html.includes("review-evalbar--neg"));
+  check("Verlaufsdiagramm ist vorhanden", html.includes("review-chart") && html.includes("polyline"));
+  check("Diagramm enthält nur Zahlenpunkte", /points="[\d.,\s]+"/.test(html));
+  check("Symbol-Beschriftung ist verständlich",
+    html.includes('title="Gut"') && html.includes('title="Schwachsinn"'));
+  check("Reihenfolge bleibt erhalten",
+    html.indexOf("1. e4") < html.indexOf("1... e5") && html.indexOf("1... e5") < html.indexOf("2. Nf3"));
+}
+
+{
+  const html = reviewToHTML({ gesamteindruck: "Nur Text.", schluesselmomente: [], fehler: [], lernpunkte: [] });
+  check("Ohne zuege bleibt alles wie früher", !html.includes("Zug für Zug") && !html.includes("review-chart"));
+}
+{
+  const html = reviewToHTML({ zuege: "sowas" });
+  check("Falscher Typ für zuege stürzt nicht ab", !html.includes("Zug für Zug"));
+}
+{
+  const html = reviewToHTML({ zuege: [{ zug: "e4", vorteil: 1, symbol: "!", kurz: "" }] });
+  check("Ein Zug zeigt die Liste, aber kein Diagramm", html.includes("review-moves") && !html.includes("polyline"));
+}
+
+check("formatVorteil: positiv mit Plus", formatVorteil(1.2) === "+1.2");
+check("formatVorteil: negativ ohne Plus", formatVorteil(-0.4) === "-0.4");
+check("formatVorteil: Matt", formatVorteil(99) === "+M" && formatVorteil(-99) === "-M");
+check("formatVorteil: ohne Zahl ein Strich", formatVorteil(null) === "–" && formatVorteil("viel") === "–");
+check("reviewChart: zu wenig Züge ohne Diagramm", reviewChart([{ vorteil: 1 }]) === "");
 
 // ---------- Zusammenfassung ----------
 

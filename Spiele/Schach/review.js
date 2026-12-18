@@ -1,8 +1,10 @@
-// KI-Partie-Review: holt am Partieende eine kurze Auswertung vom KI-Trainer.
+// KI-Partie-Review: holt am Partieende eine Auswertung vom KI-Trainer.
 //
 // Die Anfrage geht an die Edge Function "chess-review". Dort liegt der
 // Gemini-Schlüssel als Secret (GEMINI_API_KEY) – im Browser gibt es
 // niemals Schlüssel, nur Spielcode und das eigene Sitzungs-Token.
+// Das Review enthält einen Eintrag JEDEM Halbzug: Vorteilswert (±Bauern),
+// Symbol (!! bis ??) und einen Kurzkommentar.
 
 const SUPABASE_URL = "https://rsshyrnohmiotwohspvw.supabase.co";
 // Öffentlicher Schlüssel (wie auf den anderen Seiten). Er erlaubt nur,
@@ -55,7 +57,88 @@ const HTML_ESCAPES = {
 };
 
 function esc(value) {
-  return String(value ?? "").replace(/[&<>"']/g, ch => HTML_ESCAPES[ch]);
+  return String(value ?? "").replace(/[&<>\"']/g, ch => HTML_ESCAPES[ch]);
+}
+
+// Symbole wie in der lokalen Analyse (analysis.js) – gleiche Farben, gleiches Gefühl.
+export const SYMBOL_META = {
+  "!!": { id: "brilliant", label: "Brillant" },
+  "!": { id: "good", label: "Gut" },
+  "·": { id: "standard", label: "Standard" },
+  "?!": { id: "inaccuracy", label: "Okay" },
+  "?": { id: "mistake", label: "Fehler" },
+  "??": { id: "blunder", label: "Schwachsinn" }
+};
+
+function symbolMeta(symbol) {
+  return SYMBOL_META[String(symbol ?? "")] || SYMBOL_META["·"];
+}
+
+// Vorteilswert wie in der Analyse: "+1.2" = weiß steht besser, "±M" = Matt.
+export function formatVorteil(v) {
+  if (v === null || v === undefined || v === "") return "–";
+  const n = Number(v);
+  if (!Number.isFinite(n)) return "–";
+  const clamped = Math.max(-99, Math.min(99, n));
+  if (Math.abs(clamped) >= 90) return clamped > 0 ? "+M" : "-M";
+  return (clamped > 0 ? "+" : "") + clamped.toFixed(1);
+}
+
+function moveLabel(index, zug) {
+  const num = Math.floor(index / 2) + 1;
+  const prefix = index % 2 === 0 ? `${num}. ` : `${num}... `;
+  return esc(prefix + String(zug ?? ""));
+}
+
+// Kleiner Vorteilsbalken: Mitte = ausgeglichen, ±5 Bauern = volle Breite.
+// Es werden ausschließlich berechnete Zahlen in die Stile geschrieben.
+function evalBar(v) {
+  const n = Number.isFinite(Number(v)) ? Math.max(-5, Math.min(5, Number(v))) : 0;
+  const pct = Math.abs(n) / 5 * 50;
+  const left = n >= 0 ? 50 : 50 - pct;
+  const sign = n < 0 ? " review-evalbar--neg" : "";
+  return `<span class="review-evalbar${sign}" aria-hidden="true"><i style="left:${left.toFixed(1)}%;width:${pct.toFixed(1)}%"></i></span>`;
+}
+
+// Vorteilsverlauf über die ganze Partie (SVG, nur Zahlen – kein KI-Text).
+export function reviewChart(zuege) {
+  const list = Array.isArray(zuege) ? zuege : [];
+  if (list.length < 2) return "";
+  const points = list.map((z, i) => {
+    const raw = Number(z?.vorteil);
+    const v = Number.isFinite(raw) ? Math.max(-5, Math.min(5, raw)) : 0;
+    const x = (i / (list.length - 1)) * 320;
+    const y = 50 - (v / 5) * 44;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(" ");
+  return `<svg class="review-chart" viewBox="0 0 320 100" role="img" aria-label="Vorteilsverlauf der Partie">` +
+    `<rect class="review-chart-bg" x="0" y="6" width="320" height="88" rx="8"></rect>` +
+    `<line class="review-chart-mid" x1="0" y1="50" x2="320" y2="50"></line>` +
+    `<polyline class="review-chart-line" points="${points}"></polyline>` +
+    `</svg>`;
+}
+
+function moveRow(entry, index) {
+  const meta = symbolMeta(entry?.symbol);
+  const kurz = esc(entry?.kurz ?? "");
+  return `<li class="review-move review-move--${meta.id}">` +
+    `<span class="review-move-head">` +
+    `<span class="review-move-label">${moveLabel(index, entry?.zug)}</span>` +
+    `<span class="review-symbol review-symbol--${meta.id}" title="${meta.label}">${esc(entry?.symbol ?? "·")}</span>` +
+    `<span class="review-move-eval">${esc(formatVorteil(entry?.vorteil))}</span>` +
+    evalBar(entry?.vorteil) +
+    `</span>` +
+    (kurz ? `<p class="review-move-comment">${kurz}</p>` : "") +
+    `</li>`;
+}
+
+function movesSection(zuege) {
+  if (!zuege.length) return "";
+  return `<h4>Zug für Zug</h4>` +
+    reviewChart(zuege) +
+    `<ol class="review-moves">` +
+    zuege.map((z, i) => moveRow(z, i)).join("") +
+    `</ol>`;
 }
 
 function listSection(title, items, render) {
@@ -72,9 +155,13 @@ export function reviewToHTML(review) {
   const momente = Array.isArray(review?.schluesselmomente) ? review.schluesselmomente : [];
   const fehler = Array.isArray(review?.fehler) ? review.fehler : [];
   const lernpunkte = Array.isArray(review?.lernpunkte) ? review.lernpunkte : [];
+  const zuege = Array.isArray(review?.zuege)
+    ? review.zuege.filter(z => z && typeof z === "object")
+    : [];
 
   let html = "";
   if (gesamt) html += `<p class="review-text">${gesamt}</p>`;
+  html += movesSection(zuege);
 
   html += listSection("Schlüsselmomente", momente, moment => {
     const zug = esc(moment?.zug ?? "");
