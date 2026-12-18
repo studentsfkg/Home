@@ -12,13 +12,33 @@ const SUPABASE_URL = "https://rsshyrnohmiotwohspvw.supabase.co";
 const SUPABASE_KEY = "sb_publishable_olgYybAcmvNySIl_-xyknw_41MZ_XXR";
 const ENDPOINT = SUPABASE_URL + "/functions/v1/chess-review";
 
-// Der Button ist nur für echte Spieler einer beendeten Online-Partie da.
+// Der Button ist für beendete Partien da: online (mit Sitzung) und lokal
+// (gegen Computer / zu zweit am Gerät) – dort gehen die Züge direkt mit.
 export function reviewButtonVisible({ mode, finished, hasSession }) {
-  return mode === "online" && Boolean(finished) && Boolean(hasSession);
+  if (!finished) return false;
+  if (mode === "online") return Boolean(hasSession);
+  return mode === "bot" || mode === "local";
 }
 
-// Fordert das Review an. Wirft { status?, network?, message } bei Fehlern.
-export async function requestReview(code, token, fetchImpl = fetch) {
+// Zufällige Browser-Kennung NUR zur Tages-Begrenzung der lokalen Reviews
+// (kein Name, keine personenbezogene Daten).
+export function reviewClientId(storage = globalThis.localStorage) {
+  const KEY = "fkg-review-client";
+  try {
+    let id = storage?.getItem(KEY);
+    if (!id) {
+      const uuid = globalThis.crypto?.randomUUID?.() ??
+        (Math.random().toString(16).slice(2) + Date.now().toString(16));
+      id = uuid.replace(/-/g, "").slice(0, 32);
+      storage?.setItem(KEY, id);
+    }
+    return id;
+  } catch {
+    return "anonymous";
+  }
+}
+
+async function postReview(payload, fetchImpl) {
   let response;
   try {
     response = await fetchImpl(ENDPOINT, {
@@ -28,7 +48,7 @@ export async function requestReview(code, token, fetchImpl = fetch) {
         "apikey": SUPABASE_KEY,
         "Authorization": "Bearer " + SUPABASE_KEY
       },
-      body: JSON.stringify({ code, token })
+      body: JSON.stringify(payload)
     });
   } catch {
     throw { network: true, message: "Keine Verbindung zum Server." };
@@ -46,6 +66,18 @@ export async function requestReview(code, token, fetchImpl = fetch) {
     };
   }
   return data;
+}
+
+// Fordert das Review einer Online-Partie an (Spielcode + Sitzungs-Token).
+// Wirft { status?, network?, message } bei Fehlern.
+export async function requestReview(code, token, fetchImpl = fetch) {
+  return postReview({ code, token }, fetchImpl);
+}
+
+// Fordert das Review einer lokalen Partie an (Bot / zu zweit am Gerät):
+// die Züge gehen direkt mit, begrenzt durch eine Tages-Rate pro Browser.
+export async function requestLocalReview(moves, result, reason, client, fetchImpl = fetch) {
+  return postReview({ kind: "local", moves, result, reason, client }, fetchImpl);
 }
 
 const HTML_ESCAPES = {
