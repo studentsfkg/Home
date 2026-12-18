@@ -24,7 +24,7 @@ try {
   }
 }
 
-const { reviewButtonVisible, requestReview, reviewToHTML, renderReviewInto, formatVorteil, reviewChart } =
+const { reviewButtonVisible, requestReview, requestLocalReview, reviewClientId, reviewToHTML, renderReviewInto, formatVorteil, reviewChart } =
   await import(path.join(root, "review.js"));
 
 let pass = 0;
@@ -38,11 +38,13 @@ function check(name, condition, extra = "") {
 
 check("Sichtbar: Online + Partie beendet + Sitzung",
   reviewButtonVisible({ mode: "online", finished: "Weiß gewinnt.", hasSession: true }) === true);
-check("Unsichtbar im Bot-Modus",
-  reviewButtonVisible({ mode: "bot", finished: "x", hasSession: true }) === false);
-check("Unsichtbar im lokalen Modus",
-  reviewButtonVisible({ mode: "local", finished: "x", hasSession: true }) === false);
-check("Unsichtbar ohne Sitzung",
+check("Sichtbar im Bot-Modus nach Partieende",
+  reviewButtonVisible({ mode: "bot", finished: "x", hasSession: false }) === true);
+check("Sichtbar im lokalen Modus nach Partieende",
+  reviewButtonVisible({ mode: "local", finished: "x", hasSession: false }) === true);
+check("Unsichtbar im Bot-Modus bei laufender Partie",
+  reviewButtonVisible({ mode: "bot", finished: false, hasSession: true }) === false);
+check("Unsichtbar ohne Sitzung (online)",
   reviewButtonVisible({ mode: "online", finished: "x", hasSession: false }) === false);
 check("Unsichtbar bei laufender Partie",
   reviewButtonVisible({ mode: "online", finished: false, hasSession: true }) === false);
@@ -157,6 +159,57 @@ check("Unsichtbar bei laufender Partie",
 
   renderReviewInto(statusEl, bodyEl, { state: "idle" });
   check("Idle zeigt den Ruhezustand", statusEl.textContent.includes("Noch kein Review"));
+}
+
+// ---------- requestLocalReview (Bot / zu zweit) ----------
+
+{
+  const calls = [];
+  const fetchImpl = async (url, options) => {
+    calls.push({ url, options });
+    return {
+      ok: true,
+      json: async () => ({ review: { gesamteindruck: "Bot-Partie." }, model: "gemini-3.6-flash" })
+    };
+  };
+  const data = await requestLocalReview(
+    ["e4", "e5", "Nf3"], "white", "checkmate", "abc123", fetchImpl);
+  check("Lokale Antwort wird zurückgeliefert", data.review.gesamteindruck === "Bot-Partie.");
+  check("Lokal nutzt dieselbe chess-review-Function",
+    calls[0].url.endsWith("/functions/v1/chess-review"));
+  const payload = JSON.parse(calls[0].options.body);
+  check("Lokal sendet kind local + Züge + Ergebnis",
+    payload.kind === "local" && payload.moves.length === 3 &&
+    payload.result === "white" && payload.reason === "checkmate");
+  check("Lokal sendet die Browser-Kennung", payload.client === "abc123");
+  check("Lokal sendet keinen Spielcode", !("code" in payload) && !("token" in payload));
+}
+
+{
+  const fetchImpl = async () => ({
+    ok: false,
+    status: 429,
+    json: async () => ({ error: "Heute sind schon viele KI-Analysen gelaufen – bitte morgen noch einmal versuchen." })
+  });
+  try {
+    await requestLocalReview(["e4"], "draw", "stalemate", "x", fetchImpl);
+    check("Lokaler Serverfehler wirft einen Fehler", false);
+  } catch (error) {
+    check("Lokaler Serverfehler wirft einen Fehler", error.status === 429 && error.message.includes("morgen"));
+  }
+}
+
+// ---------- reviewClientId ----------
+
+{
+  const store = (() => {
+    const map = new Map();
+    return { getItem: k => map.get(k) ?? null, setItem: (k, v) => map.set(k, v) };
+  })();
+  const first = reviewClientId(store);
+  const second = reviewClientId(store);
+  check("Browser-Kennung ist stabil gespeichert", first === second && first.length >= 8);
+  check("Browser-Kennung ist keine E-Mail/kein Name", /^[0-9a-f]+$/.test(first));
 }
 
 // ---------- Zug-für-Zug-Analyse ----------

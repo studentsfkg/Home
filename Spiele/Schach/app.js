@@ -4,7 +4,7 @@
 
 import { Chess } from "./vendor/chess.js";
 import { analyzeGame, CATEGORIES } from "./analysis.js";
-import { reviewButtonVisible, renderReviewInto, requestReview } from "./review.js";
+import { reviewButtonVisible, renderReviewInto, requestReview, requestLocalReview, reviewClientId } from "./review.js";
 import { LEVELS, chooseMove } from "./engine.js";
 import { PIECE_SETS, getPieceSet, pieceSvg, PIECE_NAMES } from "./pieces.js";
 import {
@@ -29,6 +29,7 @@ let selected = null;
 let targets = [];
 let thinking = false;
 let finished = false;
+let finishedInfo = null; // { result: "white"|"black"|"draw", reason } für das KI-Review
 let finishedKind = "";
 let tip = null;
 let tipTimer = null;
@@ -682,9 +683,11 @@ async function askBot() {
 function checkFinished() {
   let message = null;
   let kind = "draw";
+  let info = null;
 
   if (game.isCheckmate()) {
     const winner = game.turn() === "w" ? "b" : "w";
+    info = { result: winner === "w" ? "white" : "black", reason: "checkmate" };
     if (winner === playerColor) {
       message = "Schachmatt – du hast gewonnen! 🎉";
       kind = "win";
@@ -694,17 +697,22 @@ function checkFinished() {
     }
   } else if (game.isStalemate()) {
     message = "Patt – unentschieden.";
+    info = { result: "draw", reason: "stalemate" };
   } else if (game.isThreefoldRepetition()) {
     message = "Zugwiederholung – unentschieden.";
+    info = { result: "draw", reason: "repetition" };
   } else if (game.isInsufficientMaterial()) {
     message = "Zu wenig Material für ein Matt – unentschieden.";
+    info = { result: "draw", reason: "material" };
   } else if (game.isDraw()) {
     message = "Remis (50-Züge-Regel).";
+    info = { result: "draw", reason: "fifty" };
   }
 
   if (!message) return false;
   finished = message;
   finishedKind = kind;
+  finishedInfo = info;
   render();
   showGameOver(message, kind);
   return true;
@@ -756,6 +764,7 @@ function newGame() {
   clearSelection();
   finished = false;
   finishedKind = "";
+  finishedInfo = null;
   gameOverShown = false;
   gameOverOverlay.hidden = true;
   promotionOverlay.hidden = true;
@@ -778,6 +787,7 @@ function undo() {
   if (game.history().length === 0) return;
   finished = false;
   finishedKind = "";
+  finishedInfo = null;
   gameOverOverlay.hidden = true;
   resignOverlay.hidden = true;
   game.undo();
@@ -806,6 +816,7 @@ function resign() {
   cancelSearch();
   finished = "Du hast aufgegeben – der Bot gewinnt.";
   finishedKind = "lose";
+  finishedInfo = { result: game.turn() === "w" ? "black" : "white", reason: "resign" };
   render();
   showGameOver(finished, "lose");
 }
@@ -1525,7 +1536,8 @@ if (analysisPrevBtn) analysisPrevBtn.addEventListener("click", () => showAnalysi
 if (analysisNextBtn) analysisNextBtn.addEventListener("click", () => showAnalysisPly(analysisPly + 1));
 
 // ---------- KI-Partie-Review ----------
-// Nur für echte Spieler einer beendeten Online-Partie (Spielcode + Token).
+// Online: Spielcode + Token. Lokal (Bot / zu zweit): die Züge gehen direkt
+// mit, begrenzt durch eine Tages-Rate pro Browser.
 // Der Gemini-Schlüssel liegt ausschließlich als Secret auf dem Server.
 
 const reviewGameButton = document.getElementById("reviewGameButton");
@@ -1549,8 +1561,8 @@ function updateReviewButton() {
 if (reviewGameButton) {
   reviewGameButton.addEventListener("click", async () => {
     if (!finished || reviewBusy || reviewDone) return;
-    const session = loadSession();
-    if (!session) return;
+    const session = mode === "online" ? loadSession() : null;
+    if (mode === "online" && !session) return;
 
     gameOverOverlay.hidden = true;
     reviewCard.hidden = false;
@@ -1559,7 +1571,14 @@ if (reviewGameButton) {
     renderReviewInto(reviewStatus, reviewBody, { state: "loading" });
 
     try {
-      const data = await requestReview(session.code, session.token);
+      const data = session
+        ? await requestReview(session.code, session.token)
+        : await requestLocalReview(
+            game.history(),
+            finishedInfo?.result || "draw",
+            finishedInfo?.reason || "resign",
+            reviewClientId()
+          );
       reviewDone = true;
       renderReviewInto(reviewStatus, reviewBody, { state: "done", review: data.review });
     } catch (error) {
