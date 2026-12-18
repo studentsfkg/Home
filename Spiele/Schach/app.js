@@ -4,6 +4,7 @@
 
 import { Chess } from "./vendor/chess.js";
 import { analyzeGame, CATEGORIES } from "./analysis.js";
+import { reviewButtonVisible, renderReviewInto, requestReview } from "./review.js";
 import { LEVELS, chooseMove } from "./engine.js";
 import { PIECE_SETS, getPieceSet, pieceSvg, PIECE_NAMES } from "./pieces.js";
 import {
@@ -715,6 +716,7 @@ function showGameOver(message, kind) {
   gameOverText.textContent = message;
   gameOverOverlay.hidden = false;
   document.getElementById("gameOverNewGame").focus();
+  updateReviewButton();
 }
 
 // ---------- Tipp ----------
@@ -744,6 +746,11 @@ async function showHint() {
 function newGame() {
   const analysisCardEl = document.getElementById("analysisCard");
   if (analysisCardEl) analysisCardEl.hidden = true;
+  if (reviewCard) reviewCard.hidden = true;
+  reviewDone = false;
+  reviewBusy = false;
+  renderReviewInto(reviewStatus, reviewBody, { state: "idle" });
+  updateReviewButton();
   cancelSearch();
   clearTip();
   clearSelection();
@@ -1516,6 +1523,58 @@ if (analyzeGameButton) {
 
 if (analysisPrevBtn) analysisPrevBtn.addEventListener("click", () => showAnalysisPly(analysisPly - 1));
 if (analysisNextBtn) analysisNextBtn.addEventListener("click", () => showAnalysisPly(analysisPly + 1));
+
+// ---------- KI-Partie-Review ----------
+// Nur für echte Spieler einer beendeten Online-Partie (Spielcode + Token).
+// Der Gemini-Schlüssel liegt ausschließlich als Secret auf dem Server.
+
+const reviewGameButton = document.getElementById("reviewGameButton");
+const reviewCard = document.getElementById("reviewCard");
+const reviewStatus = document.getElementById("reviewStatus");
+const reviewBody = document.getElementById("reviewBody");
+let reviewBusy = false;
+let reviewDone = false;
+
+function updateReviewButton() {
+  if (!reviewGameButton) return;
+  const session = mode === "online" ? loadSession() : null;
+  reviewGameButton.hidden = !reviewButtonVisible({
+    mode,
+    finished: Boolean(finished),
+    hasSession: Boolean(session)
+  }) || reviewDone;
+  reviewGameButton.disabled = reviewBusy;
+}
+
+if (reviewGameButton) {
+  reviewGameButton.addEventListener("click", async () => {
+    if (!finished || reviewBusy || reviewDone) return;
+    const session = loadSession();
+    if (!session) return;
+
+    gameOverOverlay.hidden = true;
+    reviewCard.hidden = false;
+    reviewBusy = true;
+    updateReviewButton();
+    renderReviewInto(reviewStatus, reviewBody, { state: "loading" });
+
+    try {
+      const data = await requestReview(session.code, session.token);
+      reviewDone = true;
+      renderReviewInto(reviewStatus, reviewBody, { state: "done", review: data.review });
+    } catch (error) {
+      // 409: Review gibt es schon (oder Partie läuft noch) – Button bleibt aus.
+      if (error?.status === 409) reviewDone = true;
+      renderReviewInto(reviewStatus, reviewBody, {
+        state: "error",
+        message: error?.message || "Das Review konnte nicht erstellt werden."
+      });
+    } finally {
+      reviewBusy = false;
+      updateReviewButton();
+    }
+  });
+}
 
 // ---------- Start ----------
 
