@@ -81,19 +81,32 @@
       border-radius: 18px;
     }
   </style>
+<link rel="stylesheet" href="/assets/polish.css">
 <script>if(top!==self){try{top.location.replace(location.href)}catch(e){document.documentElement.style.display="none"}}</script>
 </head>
 
 <body>
-  <main>
-    <h1>Du bist gerade offline.</h1>
+  <header class="site-header">
+    <div class="header-inner">
+      <button class="menu-button" id="menuButton" type="button"
+              aria-label="Menü öffnen" aria-expanded="false">☰</button>
+      <a class="brand" href="/">FKG <span>Students</span></a>
+      <div class="header-tag">Offline</div>
+    </div>
+  </header>
 
-    <p>
-      FKG Students kann diese Seite momentan nicht laden.
-      Prüfe deine Internetverbindung und versuche es erneut.
-    </p>
+  <main class="container">
+    <section class="panel" style="max-width:520px;margin:12vh auto 0;text-align:center">
+      <h1>Du bist gerade offline.</h1>
 
-    <a href="/">Erneut versuchen</a>
+      <p class="muted">
+        FKG Students kann diese Seite momentan nicht laden.
+        Prüfe deine Internetverbindung und versuche es erneut.
+      </p>
+
+      <a class="btn-primary" href="/">Erneut versuchen</a>
+    </section>
   </main>
+  <script src="/assets/navigation.js"></script>
 </body>
 </html>

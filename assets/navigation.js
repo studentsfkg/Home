@@ -335,6 +335,16 @@
     sidebar.innerHTML = html;
     document.body.append(overlay, sidebar);
 
+    // Einheitlicher Fußbereich für Seiten ohne eigenen (Impressum · Datenschutz).
+    if (!document.querySelector(".footer-legal")) {
+      const footerLegal = document.createElement("div");
+      footerLegal.className = "footer-legal";
+      footerLegal.innerHTML =
+        '<a href="/Impressum/">Impressum</a><span class="sep">·</span>' +
+        '<a href="/Datenschutz/">Datenschutz</a>';
+      document.body.append(footerLegal);
+    }
+
     // App-Install-Button verdrahten
     const installBox = sidebar.querySelector(".fkg-sidebar-install");
     const installButton = sidebar.querySelector(".fkg-install-button");
