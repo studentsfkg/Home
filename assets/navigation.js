@@ -120,9 +120,37 @@
     document.head.appendChild(themeScript);
   }
 
+  // Kompakter Stroke-Icon-Satz (24×24, currentColor) – ersetzt Emoji-Icons
+  // in Navigation und Oberfläche (Emoji bleiben nur im echten Inhalt).
+  const ICONS = {
+    balance: '<path d="M12 4v16M5 8h14"/><path d="M5 8l-2.5 5a2.8 2.8 0 0 0 5 0Z"/><path d="M19 8l-2.5 5a2.8 2.8 0 0 0 5 0Z"/>',
+    school: '<path d="M12 3 2 8l10 5 10-5Z"/><path d="M5 10v6c0 1.6 3.1 3 7 3s7-1.4 7-3v-6"/>',
+    gamepad: '<rect x="2" y="8" width="20" height="10" rx="4"/><path d="M7 12v2M6 13h2M15.5 12.5h.01M17.5 14.5h.01"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/>',
+    chart: '<path d="M5 20V11M12 20V4M19 20v-6"/>',
+    rocket: '<path d="M12 3s5 4 5 9c0 2-1 4-2 5H9c-1-1-2-3-2-5 0-5 5-9 5-9Z"/><path d="M9.5 20l1-3M14.5 20l-1-3"/><circle cx="12" cy="10" r="1.6"/>',
+    gear: '<circle cx="12" cy="12" r="3.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/>',
+    doc: '<path d="M6 3h9l3 3v15H6Z"/><path d="M15 3v4h3M9 12h6M9 16h6"/>',
+    lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/>',
+    book: '<path d="M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 0-2 2Z"/><path d="M8 7h7M8 11h7"/>',
+    mail: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="m3 8 9 6 9-6"/>',
+    utensils: '<path d="M6 3v6a2.5 2.5 0 0 0 5 0V3M8.5 9v12M17.5 3c-1.7 1.5-2 5-2 7h4c0-2-.3-5.5-2-7ZM17.5 10v11"/>',
+    suitcase: '<rect x="4" y="8" width="16" height="12" rx="2"/><path d="M9 8V5h6v3M4 13h16"/>',
+    news: '<path d="M4 5h13v15H4Z"/><path d="M17 9h3v9a2 2 0 0 1-2 2M7 9h5M7 13h5M7 16h3"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.1.9-1.1 1.7M12 16.5h.01"/>',
+    download: '<path d="M12 3v12M7 11l5 5 5-5"/><path d="M4 20h16"/>'
+  };
+
+  function icon(name, extraClass = "") {
+    const body = ICONS[name];
+    if (!body) return "";
+    return `<svg class="icon ${extraClass}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${body}</svg>`;
+  }
+
   const navigation = [
     {
-      label: "⚖ Streitschlichter",
+      label: "Streitschlichter",
+      icon: "balance",
       children: [
         { label: "Startseite", url: "/Streitschlichter/" },
         { label: "Kontakt", url: "/Streitschlichter/Kontakt/" },
@@ -130,16 +158,18 @@
       ]
     },
     {
-      label: "🏫 Schulleben",
+      label: "Schulleben",
+      icon: "school",
       children: [
-        { label: "Mensaplan", url: "/Schulleben/Mensa/" },
-        { label: "Ferienkalender", url: "/Schulleben/Ferien/" },
-        { label: "Fundsachen", url: "/Schulleben/Fundsachen/" },
-        { label: "Spicker", url: "/Spicker/" }
+        { label: "Mensaplan", icon: "utensils", url: "/Schulleben/Mensa/" },
+        { label: "Ferienkalender", icon: "calendar", url: "/Schulleben/Ferien/" },
+        { label: "Fundsachen", icon: "suitcase", url: "/Schulleben/Fundsachen/" },
+        { label: "Spicker", icon: "news", url: "/Spicker/" }
       ]
     },
     {
-      label: "🎮 Spiele",
+      label: "Spiele",
+      icon: "gamepad",
       url: "/Spiele/"
     }
   ];
@@ -194,7 +224,11 @@
       .fkg-project-toggle.expanded .arrow{transform:rotate(90deg)}
       .fkg-submenu{display:none;padding:5px 0 5px 17px}
       .fkg-submenu.open{display:block}
-      .fkg-submenu a,.fkg-sidebar-extra a{display:block;padding:10px 12px;margin:3px 0;color:#a0a9bd;text-decoration:none;font-size:13px;border-radius:8px}
+      .fkg-submenu a,.fkg-sidebar-extra a{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:3px 0;color:#a0a9bd;text-decoration:none;font-size:13px;border-radius:8px}
+      .fkg-submenu a .icon,.fkg-sidebar-extra a .icon,.fkg-install-guide .icon,.fkg-install-button .icon,.fkg-project-toggle .icon{opacity:.85}
+      .fkg-project-toggle{align-items:center;gap:10px}
+      .fkg-project-toggle .icon{flex:0 0 auto}
+      .fkg-project-toggle span:not(.arrow){flex:1}
       .fkg-submenu a.active{color:var(--user-accent,#8eb3ff)}
       .fkg-submenu a::before{content:"↳";margin-right:9px;color:var(--user-accent,#6598ff)}
       .fkg-sidebar-install{margin-top:25px;padding-top:18px;border-top:1px solid rgba(255,255,255,.09)}
@@ -203,7 +237,7 @@
       .fkg-install-button:hover{background:rgba(255,255,255,.08)}
       .fkg-install-hint{margin-top:10px;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,.06);color:#a0a9bd;font-size:12px;line-height:1.6}
       .fkg-install-hint[hidden]{display:none}
-      .fkg-install-guide{display:block;margin-top:10px;padding:8px 12px;color:#a0a9bd;text-decoration:none;font-size:12px;border-radius:8px}
+      .fkg-install-guide{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 12px;color:#a0a9bd;text-decoration:none;font-size:12px;border-radius:8px}
       .fkg-install-guide:hover{background:rgba(255,255,255,.08)}
       .fkg-sidebar-extra{margin-top:25px;padding-top:18px;border-top:1px solid rgba(255,255,255,.09)}
       .fkg-sidebar-extra a{color:var(--user-accent,#8eb3ff);font-weight:650}
@@ -229,8 +263,14 @@
         burger.type = "button";
         burger.setAttribute("aria-label", "Menü öffnen");
         burger.setAttribute("aria-expanded", "false");
-        burger.textContent = "☰";
+        burger.innerHTML = "<span></span><span></span><span></span>";
         target.prepend(burger);
+      } else {
+        // ☰-Glyph durch echte drei Striche ersetzen (einheitlicher Look).
+        const existing = document.getElementById("menuButton");
+        if (existing && existing.textContent.trim() === "☰") {
+          existing.innerHTML = "<span></span><span></span><span></span>";
+        }
       }
 
       target.querySelectorAll(".header-tag,.header-info,.header-small,.header-spacer,.small,.fkg-header-brand").forEach(el => el.remove());
@@ -276,7 +316,7 @@
     const currentPath = normalizePath(location.pathname);
     let html = `
       <div class="fkg-sidebar-header">
-        <a href="/" class="fkg-sidebar-logo">FKG<span>.</span>STUDENTS</a>
+        <a href="/" class="fkg-sidebar-logo">FKG <span>Students</span></a>
         <button class="fkg-close-menu" type="button" aria-label="Menü schließen">×</button>
       </div>`;
 
@@ -286,7 +326,7 @@
         html += `
           <div class="fkg-sidebar-section">
             <a href="${item.url}" class="fkg-project-toggle ${isActive ? "active" : ""}" style="text-decoration:none" ${isActive ? 'aria-current="page"' : ""}>
-              <span>${item.label}</span>
+              ${icon(item.icon)}<span>${item.label}</span>
             </a>
           </div>`;
         return;
@@ -297,35 +337,35 @@
         <div class="fkg-sidebar-section">
           <button class="fkg-project-toggle ${active ? "expanded" : ""}" type="button"
             aria-expanded="${active}" aria-controls="${submenuId}" data-submenu="${submenuId}">
-            <span>${item.label}</span><span class="arrow">›</span>
+            ${icon(item.icon)}<span>${item.label}</span><span class="arrow">›</span>
           </button>
           <div class="fkg-submenu ${active ? "open" : ""}" id="${submenuId}">`;
       item.children.forEach(child => {
         const isActive = normalizePath(child.url) === currentPath;
-        html += `<a href="${child.url}" class="${isActive ? "active" : ""}" ${isActive ? 'aria-current="page"' : ""}>${child.label}</a>`;
+        html += `<a href="${child.url}" class="${isActive ? "active" : ""}" ${isActive ? 'aria-current="page"' : ""}>${icon(child.icon)}<span>${child.label}</span></a>`;
       });
       html += "</div></div>";
     });
 
     html += `
       <div class="fkg-sidebar-install">
-        <button class="fkg-install-button" type="button">📱 App installieren</button>
+        <button class="fkg-install-button" type="button">${icon("download")}<span>App installieren</span></button>
         <div class="fkg-install-hint" hidden>
           Auf dem iPhone/iPad: Tippe in Safari unten auf das Teilen-Symbol
           (Viereck mit Pfeil nach oben) und dann auf „Zum Home-Bildschirm".
         </div>
-        <a class="fkg-install-guide" href="/Installation/">📖 Ausführliche Anleitung</a>
+        <a class="fkg-install-guide" href="/Installation/">${icon("book")}<span>Ausführliche Anleitung</span></a>
       </div>
       <div class="fkg-sidebar-extra">
-        <a href="/Stundenplan/">📅 Stundenplan</a>
-        <a href="/Quiz/">🏆 Klassen-Quiz</a>
-        <a href="/Umfragen/">🗳️ Pausen-Umfragen</a>
-        <a href="/Upcoming/">🚀 Upcoming</a>
-        <a href="/Einstellungen/">⚙ Persönliche Einstellungen</a>
+        <a href="/Stundenplan/">${icon("calendar")}<span>Stundenplan</span></a>
+        <a href="/Quiz/">${icon("help")}<span>Klassen-Quiz</span></a>
+        <a href="/Umfragen/">${icon("chart")}<span>Pausen-Umfragen</span></a>
+        <a href="/Upcoming/">${icon("rocket")}<span>Upcoming</span></a>
+        <a href="/Einstellungen/">${icon("gear")}<span>Persönliche Einstellungen</span></a>
       </div>
       <div class="fkg-sidebar-legal">
-        <a href="/Impressum/">📄 Impressum</a>
-        <a href="/Datenschutz/">🔒 Datenschutz</a>
+        <a href="/Impressum/">${icon("doc")}<span>Impressum</span></a>
+        <a href="/Datenschutz/">${icon("lock")}<span>Datenschutz</span></a>
       </div>
       <div class="fkg-sidebar-contact">
         Bei Kontaktanfragen wende dich an:<br>

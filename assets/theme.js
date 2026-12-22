@@ -6,7 +6,7 @@
 
   const defaults = {
     colorMode: "dark",
-    accent: "#79a7ff",
+    accent: "#6d9dff",
     background: "default",
     style: "modern",
     fontSize: "normal",
@@ -14,7 +14,7 @@
   };
 
   const presets = [
-    "#79a7ff",
+    "#6d9dff",
     "#8b5cf6",
     "#ec4899",
     "#14b8a6",
@@ -38,6 +38,19 @@
     applySettings(settings);
   }
 
+  // Mischt eine Hex-Farbe Richtung Weiß/Schwarz – für abgeleitete Akzenttöne.
+  function mixHex(hex, target, amount) {
+    const h = String(hex || "").replace(/^#/, "");
+    const t = String(target || "#000000").replace(/^#/, "");
+    if (!/^[0-9a-f]{6}$/i.test(h) || !/^[0-9a-f]{6}$/i.test(t)) return hex;
+    const parts = [0, 2, 4].map(i => {
+      const a = parseInt(h.slice(i, i + 2), 16);
+      const b = parseInt(t.slice(i, i + 2), 16);
+      return Math.round(a + (b - a) * amount).toString(16).padStart(2, "0");
+    });
+    return "#" + parts.join("");
+  }
+
   function applySettings(settings = loadSettings()) {
     const root = document.documentElement;
 
@@ -53,10 +66,10 @@
       : defaults.accent;
 
     const backgrounds = {
-      default: dark ? "#0b1020" : "#f4f6fb",
-      midnight: dark ? "#080d19" : "#e9edf5",
-      soft: dark ? "#171923" : "#f7f3ef",
-      ocean: dark ? "#071b2b" : "#eaf5fa"
+      default: dark ? "#0a0e1a" : "#f6f7fa",
+      midnight: dark ? "#070b15" : "#eaeef6",
+      soft: dark ? "#15171f" : "#f7f4ef",
+      ocean: dark ? "#061925" : "#eaf4f9"
     };
 
     const background =
@@ -65,19 +78,19 @@
     const palette = dark
       ? {
           bg: background,
-          panel: "#151f33",
-          panel2: "#202c42",
-          text: "#f5f7ff",
-          muted: "#a4b0c7",
-          border: "rgba(180,200,235,.16)"
+          panel: "#121a2b",
+          panel2: "#1a2440",
+          text: "#eef2fb",
+          muted: "#9aa6bd",
+          border: "rgba(165,190,235,.16)"
         }
       : {
           bg: background,
           panel: "#ffffff",
-          panel2: "#edf1f7",
-          text: "#172033",
-          muted: "#586579",
-          border: "rgba(30,50,80,.15)"
+          panel2: "#eef1f6",
+          text: "#16202f",
+          muted: "#5a6678",
+          border: "rgba(30,50,80,.14)"
         };
 
     const fontSizes = {
@@ -113,11 +126,13 @@
 
     // Unterschiedliche Namen für Akzentfarben vereinheitlichen
     root.style.setProperty("--accent", accent);
+    root.style.setProperty("--accent-strong", mixHex(accent, dark ? "#ffffff" : "#000000", dark ? 0.14 : 0.18));
     root.style.setProperty("--blue", accent);
     root.style.setProperty("--blue-strong", accent);
-    root.style.setProperty("--green", "#22c55e");
-    root.style.setProperty("--red", "#ef4444");
-    root.style.setProperty("--danger", "#ef4444");
+    root.style.setProperty("--green", "#2fae68");
+    root.style.setProperty("--red", "#e2554f");
+    root.style.setProperty("--danger", "#e2554f");
+    root.style.setProperty("--yellow", "#e8b34b");
 
     let styleElement = document.getElementById("fkg-theme-overrides");
 
@@ -414,6 +429,12 @@ button.primary:hover:not(:disabled) {
     snowCanvas = canvas;
 
     const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      // Kein Canvas verfügbar (z. B. gesperrte Grafik) – Effekt überspringen.
+      snowCanvas = null;
+      canvas.remove();
+      return;
+    }
     let w = (canvas.width = window.innerWidth);
     let h = (canvas.height = window.innerHeight);
 

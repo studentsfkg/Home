@@ -20,19 +20,19 @@
 <body>
 <header class="site-header">
   <div class="header-inner">
-    <button class="menu-button" id="menuButton" type="button" aria-label="Menü öffnen" aria-expanded="false">☰</button>
+    <button class="menu-button" id="menuButton" type="button" aria-label="Menü öffnen" aria-expanded="false"><span></span><span></span><span></span></button>
     <a class="brand" href="/">FKG <span>Students</span></a>
     <a class="back-link" href="/">← Startseite</a>
   </div>
 </header>
 
 <main>
-  <h1>🏆 Klassen-Quiz</h1>
+  <h1>Klassen-Quiz</h1>
   <p class="lead">Live-Quiz wie Kahoot mit 6-stelligem Code – für die ganze Klasse auf dem Handy oder iPad.</p>
 
   <section id="menuView" class="grid-2">
     <div class="panel">
-      <h2>🎯 Mit Code beitreten</h2>
+      <h2>Mit Code beitreten</h2>
       <form id="joinForm" class="form-col">
         <input type="text" id="joinCode" maxlength="6" placeholder="6-stelliger Code" required>
         <input type="text" id="joinName" maxlength="20" placeholder="Dein Spitzname" required>
@@ -42,7 +42,7 @@
     </div>
 
     <div class="panel">
-      <h2>✨ Standard-Quiz starten</h2>
+      <h2>Standard-Quiz starten</h2>
       <p class="muted">Startet das fertige 5-Fragen-Schulquiz und gibt dir einen Raum-Code.</p>
       <button type="button" id="createBtn" class="btn-primary">Quiz-Raum erstellen</button>
       <p id="createMsg" class="msg"></p>
@@ -50,15 +50,15 @@
   </section>
 
   <section id="builderView" class="panel builder-panel">
-    <h2>✏️ Eigenes Quiz erstellen/starten</h2>
+    <h2>Eigenes Quiz erstellen/starten</h2>
     <p class="muted">Erstelle deine eigenen Fragen (Quiz, Wahr/Falsch, Puzzle, Slider, Umfrage, Wortwolke, Offen, Brainstorm, Skala, Info), lade das Quiz als Datei herunter und lade es später wieder hoch.</p>
     <div class="form-col">
       <input type="text" id="quizTitle" maxlength="80" placeholder="Quiz-Titel (z. B. Mathe-Test)">
       <div id="questionList" class="question-list"></div>
       <div class="btn-row">
-        <button type="button" id="addQuestionBtn" class="btn-sec">＋ Frage hinzufügen</button>
-        <button type="button" id="downloadBtn" class="btn-sec">⬇ Als Datei herunterladen</button>
-        <label class="btn-sec file-label" for="uploadInput">⬆ Quiz-Datei hochladen</label>
+        <button type="button" id="addQuestionBtn" class="btn-sec"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Frage hinzufügen</button>
+        <button type="button" id="downloadBtn" class="btn-sec"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5"/><path d="M4 20h16"/></svg> Als Datei herunterladen</button>
+        <label class="btn-sec file-label" for="uploadInput"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9M7 13l5-5 5 5"/><path d="M4 4h16"/></svg> Quiz-Datei hochladen</label>
         <input type="file" id="uploadInput" accept=".json,application/json" hidden>
       </div>
       <button type="button" id="createCustomBtn" class="btn-primary">Quiz-Raum mit meinen Fragen erstellen</button>
@@ -106,7 +106,7 @@
     </div>
 
     <div id="podiumBox" hidden>
-      <h2>🥇 Sieger-Podium</h2>
+      <h2>Sieger-Podium</h2>
       <ol id="podiumList" class="podium-list"></ol>
       <button type="button" id="leaveBtn" class="btn-sec">Zurück</button>
     </div>
