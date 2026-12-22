@@ -226,19 +226,21 @@ header, .site-header {
   letter-spacing: -.005em;
   text-decoration: none;
   cursor: pointer;
-  transition: transform .16s ease, filter .16s ease, box-shadow .16s ease;
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1), box-shadow .18s ease, filter .16s ease;
   box-shadow: var(--shadow-1);
 }
 
 .btn-primary:hover, .button-primary:hover {
   filter: brightness(1.06);
-  transform: translateY(-1px);
+  --lift: -2px;
+  box-shadow: var(--shadow-2);
   text-decoration: none;
 }
 
 .btn-primary:active, .button-primary:active {
-  transform: translateY(0);
+  --lift: 0px;
   filter: brightness(.97);
+  transition-duration: .09s;
 }
 
 .btn-sec, .button-secondary, .opt-btn {
@@ -256,13 +258,20 @@ header, .site-header {
   font-weight: 640;
   text-decoration: none;
   cursor: pointer;
-  transition: background .16s ease, border-color .16s ease;
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1), box-shadow .18s ease, background .16s ease, border-color .16s ease;
 }
 
 .btn-sec:hover, .button-secondary:hover, .opt-btn:hover {
   background: var(--surface-2, #1c2740);
   border-color: color-mix(in srgb, var(--accent, var(--blue, #6d9dff)) 40%, var(--line-strong));
+  --lift: -2px;
+  box-shadow: 0 9px 22px -12px color-mix(in srgb, var(--accent, var(--blue, #6d9dff)) 26%, transparent);
   text-decoration: none;
+}
+
+.btn-sec:active, .button-secondary:active, .opt-btn:active {
+  --lift: 0px;
+  transition-duration: .09s;
 }
 
 .btn-primary:disabled, .btn-sec:disabled, button:disabled {
@@ -270,6 +279,43 @@ header, .site-header {
   cursor: not-allowed;
   transform: none;
   filter: none;
+}
+
+/* Magnet + Lift: --mx/--my setzt das kleine JS (Ziehen zum Cursor),
+   --lift kommt aus :hover – beides addiert sich in einem transform. */
+.btn-primary, .btn-sec, .button-primary, .button-secondary, .opt-btn,
+.kick-btn, .scale-btn, .menu-button, .big-install, .fkg-install-button,
+.install-button, .mode-button, .vk-tab, .tab, .file-label, .fkg-close-menu {
+  --lift: 0px;
+  --mx: 0px;
+  --my: 0px;
+  transform: translate(var(--mx, 0px), calc(var(--lift, 0px) + var(--my, 0px)));
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1), box-shadow .18s ease, filter .16s ease, background .16s ease, border-color .16s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kick-btn:hover, .scale-btn:hover, .menu-button:hover, .big-install:hover,
+  .fkg-install-button:hover, .install-button:hover, .mode-button:hover,
+  .vk-tab:hover, .tab:hover, .file-label:hover, .fkg-close-menu:hover {
+    --lift: -2px;
+    box-shadow: 0 9px 22px -12px color-mix(in srgb, var(--accent, var(--blue, #6d9dff)) 26%, transparent);
+  }
+
+  .kick-btn:active, .scale-btn:active, .menu-button:active, .big-install:active,
+  .fkg-install-button:active, .install-button:active, .mode-button:active,
+  .vk-tab:active, .tab:active, .file-label:active, .fkg-close-menu:active {
+    --lift: 0px;
+    transition-duration: .09s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary, .btn-sec, .button-primary, .button-secondary, .opt-btn,
+  .kick-btn, .scale-btn, .menu-button, .big-install, .fkg-install-button,
+  .install-button, .mode-button, .vk-tab, .tab, .file-label, .fkg-close-menu {
+    transform: none;
+    transition: none;
+  }
 }
 
 /* ---------- 5. Flächen & Karten ---------- */

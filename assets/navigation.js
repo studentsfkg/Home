@@ -210,8 +210,9 @@
       .fkg-sidebar-legal a{display:block;padding:8px 12px;margin:3px 0;color:#a0a9bd;text-decoration:none;font-size:13px;border-radius:8px}
       .fkg-sidebar-legal a:hover{background:rgba(255,255,255,.08)}
 
-      #fkg-sidebar{position:fixed;top:0;left:0;width:290px;max-width:85vw;height:100vh;height:100dvh;padding:25px 20px;background:var(--user-background,#151a27);color:var(--text,#f4f6fc);border-right:1px solid rgba(255,255,255,.09);z-index:10001;transform:translateX(-105%);transition:transform .3s ease;overflow-y:auto;visibility:hidden;display:flex;flex-direction:column;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-sizing:border-box}
-      #fkg-sidebar.open{transform:translateX(0);visibility:visible}
+      #fkg-sidebar{position:fixed;top:0;left:0;width:290px;max-width:85vw;height:100vh;height:100dvh;padding:25px 20px;background:var(--user-background,#151a27);color:var(--text,#f4f6fc);border-right:1px solid rgba(255,255,255,.09);z-index:10001;transform:translateX(-105%);transition:transform .3s cubic-bezier(.4,0,.6,1),visibility .3s;overflow-y:auto;visibility:hidden;pointer-events:none;display:flex;flex-direction:column;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-sizing:border-box}
+      #fkg-sidebar.open{transform:translateX(0);visibility:visible;pointer-events:auto;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s}
+      @media (prefers-reduced-motion: reduce){#fkg-sidebar,#fkg-menu-overlay{transition:none}}
       #fkg-sidebar *{box-sizing:border-box}
       .fkg-sidebar-header{display:flex;justify-content:space-between;align-items:center;padding-bottom:25px;border-bottom:1px solid rgba(255,255,255,.09)}
       .fkg-sidebar-logo{color:inherit;font-size:19px;font-weight:800;text-decoration:none}
@@ -439,9 +440,89 @@
     });
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", createNavigation);
-  } else {
+  // ---- Magnet-Buttons: leichte Ziehkraft zum Cursor (1–3 mm) ----
+  // Setzt --mx/--my auf den Buttons, polish.css komponiert das in transform.
+  // Nur mit feinem Zeiger + Hover; respektiert Animationen-Toggle & reduced-motion.
+  function initButtonMotion() {
+    const fine = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!fine || reduced) return;
+
+    const SEL = ".btn-primary,.btn-sec,.button-primary,.button-secondary,.opt-btn," +
+      ".kick-btn,.scale-btn,.menu-button,.big-install,.fkg-install-button," +
+      ".install-button,.mode-button,.vk-tab,.tab,.file-label,.fkg-close-menu";
+    const RADIUS = 90;  // px Einflussradius um den Button
+    const PULL = 7;     // px maximale Ziehkraft (≈ 2 mm)
+    const raf = window.requestAnimationFrame || (cb => setTimeout(cb, 16));
+
+    let items = [];
+    let mouse = null;
+
+    function measure() {
+      items = Array.from(document.querySelectorAll(SEL))
+        .map(el => {
+          const r = el.getBoundingClientRect();
+          return (r.width > 0 && r.height > 0)
+            ? { el, cx: r.left + r.width / 2, cy: r.top + r.height / 2, hw: r.width / 2, hh: r.height / 2 }
+            : null;
+        })
+        .filter(Boolean);
+    }
+
+    function reset() {
+      items.forEach(({ el }) => {
+        el.style.removeProperty("--mx");
+        el.style.removeProperty("--my");
+      });
+    }
+
+    let frame = 0;
+    function apply() {
+      frame = 0;
+      if (!mouse) return;
+      if (document.documentElement.dataset.animations === "off") { reset(); return; }
+      const { x: mx, y: my } = mouse;
+      for (const it of items) {
+        const dx = mx - it.cx;
+        const dy = my - it.cy;
+        // Abstand zum nähesten Punkt des Buttons (0 = direkt darüber)
+        const nx = Math.max(Math.abs(dx) - it.hw, 0);
+        const ny = Math.max(Math.abs(dy) - it.hh, 0);
+        const d = Math.hypot(nx, ny);
+        let tx = 0;
+        let ty = 0;
+        if (d < RADIUS) {
+          const t = 1 - d / RADIUS;
+          const len = Math.hypot(dx, dy) || 1;
+          tx = (dx / len) * PULL * t;
+          ty = (dy / len) * PULL * t;
+        }
+        it.el.style.setProperty("--mx", tx.toFixed(2) + "px");
+        it.el.style.setProperty("--my", ty.toFixed(2) + "px");
+      }
+    }
+
+    measure();
+    window.addEventListener("resize", () => { measure(); }, { passive: true });
+    window.addEventListener("scroll", () => { measure(); }, { passive: true });
+    document.addEventListener("mousemove", e => {
+      mouse = { x: e.clientX, y: e.clientY };
+      if (!frame) frame = raf(apply);
+    }, { passive: true });
+    document.addEventListener("mouseleave", () => {
+      mouse = null;
+      reset();
+    });
+  }
+
+  function boot() {
     createNavigation();
+    initButtonMotion();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
   }
 })();
