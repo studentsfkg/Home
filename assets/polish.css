@@ -1,62 +1,96 @@
 /* ============================================================
-   FKG Students – Design Foundation
-   Gemeinsame Komponenten-Schicht für ALLE Seiten + die 17
-   Design-Polish-Regeln („Before you publish") als globale Basis.
+   FKG Students – Design System v3
+   Verbindliche Gestaltungsschicht für ALLE Seiten.
 
-   Reihenfolge im <head>: erst die Seitensheets, dann DIES hier –
-   dadurch gilt diese Schicht als verbindlicher Schliff. theme.js
-   setzt die Kern-Tokens zur Laufzeit (hell/dunkel, Akzentfarbe);
-   alles hier arbeitet mit diesen Tokens.
+   Aufbau:  1 Tokens  ·  2 Basis  ·  3 Kopf  ·  4 Buttons
+            5 Flächen  ·  6 Formulare  ·  7 Text  ·  8 Raster
+            9 Tabellen  ·  10 Fuß  ·  11 Icons  ·  12 Bewegung
+            13 Die 17 Design-Regeln
+
+   Lädt NACH den Seiten-Stylesheets und setzt damit den
+   verbindlichen Standard. theme.js überschreibt die Kern-Tokens
+   zur Laufzeit (Hell/Dunkel + persönliche Akzentfarbe).
    ============================================================ */
 
-/* ---------- Token-Bridge: ein Name, ein Aussehen ----------
-   Seiten nutzen leicht unterschiedliche Token-Namen. Hier werden
-   sie auf das zentrale System von theme.js durchverbunden – mit
-   vernünftigen Fallbacks, falls theme.js noch nicht geladen ist. */
+/* ---------- 1. Tokens ---------- */
 
 :root {
-  --surface: var(--panel, #151f33);
-  --surface-2: var(--panel-2, #202c42);
-  --surface-3: color-mix(in srgb, var(--panel-2, #202c42) 76%, var(--text, #f5f7ff) 7%);
-  --line: var(--border, rgba(180, 200, 235, .16));
-  --blue-strong: var(--accent, var(--blue, #4f83f1));
-  --radius: 16px;
-  --radius-sm: 11px;
-  --shadow-tinted: 0 10px 30px -12px color-mix(in srgb, var(--accent, var(--blue, #4f83f1)) 34%, transparent);
-  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  /* Farbe: an theme.js durchverbunden, mit stabilen Fallbacks */
+  --surface: var(--panel, #131b2c);
+  --surface-2: var(--panel-2, #1c2740);
+  --surface-3: color-mix(in srgb, var(--panel-2, #1c2740) 72%, var(--text, #fff) 8%);
+  --line: var(--border, rgba(170, 195, 240, .16));
+  --line-strong: color-mix(in srgb, var(--border, rgba(170, 195, 240, .16)) 65%, var(--text, #fff) 18%);
+  --blue-strong: var(--accent, var(--blue, #6d9dff));
+  --accent-strong: var(--accent, var(--blue, #6d9dff));
+  --accent-soft: color-mix(in srgb, var(--accent, var(--blue, #6d9dff)) 14%, transparent);
+  --warning: var(--yellow, #e8b34b);
+  --info: var(--blue, #6d9dff);
+
+  /* Abstände – 4/8er-Raster, keine Zufallswerte */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Radien – bewusste Hierarchie statt überall dieselbe Pille */
+  --radius: 14px;
+  --radius-sm: 10px;
+  --radius-xs: 7px;
+
+  /* Schrift */
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --text-display: clamp(2rem, 4.6vw, 3rem);
+  --text-h1: clamp(1.65rem, 3.6vw, 2.35rem);
+  --text-h2: clamp(1.3rem, 2.6vw, 1.75rem);
+  --text-h3: clamp(1.08rem, 2vw, 1.32rem);
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+  --text-label: 0.78rem;
+
+  /* Schatten – sparsam, in Elementfarbe getönt (Regel 16) */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .18);
+  --shadow-2: 0 10px 28px -14px color-mix(in srgb, var(--accent, var(--blue, #6d9dff)) 30%, rgba(0, 0, 0, .35));
 }
 
-/* ---------- Basis & Typografie ---------- */
+/* ---------- 2. Basis & Typografie ---------- */
 
 body {
   font-family: var(--font);
+  font-size: var(--text-body);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 h1, h2, h3, h4 {
-  line-height: 1.2;
-  letter-spacing: -.02em;
+  line-height: 1.18;
+  letter-spacing: -.022em;
   text-wrap: balance;
-  margin-block: .35em .5em;
-  font-weight: 780;
+  margin-block: .4em .55em;
+  font-weight: 720;
+  color: var(--text);
 }
 
-h1 { font-size: clamp(1.75rem, 4.2vw, 2.55rem); }
-h2 { font-size: clamp(1.35rem, 3vw, 1.85rem); }
-h3 { font-size: clamp(1.12rem, 2.2vw, 1.38rem); }
+h1 { font-size: var(--text-h1); letter-spacing: -.028em; }
+h2 { font-size: var(--text-h2); }
+h3 { font-size: var(--text-h3); letter-spacing: -.012em; }
 
-p { margin-block: .55em; }
+p { margin-block: .6em; }
 p, li { text-wrap: pretty; }
 
 a {
-  color: var(--blue, #79a7ff);
+  color: var(--blue, #6d9dff);
   text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--accent, var(--blue, #4f83f1)) 32%, transparent);
+  background: color-mix(in srgb, var(--accent, var(--blue, #6d9dff)) 30%, transparent);
 }
 
 .container {
@@ -64,55 +98,50 @@ a {
   margin-inline: auto;
 }
 
-/* ---------- Kopfbereich: überall derselbe Rahmen ---------- */
+/* ---------- 3. Kopfbereich ---------- */
 
 header, .site-header {
   font-family: var(--font);
-}
-
-.site-header,
-header {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: color-mix(in srgb, var(--bg, #0b1020) 84%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
+  background: color-mix(in srgb, var(--bg, #0a0e1a) 86%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
   border-bottom: none;
-  box-shadow: 0 12px 32px -20px color-mix(in srgb, var(--text, #fff) 28%, transparent);
+  box-shadow: 0 10px 28px -18px color-mix(in srgb, var(--text, #fff) 22%, transparent);
 }
 
 .header-inner {
   width: min(var(--max, 1160px), 100%);
-  min-height: 68px;
+  min-height: 64px;
   margin-inline: auto;
   padding: 0 clamp(16px, 3vw, 28px);
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--space-3);
 }
 
 .menu-button {
-  width: 43px;
-  height: 43px;
-  flex: 0 0 43px;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
   display: grid;
   place-content: center;
   gap: 5px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--text, #fff) 5%, transparent);
+  background: transparent;
   color: var(--text);
-  font-size: 19px;
+  font-size: 18px;
   line-height: 1;
   cursor: pointer;
-  transition: background .2s, border-color .2s, transform .2s;
+  transition: background .18s, border-color .18s;
 }
 
 .menu-button:hover {
-  background: var(--surface-3, #202c42);
-  border-color: color-mix(in srgb, var(--accent, var(--blue, #4f83f1)) 55%, transparent);
-  transform: translateY(-1px);
+  background: var(--surface-2, #1c2740);
+  border-color: var(--line-strong);
 }
 
 .menu-button span {
@@ -123,47 +152,60 @@ header {
   background: currentColor;
 }
 
-.brand, .logo {
+.brand, .logo, .fkg-header-brand {
   color: var(--text);
   text-decoration: none;
-  font-size: 19px;
-  font-weight: 850;
-  letter-spacing: -.025em;
+  font-size: 17.5px;
+  font-weight: 780;
+  letter-spacing: -.02em;
   white-space: nowrap;
 }
 
-.brand span, .logo span {
-  color: var(--blue, #79a7ff);
+.brand span, .logo span, .fkg-header-brand span span {
+  color: var(--blue, #6d9dff);
 }
 
-.brand:hover, .logo:hover {
+.brand:hover, .logo:hover, .fkg-header-brand:hover {
   text-decoration: none;
+}
+
+.fkg-header-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.fkg-header-brand img {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
 }
 
 .header-tag, .header-info, header .small {
   margin-left: auto;
-  color: var(--muted, #a4b0c7);
-  font-size: 13.5px;
-  font-weight: 550;
+  color: var(--muted, #9aa6bd);
+  font-size: var(--text-small);
+  font-weight: 560;
   white-space: nowrap;
 }
 
 .back-link {
   margin-left: auto;
-  color: var(--muted, #a4b0c7);
+  color: var(--muted, #9aa6bd);
   text-decoration: none;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--text-small);
+  font-weight: 620;
   white-space: nowrap;
-  transition: color .2s;
+  transition: color .18s;
 }
 
 .back-link:hover { color: var(--text); }
 
-/* ---------- Buttons: einzeilig, ruhig, griffig (Regel 5) ---------- */
+/* ---------- 4. Buttons ---------- */
 
 .btn-primary, .btn-sec, .button-primary, .button-secondary,
-.opt-btn, .kick-btn, .scale-btn, button, [type="submit"], [type="button"] {
+.opt-btn, .kick-btn, .scale-btn, .menu-button {
   font-family: var(--font);
   white-space: nowrap;
 }
@@ -172,222 +214,231 @@ header {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 10px 22px;
+  gap: var(--space-2);
+  min-height: 42px;
+  padding: 9px 20px;
   border: none;
   border-radius: var(--radius-sm);
-  background: var(--blue-strong, #4f83f1);
+  background: var(--blue-strong, #6d9dff);
   color: #fff;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14.5px;
+  font-weight: 680;
+  letter-spacing: -.005em;
   text-decoration: none;
   cursor: pointer;
-  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
-  box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--accent, var(--blue, #4f83f1)) 55%, transparent);
+  transition: transform .16s ease, filter .16s ease, box-shadow .16s ease;
+  box-shadow: var(--shadow-1);
 }
 
 .btn-primary:hover, .button-primary:hover {
+  filter: brightness(1.06);
   transform: translateY(-1px);
-  filter: brightness(1.07);
   text-decoration: none;
 }
 
 .btn-primary:active, .button-primary:active {
-  transform: translateY(1px);
-  box-shadow: 0 3px 10px -6px color-mix(in srgb, var(--accent, var(--blue, #4f83f1)) 55%, transparent);
+  transform: translateY(0);
+  filter: brightness(.97);
 }
 
 .btn-sec, .button-secondary, .opt-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 10px 20px;
-  border: 1px solid var(--line);
+  gap: var(--space-2);
+  min-height: 42px;
+  padding: 9px 18px;
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--text, #fff) 5%, transparent);
+  background: transparent;
   color: var(--text);
-  font-size: 15px;
-  font-weight: 650;
+  font-size: 14.5px;
+  font-weight: 640;
   text-decoration: none;
   cursor: pointer;
-  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+  transition: background .16s ease, border-color .16s ease;
 }
 
 .btn-sec:hover, .button-secondary:hover, .opt-btn:hover {
-  background: var(--surface-3, #202c42);
-  border-color: color-mix(in srgb, var(--accent, var(--blue, #4f83f1)) 45%, transparent);
-  transform: translateY(-1px);
+  background: var(--surface-2, #1c2740);
+  border-color: color-mix(in srgb, var(--accent, var(--blue, #6d9dff)) 40%, var(--line-strong));
   text-decoration: none;
 }
 
 .btn-primary:disabled, .btn-sec:disabled, button:disabled {
-  opacity: .55;
+  opacity: .5;
   cursor: not-allowed;
   transform: none;
+  filter: none;
 }
 
-/* ---------- Panels & Karten ---------- */
+/* ---------- 5. Flächen & Karten ---------- */
 
 .panel, .card, .project-card, .login-panel, .login-box,
 .message-card, .hero-aside, .item, .admin-item {
-  background: var(--surface, #151f33);
+  background: var(--surface, #131b2c);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  box-shadow: 0 14px 36px -22px color-mix(in srgb, var(--accent, var(--blue, #4f83f1)) 28%, transparent);
+  box-shadow: var(--shadow-1);
 }
 
 .panel, .card {
-  padding: clamp(18px, 3vw, 26px);
+  padding: clamp(18px, 2.6vw, 26px);
 }
 
 .project-card {
   display: block;
-  padding: clamp(18px, 3vw, 24px);
+  padding: clamp(18px, 2.6vw, 24px);
   color: inherit;
   text-decoration: none;
-  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
 }
 
 .project-card:hover {
-  transform: translateY(-4px);
-  border-color: color-mix(in srgb, var(--accent, var(--blue, #4f83f1)) 45%, transparent);
-  box-shadow: var(--shadow-tinted);
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--accent, var(--blue, #6d9dff)) 38%, var(--line));
+  box-shadow: var(--shadow-2);
   text-decoration: none;
 }
 
 .project-icon {
-  width: 52px;
-  height: 52px;
+  width: 46px;
+  height: 46px;
   display: grid;
   place-items: center;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--accent, var(--blue, #4f83f1)) 16%, transparent);
-  font-size: 25px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--blue, #6d9dff);
+  font-size: 13px;
+  font-weight: 750;
 }
 
-/* ---------- Formulare ---------- */
+.project-icon svg {
+  width: 23px;
+  height: 23px;
+}
+
+/* ---------- 6. Formulare ---------- */
 
 .form-col {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="color"]),
 select, textarea {
   width: 100%;
-  min-height: 44px;
-  padding: 10px 14px;
-  border: 1px solid var(--line);
+  min-height: 42px;
+  padding: 9px 13px;
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--bg, #0b1020) 55%, var(--surface, #151f33));
+  background: color-mix(in srgb, var(--bg, #0a0e1a) 50%, var(--surface, #131b2c));
   color: var(--text);
   font-family: var(--font);
   font-size: 15px;
-  transition: border-color .18s ease, box-shadow .18s ease;
+  transition: border-color .16s ease, box-shadow .16s ease;
 }
 
 textarea { min-height: 96px; resize: vertical; }
 
 input::placeholder, textarea::placeholder {
-  color: var(--muted, #a4b0c7);
-  opacity: .85;
+  color: var(--muted, #9aa6bd);
+  opacity: .8;
 }
 
 input:focus, select:focus, textarea:focus {
-  border-color: var(--accent, var(--blue, #4f83f1));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, var(--blue, #4f83f1)) 24%, transparent);
+  border-color: var(--accent, var(--blue, #6d9dff));
+  box-shadow: 0 0 0 3px var(--accent-soft);
   outline: none;
 }
 
 label {
-  font-size: 14px;
-  font-weight: 650;
-  color: var(--muted, #a4b0c7);
+  font-size: var(--text-small);
+  font-weight: 640;
+  color: var(--muted, #9aa6bd);
 }
 
-/* ---------- Text-Helfer ---------- */
+/* ---------- 7. Text & Status ---------- */
 
 .lead {
-  font-size: clamp(1.05rem, 2.2vw, 1.25rem);
-  color: var(--muted, #a4b0c7);
-  max-width: 62ch;
-  margin-block: .4em 1.2em;
+  font-size: clamp(1.04rem, 1.9vw, 1.2rem);
+  line-height: 1.6;
+  color: var(--muted, #9aa6bd);
+  max-width: 60ch;
+  margin-block: .35em 1.3em;
 }
 
-.muted { color: var(--muted, #a4b0c7); }
+.muted { color: var(--muted, #9aa6bd); }
 
 .eyebrow, .section-kicker {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 13px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--accent, var(--blue, #4f83f1)) 15%, transparent);
-  color: var(--blue, #79a7ff);
-  font-size: 13px;
-  font-weight: 750;
-  letter-spacing: .06em;
+  gap: var(--space-2);
+  padding: 5px 12px;
+  border-radius: var(--radius-xs);
+  background: var(--accent-soft);
+  color: var(--blue, #6d9dff);
+  font-size: var(--text-label);
+  font-weight: 740;
+  letter-spacing: .07em;
   text-transform: uppercase;
 }
 
 .msg {
   min-height: 1.2em;
   font-weight: 600;
-  font-size: 14.5px;
-  color: var(--muted, #a4b0c7);
+  font-size: var(--text-small);
+  color: var(--muted, #9aa6bd);
 }
 
 .badge, .chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 11px;
+  padding: 3px 10px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--accent, var(--blue, #4f83f1)) 16%, transparent);
-  color: var(--blue, #79a7ff);
-  font-size: 13px;
-  font-weight: 700;
+  background: var(--accent-soft);
+  color: var(--blue, #6d9dff);
+  font-size: var(--text-label);
+  font-weight: 720;
 }
 
-/* ---------- Raster ---------- */
+/* ---------- 8. Raster ---------- */
 
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-  gap: 18px;
+  gap: var(--space-4);
   align-items: start;
 }
 
 .grid-3 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
-  gap: 16px;
+  gap: var(--space-4);
   align-items: start;
 }
 
 .two-cols {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .btn-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--space-3);
   align-items: center;
 }
 
-/* ---------- Tabellen ---------- */
+/* ---------- 9. Tabellen ---------- */
 
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 15px;
+  font-size: 14.5px;
 }
 
 th, td {
@@ -397,36 +448,34 @@ th, td {
 }
 
 th {
-  color: var(--muted, #a4b0c7);
-  font-size: 13px;
-  font-weight: 750;
+  color: var(--muted, #9aa6bd);
+  font-size: var(--text-label);
+  font-weight: 740;
   text-transform: uppercase;
-  letter-spacing: .05em;
+  letter-spacing: .06em;
 }
 
 tr:last-child td { border-bottom: none; }
 
-/* ---------- Fußbereich ---------- */
+/* ---------- 10. Fußbereich ---------- */
 
 .footer {
-  margin-top: clamp(36px, 7vw, 72px);
-  padding: 34px 0 26px;
+  margin-top: clamp(40px, 7vw, 80px);
+  padding: var(--space-6) 0 var(--space-5);
   border-top: none;
-  background:
-    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--accent, var(--blue, #4f83f1)) 10%, transparent), transparent 30rem);
-  color: var(--muted, #a4b0c7);
+  color: var(--muted, #9aa6bd);
 }
 
 .footer-inner {
   display: flex;
   flex-wrap: wrap;
-  gap: 18px 34px;
+  gap: var(--space-4) var(--space-6);
   justify-content: space-between;
   align-items: flex-start;
 }
 
 .footer a {
-  color: var(--muted, #a4b0c7);
+  color: var(--muted, #9aa6bd);
   text-decoration: none;
 }
 
@@ -437,18 +486,79 @@ tr:last-child td { border-bottom: none; }
 
 .footer-brand {
   color: var(--text);
-  font-weight: 800;
-  letter-spacing: -.02em;
-  font-size: 17px;
+  font-weight: 760;
+  letter-spacing: -.015em;
+  font-size: 16px;
 }
 
 .footer-note {
-  font-size: 13.5px;
+  font-size: var(--text-small);
   max-width: 56ch;
 }
 
+/* ---------- 11. Icons (Inline-SVG-Satz) ---------- */
+
+.icon {
+  width: 1.15em;
+  height: 1.15em;
+  flex: 0 0 auto;
+  vertical-align: -.18em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-lg {
+  width: 23px;
+  height: 23px;
+  vertical-align: 0;
+}
+
+.mode-icon .icon {
+  width: 27px;
+  height: 27px;
+  stroke-width: 1.6;
+  vertical-align: 0;
+}
+
+.stat .icon {
+  width: 1.05em;
+  height: 1.05em;
+  opacity: .8;
+}
+
+button .icon,
+.btn-primary .icon,
+.btn-sec .icon,
+.button-primary .icon,
+.button-secondary .icon,
+.opt-btn .icon {
+  margin-right: 7px;
+}
+
+/* ---------- 12. Bewegung ---------- */
+
+@keyframes group-fade {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
+.overview-box, .msg.reveal, .host-results {
+  animation: group-fade 0.22s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* ============================================================
-   Die 17 Design-Polish-Regeln („Before you publish")
+   13. Die 17 Design-Polish-Regeln („Before you publish")
    ============================================================ */
 
 /* Regel 12: nichts scrollt seitwärts */
@@ -457,18 +567,15 @@ img, svg, video, canvas, iframe { max-width: 100%; height: auto; }
 input, select, textarea { max-width: 100%; }
 code, pre, table { overflow-wrap: anywhere; }
 
-/* Regel 1: weniger Ausrichtungslinien – Weichraum statt Trennlinie */
+/* Regel 1: weniger Ausrichtungslinien */
 .site-header {
   border-bottom: none;
-  box-shadow: 0 12px 32px -20px color-mix(in srgb, var(--text, #fff) 30%, transparent);
+  box-shadow: 0 10px 28px -18px color-mix(in srgb, var(--text, #fff) 22%, transparent);
 }
 
-/* Regel 4 + 16: eine Farbfamilie + Schatten in Elementfarbe getönt */
+/* Regel 4 + 16: eine Farbfamilie, Schatten in Elementfarbe */
 .btn-primary, .button-primary {
-  box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--blue, #4f83f1) 45%, transparent);
-}
-.btn-primary:active, .button-primary:active {
-  box-shadow: 0 3px 10px -6px color-mix(in srgb, var(--blue, #4f83f1) 45%, transparent);
+  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--blue, #6d9dff) 55%, transparent);
 }
 
 /* Regel 5: Buttons bleiben einzeilig */
@@ -477,39 +584,32 @@ code, pre, table { overflow-wrap: anywhere; }
   white-space: nowrap;
 }
 
-/* Regel 6: eased gradients – weiche S-Kurven-Verläufe statt harter Kanten */
+/* Regel 6: eased gradients */
 .timer-bar, .res-bar-fill, .bar-fill {
   background: linear-gradient(90deg,
-    color-mix(in srgb, var(--blue, #4f83f1) 35%, transparent) 0%,
-    color-mix(in srgb, var(--blue, #4f83f1) 55%, transparent) 50%,
-    color-mix(in srgb, var(--blue, #4f83f1) 75%, transparent) 100%);
+    color-mix(in srgb, var(--blue, #6d9dff) 38%, transparent) 0%,
+    color-mix(in srgb, var(--blue, #6d9dff) 58%, transparent) 50%,
+    color-mix(in srgb, var(--blue, #6d9dff) 78%, transparent) 100%);
 }
 
-/* Regel 7: geschlagene Nullen in Code und Kennungen (0 ≠ O) */
+/* Regel 7: geschlagene Nullen in Code und Kennungen */
 code, pre, .code-badge, .code-input {
   font-variant-numeric: slashed-zero;
 }
 
-/* Regel 8: Überlappungen als Gruppe einblenden */
-@keyframes group-fade {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
-}
-.overview-box, .msg.reveal, .host-results {
-  animation: group-fade 0.25s ease both;
-}
+/* Regel 8: Überlappungen als Gruppe faden – s. group-fade (Abschnitt 12) */
 
 /* Regel 9: Highlights ragen heraus */
 mark, .hl {
-  background: color-mix(in srgb, var(--blue, #4f83f1) 25%, transparent);
+  background: color-mix(in srgb, var(--blue, #6d9dff) 24%, transparent);
   padding: 0.05em 0.3em;
   margin: 0 -0.15em;
-  border-radius: 0.3em;
+  border-radius: var(--radius-xs);
 }
 
-/* Regel 11: Fokusring behalten (Tastatur-Navigation sichtbar) */
+/* Regel 11: Fokusring behalten */
 :focus-visible {
-  outline: 3px solid var(--blue, #4f83f1);
+  outline: 3px solid var(--blue, #6d9dff);
   outline-offset: 2px;
 }
 *:focus:not(:focus-visible) {
@@ -530,6 +630,3 @@ blockquote, .quote {
 /* Regel 15 (Basis): volle Bildschirme nutzen svh –
    die Höhen selbst stehen in den Seiten-Stylesheets
    (min-height: 100vh + Fallback 100svh). */
-
-/* Regel 3: Animationen mindestens 24 fps – alle Übergänge laufen
-   mit ease/0.2 s und bleiben damit flüssig. */

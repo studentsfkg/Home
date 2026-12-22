@@ -5,7 +5,7 @@
   --surface-2: #17233a;
   --text: #f5f7ff;
   --muted: #a4b0c7;
-  --blue: #79a7ff;
+  --blue: var(--accent, #6d9dff);
   --board-bg: #1e3a8a;
   --empty: #0b1020;
   --line: rgba(190, 207, 240, .14);

@@ -14,7 +14,7 @@
   --surface-2: #17233a;
   --text: #f5f7ff;
   --muted: #a4b0c7;
-  --blue: #79a7ff;
+  --blue: #6d9dff;
   --line: rgba(190, 207, 240, .14);
   --max: 860px;
 }
@@ -73,7 +73,7 @@ input, textarea {
   font: inherit; font-size: 14px;
 }
 .btn-primary {
-  background: #4f83f1; color: #fff; border: 0; border-radius: 10px;
+  background: var(--accent-strong, #4f7fe0); color: #fff; border: 0; border-radius: 10px;
   padding: 10px 16px; font-size: 14px; font-weight: 700; cursor: pointer; align-self: flex-start;
 }
 .btn-sec {
@@ -103,7 +103,7 @@ input, textarea {
 <body>
 <header class="site-header">
   <div class="header-inner">
-    <button class="menu-button" id="menuButton" type="button" aria-label="Menü öffnen" aria-expanded="false">☰</button>
+    <button class="menu-button" id="menuButton" type="button" aria-label="Menü öffnen" aria-expanded="false"><span></span><span></span><span></span></button>
     <a class="brand" href="/">FKG <span>Students</span></a>
     <a class="back-link" href="/">← Startseite</a>
   </div>
@@ -116,38 +116,38 @@ input, textarea {
   <div class="grid">
     <article class="card">
       <span class="tag">In Planung</span>
-      <h2>📊 Notenrechner</h2>
+      <h2>Notenrechner</h2>
       <p>Fächer und Noten lokal auf deinem Gerät eintragen und sofort deinen aktuellen Schnitt sehen.</p>
     </article>
 
     <article class="card">
       <span class="tag">In Planung</span>
-      <h2>⏳ Klassenarbeits-Countdown</h2>
+      <h2>Klassenarbeits-Countdown</h2>
       <p>Eigene Termine speichern und auf einen Blick sehen, wie viele Tage bis zur nächsten Arbeit bleiben.</p>
     </article>
 
     <article class="card">
       <span class="tag">In Planung</span>
-      <h2>🍅 Pomodoro-Lern-Timer</h2>
+      <h2>Pomodoro-Lern-Timer</h2>
       <p>Schlichter Lern-Timer mit Pausen-Erinnerung für konzentriertes Lernen.</p>
     </article>
 
     <article class="card">
       <span class="tag">Idee</span>
-      <h2>♟️ KI-Erklärung im Schach</h2>
+      <h2>KI-Erklärung im Schach</h2>
       <p>Zusätzlich zur Postgame-Analyse eine kurze Erklärung der wichtigsten Züge auf Deutsch.</p>
     </article>
 
     <article class="card">
       <span class="tag">Idee</span>
-      <h2>🎮 Weitere Spiele</h2>
+      <h2>Weitere Spiele</h2>
       <p>Zum Beispiel 2048 oder Memory – komplett im Browser und offline spielbar.</p>
     </article>
   </div>
 
   <!-- Vorschläge einreichen -->
   <section class="panel" id="suggest">
-    <h2>💡 Vorschlag einreichen</h2>
+    <h2>Vorschlag einreichen</h2>
     <p class="muted">Was fehlt dir noch auf FKG Students? Schreib uns deine Idee – ohne Anmeldung.</p>
     <form id="suggestForm" class="form-col">
       <input type="text" id="suggTitle" maxlength="120" placeholder="Kurzer Titel (z. B. Notenrechner)" required>
@@ -159,7 +159,7 @@ input, textarea {
 
   <!-- Admin-Bereich (nur paul.schumacher.2011@gmail.com) -->
   <section class="panel" id="admin">
-    <h2>🔒 Admin-Bereich (Vorschläge lesen)</h2>
+    <h2>Admin-Bereich (Vorschläge lesen)</h2>
     <div id="adminLoginBox">
       <p class="muted">Nur für den Admin-Account (paul.schumacher.2011@gmail.com).</p>
       <form id="adminLoginForm" class="form-col">

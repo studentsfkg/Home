@@ -18,7 +18,7 @@
     --text: #f5f7ff;
     --muted: #a4b0c7;
     --border: rgba(180,200,235,.16);
-    --accent: #79a7ff;
+    --accent: #6d9dff;
     --green: #22c55e;
 }
 
@@ -383,7 +383,7 @@ footer {
 
 <header>
     <button class="menu-button" id="menuButton" type="button"
-            aria-label="Menü öffnen" aria-expanded="false">☰</button>
+            aria-label="Menü öffnen" aria-expanded="false"><span></span><span></span><span></span></button>
     <a class="logo" href="/">FKG <span>Students</span></a>
 </header>
 
@@ -398,12 +398,12 @@ footer {
 
     <!-- Aktions-Karte: passt sich dem Gerät an -->
     <section class="action-card" id="actionCard">
-        <h2 id="actionTitle">📲 Direkt installieren</h2>
+        <h2 id="actionTitle">Direkt installieren</h2>
         <p id="actionText">
             Dein Browser kann die App direkt installieren. Klicke einfach auf den Knopf.
         </p>
         <button class="big-install" id="bigInstall" type="button" hidden>
-            ⬇️ Jetzt installieren
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5"/><path d="M4 20h16"/></svg> Jetzt installieren
         </button>
         <div class="install-status" id="installStatus" role="status"></div>
         <div class="device-note" id="deviceNote" hidden></div>
@@ -412,22 +412,22 @@ footer {
     <!-- Vorteile -->
     <section class="benefits" aria-label="Vorteile der App">
         <div class="benefit">
-            <div class="icon">🏠</div>
+            <div class="icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg></div>
             <h3>Eigenes Icon</h3>
             <p>Das Puzzle-Logo liegt direkt auf deinem Startbildschirm.</p>
         </div>
         <div class="benefit">
-            <div class="icon">⚡</div>
+            <div class="icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 13h5l-1 9 8-11h-5l1-9z"/></svg></div>
             <h3>Schneller start</h3>
             <p>Öffnet sich sofort, ohne Browser-Leiste und ohne Tippen einer Adresse.</p>
         </div>
         <div class="benefit">
-            <div class="icon">📶</div>
+            <div class="icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5a10 10 0 0 1 14 0M8 15.5a6 6 0 0 1 8 0"/><circle cx="12" cy="19" r="1"/></svg></div>
             <h3>Auch offline</h3>
             <p>Bereits besuchte Seiten funktionieren auch ohne Internet.</p>
         </div>
         <div class="benefit">
-            <div class="icon">🆓</div>
+            <div class="icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12V5h7l9 9-7 7-9-9z"/><circle cx="8.5" cy="8.5" r="1.2"/></svg></div>
             <h3>Kostenlos</h3>
             <p>Kein App-Store, kein Konto, keine Gebühren.</p>
         </div>
@@ -435,15 +435,15 @@ footer {
 
     <!-- Plattform-Tabs -->
     <div class="tabs" role="tablist" aria-label="Plattform wählen">
-        <button class="tab" id="tab-android" role="tab" aria-controls="guide-android" data-guide="android">🤖 Android</button>
-        <button class="tab" id="tab-ios" role="tab" aria-controls="guide-ios" data-guide="ios">🍎 iPhone / iPad</button>
-        <button class="tab" id="tab-desktop" role="tab" aria-controls="guide-desktop" data-guide="desktop">💻 Computer</button>
+        <button class="tab" id="tab-android" role="tab" aria-controls="guide-android" data-guide="android"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="10" rx="3"/><path d="M12 4v4M8.5 13h.01M15.5 13h.01M9 16h6"/></svg> Android</button>
+        <button class="tab" id="tab-ios" role="tab" aria-controls="guide-ios" data-guide="ios"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg> iPhone / iPad</button>
+        <button class="tab" id="tab-desktop" role="tab" aria-controls="guide-desktop" data-guide="desktop"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg> Computer</button>
     </div>
 
     <!-- ANDROID -->
     <section class="guide" id="guide-android" role="tabpanel" aria-labelledby="tab-android">
         <div class="guide-head">
-            <div class="badge">🤖</div>
+            <div class="badge"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="10" rx="3"/><path d="M12 4v4M8.5 13h.01M15.5 13h.01M9 16h6"/></svg></div>
             <div>
                 <h2>Android</h2>
                 <div class="sub">Chrome, Samsung Internet &amp; andere Browser</div>
@@ -462,12 +462,12 @@ footer {
             <li>
                 <h3>Installations-Knopf drücken</h3>
                 <p>
-                    Tippe oben auf dieser Seite auf <kbd>⬇️ Jetzt installieren</kbd>.
+                    Tippe oben auf dieser Seite auf <kbd>Jetzt installieren</kbd>.
                     Falls der Knopf nicht da ist, gehe weiter mit Schritt 3.
                 </p>
                 <span class="hint">
-                    Alternativ: Öffne das Menü oben links (☰) und tippe auf
-                    „📱 App installieren".
+                    Alternativ: Öffne das Menü oben links (mit den drei Strichen) und tippe auf
+                    „App installieren".
                 </span>
             </li>
             <li>
@@ -486,7 +486,7 @@ footer {
                 </p>
             </li>
             <li>
-                <h3>Fertig 🎉</h3>
+                <h3>Fertig</h3>
                 <p>
                     Tippe das neue Icon an – die App öffnet sich wie eine normale App,
                     ohne Browser-Leiste.
@@ -498,7 +498,7 @@ footer {
     <!-- iOS -->
     <section class="guide" id="guide-ios" role="tabpanel" aria-labelledby="tab-ios">
         <div class="guide-head">
-            <div class="badge">🍎</div>
+            <div class="badge"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div>
             <div>
                 <h2>iPhone / iPad</h2>
                 <div class="sub">Mit dem Safari-Browser</div>
@@ -527,7 +527,7 @@ footer {
                 <p>
                     Tippe unten in der Leiste auf das <strong>Teilen-Symbol</strong>:
                     ein Viereck mit einem Pfeil nach oben
-                    <span aria-hidden="true">⬆️</span>.
+                    <span aria-hidden="true">↑</span>.
                 </p>
                 <span class="hint">
                     Beim iPad liegt das Symbol oben rechts, beim iPhone unten in der Mitte.
@@ -549,7 +549,7 @@ footer {
                 </p>
             </li>
             <li>
-                <h3>Fertig 🎉</h3>
+                <h3>Fertig</h3>
                 <p>
                     Das FKG-Icon liegt jetzt auf deinem Home-Bildschirm. Tippe es an –
                     die App startet im Vollbild, ohne Safari-Leiste.
@@ -561,7 +561,7 @@ footer {
     <!-- DESKTOP -->
     <section class="guide" id="guide-desktop" role="tabpanel" aria-labelledby="tab-desktop">
         <div class="guide-head">
-            <div class="badge">💻</div>
+            <div class="badge"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
             <div>
                 <h2>Computer</h2>
                 <div class="sub">Windows, Mac &amp; Linux – Chrome oder Edge</div>
@@ -585,7 +585,7 @@ footer {
                 </p>
                 <span class="hint">
                     Alternativ: Klicke oben auf dieser Seite auf
-                    <kbd>⬇️ Jetzt installieren</kbd>, falls der Knopf angezeigt wird.
+                    <kbd>Jetzt installieren</kbd>, falls der Knopf angezeigt wird.
                 </span>
             </li>
             <li>
@@ -595,7 +595,7 @@ footer {
                 </p>
             </li>
             <li>
-                <h3>Fertig 🎉</h3>
+                <h3>Fertig</h3>
                 <p>
                     Die App öffnet sich in einem eigenen Fenster. Du findest sie auch
                     im Startmenü (Windows) bzw. Launchpad (Mac) und kannst sie an die
@@ -710,7 +710,7 @@ footer {
 
     const deviceNames = { ios: "iPhone / iPad", android: "Android", desktop: "Computer" };
     deviceNote.hidden = false;
-    deviceNote.textContent = "🔎 Erkanntes Gerät: " + deviceNames[detected] +
+    deviceNote.textContent = "Erkanntes Gerät: " + deviceNames[detected] +
         " – passende Anleitung ist unten ausgewählt.";
 
     function refreshAction() {
@@ -718,7 +718,7 @@ footer {
         const canPrompt = api ? api.canPrompt() : false;
 
         if (standalone) {
-            actionTitle.textContent = "✅ App ist bereits installiert";
+            actionTitle.textContent = "App ist bereits installiert";
             actionText.textContent =
                 "Du nutzt FKG Students bereits als App. Alles eingerichtet!";
             bigInstall.hidden = true;
@@ -727,7 +727,7 @@ footer {
         }
 
         if (canPrompt) {
-            actionTitle.textContent = "📲 Direkt installieren";
+            actionTitle.textContent = "Direkt installieren";
             actionText.textContent =
                 "Dein Browser kann die App direkt installieren. Klicke einfach auf den Knopf.";
             bigInstall.hidden = false;
@@ -739,12 +739,12 @@ footer {
         bigInstall.hidden = true;
 
         if (isIos) {
-            actionTitle.textContent = "🍎 Installation über Safari";
+            actionTitle.textContent = "Installation über Safari";
             actionText.textContent =
                 "Auf dem iPhone/iPad geht es über das Teilen-Symbol in Safari. " +
                 "Die Schritte stehen unten in der iPhone-Anleitung.";
         } else {
-            actionTitle.textContent = "📖 Anleitung unten folgen";
+            actionTitle.textContent = "Anleitung unten folgen";
             actionText.textContent =
                 "Dein Browser bietet keine Direkt-Installation an. Nutze die " +
                 "Schritt-für-Schritt-Anleitung unten für dein Gerät.";
@@ -763,7 +763,7 @@ footer {
 
         if (outcome === "accepted") {
             installStatus.className = "install-status ok";
-            installStatus.textContent = "🎉 Installiert! Du findest die App jetzt auf deinem Startbildschirm.";
+            installStatus.textContent = "Installiert! Du findest die App jetzt auf deinem Startbildschirm.";
         } else if (outcome === "dismissed") {
             installStatus.textContent =
                 "Installation abgebrochen. Du kannst es später jederzeit erneut versuchen.";
@@ -778,7 +778,7 @@ footer {
     window.addEventListener("fkg-install-change", refreshAction);
     window.addEventListener("appinstalled", () => {
         installStatus.className = "install-status ok";
-        installStatus.textContent = "🎉 Installiert! Du findest die App jetzt auf deinem Startbildschirm.";
+        installStatus.textContent = "Installiert! Du findest die App jetzt auf deinem Startbildschirm.";
         refreshAction();
     });
 

@@ -20,14 +20,14 @@
 <body>
 <header class="site-header">
   <div class="header-inner">
-    <button class="menu-button" id="menuButton" type="button" aria-label="Menü öffnen" aria-expanded="false">☰</button>
+    <button class="menu-button" id="menuButton" type="button" aria-label="Menü öffnen" aria-expanded="false"><span></span><span></span><span></span></button>
     <a class="brand" href="/">FKG <span>Students</span></a>
     <a class="back-link" href="/">← Startseite</a>
   </div>
 </header>
 
 <main>
-  <h1>🗳️ Pausen-Umfragen</h1>
+  <h1>Pausen-Umfragen</h1>
   <p class="lead">Entweder – Oder: Stimm anonym ab und sieh sofort, wie der Rest der Schule denkt.</p>
 
   <section id="pollsContainer" class="polls-list">
@@ -35,7 +35,7 @@
   </section>
 
   <section class="panel" id="admin" hidden>
-    <h2>🔒 Umfragen verwalten (Admin / SMV)</h2>
+    <h2>Umfragen verwalten (Admin / SMV)</h2>
     <div id="adminLoginBox">
       <p class="muted">Nur für paul.schumacher.2011@gmail.com und smv@fkgstudents.dpdns.org.</p>
       <form id="adminLoginForm" class="form-col">
@@ -51,7 +51,7 @@
         <span class="muted" id="adminUserLabel"></span>
         <button type="button" id="adminLogoutBtn" class="opt-btn" style="padding:6px 12px;width:auto;">Abmelden</button>
       </div>
-      <h3>➕ Neue Umfrage erstellen</h3>
+      <h3>Neue Umfrage erstellen</h3>
       <form id="newPollForm" class="form-col">
         <input type="text" id="pollQuestion" maxlength="140" placeholder="Frage (z. B. Lieber Hitzefrei oder Schneefrei?)" required>
         <div class="two-cols">

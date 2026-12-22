@@ -5,8 +5,8 @@
   --surface-2: #17233a;
   --text: #f5f7ff;
   --muted: #a4b0c7;
-  --blue: #79a7ff;
-  --accent-a: #4f83f1;
+  --blue: #6d9dff;
+  --accent-a: var(--accent, #6d9dff);
   --accent-b: #e06d53;
   --line: rgba(190, 207, 240, .14);
   --max: 820px;
@@ -91,7 +91,7 @@ input {
   font: inherit; font-size: 14px;
 }
 .btn-primary {
-  background: #4f83f1; color: #fff; border: 0; border-radius: 10px;
+  background: var(--accent-strong, #4f7fe0); color: #fff; border: 0; border-radius: 10px;
   padding: 10px 16px; font-size: 14px; font-weight: 700; cursor: pointer; align-self: flex-start;
 }
 .msg { margin: 8px 0 0; font-size: 13px; font-weight: 600; min-height: 18px; }

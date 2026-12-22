@@ -17,8 +17,8 @@
   --surface-3: #1d2b45;
   --text: #f5f7ff;
   --muted: #a4b0c7;
-  --blue: #79a7ff;
-  --blue-strong: #4f83f1;
+  --blue: #6d9dff;
+  --blue-strong: var(--accent-strong, #4f7fe0);
   --line: rgba(190,207,240,.13);
   --max: 1160px;
 }
@@ -272,7 +272,7 @@ footer a { color: var(--blue); text-decoration: none; }
 <main>
 
   <section class="hero">
-    <div class="eyebrow">🎮 Spiele</div>
+    <div class="eyebrow">Spiele</div>
     <h1>Eine Runde spielen?</h1>
     <p>
       Hier sammeln wir Spiele für die Pause – direkt im Browser, ohne Anmeldung
@@ -289,7 +289,7 @@ footer a { color: var(--blue); text-decoration: none; }
     <div class="project-grid">
 
       <a href="/Spiele/Schach/" class="project-card">
-        <div class="project-icon">♟️</div>
+        <div class="project-icon"><svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M10.5 4.5h3"/><path d="M8.5 21h7l-.7-4.5c-.3-2.4 1-3.5 2.2-5.2.9-1.3-.4-3.3-2-3.3H9c-1.6 0-2.9 2-2 3.3 1.2 1.7 2.5 2.8 2.2 5.2Z"/></svg></div>
         <h3>Schach</h3>
         <p>
           Gegen den Computer in fünf Schwierigkeitsstufen –
@@ -303,7 +303,7 @@ footer a { color: var(--blue); text-decoration: none; }
       </a>
 
       <a href="/Spiele/SchiffeVersenken/" class="project-card">
-        <div class="project-icon">🚢</div>
+        <div class="project-icon"><svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h18l-2.2 4H5.2Z"/><path d="M6 16V9h12v7"/><path d="M12 9V4"/><path d="M12 5h4l-1 2h-3"/></svg></div>
         <h3>Schiffe versenken</h3>
         <p>
           Gegen den Computer, zu zweit am Gerät oder online per Code –
@@ -316,7 +316,7 @@ footer a { color: var(--blue); text-decoration: none; }
       </a>
 
       <a href="/Spiele/BlockBlast/" class="project-card">
-        <div class="project-icon">🧱</div>
+        <div class="project-icon"><svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="8" height="6" rx="1"/><rect x="13" y="5" width="8" height="6" rx="1"/><rect x="3" y="13" width="18" height="6" rx="1"/></svg></div>
         <h3>Block Blast</h3>
         <p>
           Lege bunte Blöcke auf das 8×8-Feld, räume ganze Zeilen und
@@ -329,7 +329,7 @@ footer a { color: var(--blue); text-decoration: none; }
       </a>
 
       <a href="/Spiele/Sudoku/" class="project-card">
-        <div class="project-icon">🔢</div>
+        <div class="project-icon"><svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></svg></div>
         <h3>Sudoku</h3>
         <p>
           9.999 Level von Leicht bis Experte – mit Notiz-Modus,
@@ -342,7 +342,7 @@ footer a { color: var(--blue); text-decoration: none; }
       </a>
 
       <a href="/Spiele/Minesweeper/" class="project-card">
-        <div class="project-icon">💣</div>
+        <div class="project-icon"><svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="13" r="6"/><path d="m15 8 3-3M18 5l1.4-1.4M18 5l-.2-2M18 5l2-.2"/></svg></div>
         <h3>Minesweeper</h3>
         <p>
           Finde alle sicheren Felder in drei Schwierigkeitsstufen –
@@ -355,7 +355,7 @@ footer a { color: var(--blue); text-decoration: none; }
       </a>
 
       <a href="/Spiele/Snake/" class="project-card">
-        <div class="project-icon">🐍</div>
+        <div class="project-icon"><svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17c3.5 0 3.5-4 7-4s3.5-4 3.5-6"/><circle cx="16.5" cy="6" r="1.8"/><path d="M5 17v3"/></svg></div>
         <h3>Snake</h3>
         <p>
           Der Klassiker mit Pfeiltasten, Wischgesten und Steuerkreuz
@@ -368,7 +368,7 @@ footer a { color: var(--blue); text-decoration: none; }
       </a>
 
       <a href="/Spiele/VierGewinnt/" class="project-card">
-        <div class="project-icon">🔴</div>
+        <div class="project-icon"><svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="13" r="3"/><circle cx="8" cy="17.5" r="2.2"/></svg></div>
         <h3>Vier gewinnt</h3>
         <p>
           Gegen den Computer oder zu zweit am selben Gerät –
@@ -381,7 +381,7 @@ footer a { color: var(--blue); text-decoration: none; }
       </a>
 
       <a href="/Spiele/Wordle/" class="project-card">
-        <div class="project-icon">🔤</div>
+        <div class="project-icon"><svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M8.5 10h.01M12 10h.01M15.5 10h.01M8.5 14h7"/></svg></div>
         <h3>Wordle (Deutsch)</h3>
         <p>
           Errate das gesuchte 5-Buchstaben-Wort in sechs Versuchen.
@@ -393,7 +393,7 @@ footer a { color: var(--blue); text-decoration: none; }
       </a>
 
       <a href="/Spiele/TicTacToe/" class="project-card">
-        <div class="project-icon">⭕</div>
+        <div class="project-icon"><svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l4 4M10 6l-4 4"/><circle cx="16" cy="8" r="2.3"/><path d="M5 15h4M7 13v4"/><circle cx="16.5" cy="16.5" r="2.3"/></svg></div>
         <h3>Tic-Tac-Toe</h3>
         <p>
           Gegen den Computer (bis Unschlagbar), zu zweit am selben Gerät
@@ -406,7 +406,7 @@ footer a { color: var(--blue); text-decoration: none; }
       </a>
 
       <a href="/Spiele/StadtTycoon/" class="project-card">
-        <div class="project-icon">🏙️</div>
+        <div class="project-icon"><svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9h5v11M9 20V4h6v16M15 20v-8h5v8"/><path d="M6.5 12h.01M6.5 16h.01M12 8h.01M12 12h.01M12 16h.01M17.5 15h.01"/></svg></div>
         <h3>Stadt-Tycoon</h3>
         <p>
           Baue deine eigene Stadt mit Häusern, Läden, Fabriken,

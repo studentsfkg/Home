@@ -9,7 +9,7 @@
 
 <style>
 :root {
-  --accent: var(--user-accent, #79a7ff);
+  --accent: var(--user-accent, #6d9dff);
   --panel: #151f33;
   --text: #f5f7ff;
   --muted: #a4b0c7;
@@ -218,7 +218,7 @@ input[type="color"] {
 <body>
 <header>
   <button class="menu-button" id="menuButton" type="button"
-          aria-label="Menü öffnen" aria-expanded="false">☰</button>
+          aria-label="Menü öffnen" aria-expanded="false"><span></span><span></span><span></span></button>
   <a class="brand" href="/">FKG <span>Students</span></a>
 </header>
 
@@ -245,7 +245,7 @@ input[type="color"] {
     <div class="colors" id="presets"></div>
 
     <label for="customAccent">Eigene Farbe auswählen</label>
-    <input type="color" id="customAccent" value="#79a7ff">
+    <input type="color" id="customAccent" value="#6d9dff">
   </section>
 
   <section class="panel">

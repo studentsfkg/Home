@@ -21,7 +21,7 @@
 <body>
 <header class="site-header">
   <div class="header-inner">
-    <button class="menu-button" id="menuButton" type="button" aria-label="Menü öffnen" aria-expanded="false">☰</button>
+    <button class="menu-button" id="menuButton" type="button" aria-label="Menü öffnen" aria-expanded="false"><span></span><span></span><span></span></button>
     <a class="brand" href="/">FKG <span>Students</span></a>
     <a class="back-link" href="/">← Startseite</a>
   </div>
@@ -32,8 +32,8 @@
   <p class="vk-sub">Alles bleibt lokal auf deinem Gerät – nichts wird hochgeladen.</p>
 
   <div class="vk-tabs" role="tablist">
-    <button type="button" id="tabCreate" class="vk-tab active">📷 Karten erstellen</button>
-    <button type="button" id="tabLearn" class="vk-tab">🧠 Üben (<span id="cardCount">0</span>)</button>
+    <button type="button" id="tabCreate" class="vk-tab active"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l2-3h4l2 3"/><circle cx="12" cy="13" r="3.5"/></svg> Karten erstellen</button>
+    <button type="button" id="tabLearn" class="vk-tab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 5-5"/></svg> Üben (<span id="cardCount">0</span>)</button>
   </div>
 
   <section id="createSection">
@@ -48,7 +48,7 @@
           <option value="deu+ita">Italienisch / Deutsch</option>
         </select>
         <label class="btn-primary">
-          📷 Bild wählen
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l2-3h4l2 3"/><circle cx="12" cy="13" r="3.5"/></svg> Bild wählen
           <input type="file" id="imageInput" accept="image/*" hidden>
         </label>
       </div>

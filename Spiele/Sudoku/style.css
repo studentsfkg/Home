@@ -6,8 +6,8 @@
   --surface-3: #1e2d4a;
   --text: #f5f7ff;
   --muted: #a4b0c7;
-  --blue: #79a7ff;
-  --blue-strong: #4f83f1;
+  --blue: var(--accent, #6d9dff);
+  --blue-strong: var(--accent-strong, #4f7fe0);
   --line: rgba(190, 207, 240, .14);
   --box-line: rgba(190, 207, 240, .45);
   --cell-bg: #111a2d;
