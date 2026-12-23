@@ -176,26 +176,6 @@ main {
   max-width: 690px;
 }
 
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  margin-bottom: 23px;
-  color: #a9c5ff;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1.7px;
-  text-transform: uppercase;
-}
-
-.eyebrow::before {
-  content: "";
-  width: 22px;
-  height: 2px;
-  border-radius: 3px;
-  background: var(--blue);
-}
-
 h1 {
   margin: 0;
   font-size: clamp(43px,6.7vw,76px);
@@ -271,14 +251,6 @@ h1 span {
   backdrop-filter: blur(8px);
 }
 
-.aside-kicker {
-  color: #91b5ff;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-}
-
 .hero-aside h2 {
   margin: 8px 0 17px;
   font-size: 20px;
@@ -332,14 +304,6 @@ h1 span {
   justify-content: space-between;
   gap: 20px;
   margin-bottom: 27px;
-}
-
-.section-kicker {
-  color: var(--blue);
-  font-size: 10px;
-  font-weight: 850;
-  letter-spacing: 1.8px;
-  text-transform: uppercase;
 }
 
 .section-head h2 {
@@ -420,16 +384,7 @@ h1 span {
   font-weight: 800;
 }
 
-.card-bottom span:last-child {
-  font-size: 19px;
-  transition: transform .2s;
-}
-
-.project-card:hover .card-bottom span:last-child {
-  transform: translateX(4px);
-}
-
-/* FOOTER */
+.project-card:hover /* FOOTER */
 
 .footer {
   border-top: 1px solid var(--line);
@@ -633,9 +588,6 @@ h1 span {
 
         <div class="hero-copy">
 
-          <div class="eyebrow">
-            Die digitale Schülerplattform
-          </div>
 
           <h1>
             Deine Schule.
@@ -651,7 +603,7 @@ h1 span {
           <div class="hero-actions">
 
             <a class="button-primary" href="#projekte">
-              Projekte entdecken →
+              Projekte entdecken
             </a>
 
             <a class="button-secondary"
@@ -667,9 +619,6 @@ h1 span {
 
         <aside class="hero-aside" aria-label="Direktzugriff">
 
-          <div class="aside-kicker">
-            Schnellzugriff
-          </div>
 
           <h2>Was suchst du?</h2>
 
@@ -714,8 +663,7 @@ h1 span {
     <div class="section-head">
 
       <div>
-        <div class="section-kicker">Entdecken</div>
-        <h2>Unsere Projekte</h2>
+                <h2>Unsere Projekte</h2>
       </div>
 
       <p>
@@ -742,7 +690,6 @@ h1 span {
 
         <div class="card-bottom">
           <span>Projekt öffnen</span>
-          <span>→</span>
         </div>
 
       </a>
@@ -763,7 +710,6 @@ h1 span {
 
         <div class="card-bottom">
           <span>Stundenplan ansehen</span>
-          <span>→</span>
         </div>
 
       </a>
@@ -783,7 +729,6 @@ h1 span {
 
         <div class="card-bottom">
           <span>Menü ansehen</span>
-          <span>→</span>
         </div>
 
       </a>
@@ -804,7 +749,6 @@ h1 span {
 
         <div class="card-bottom">
           <span>Fundgrube öffnen</span>
-          <span>→</span>
         </div>
 
       </a>
@@ -825,7 +769,6 @@ h1 span {
 
         <div class="card-bottom">
           <span>Ferien ansehen</span>
-          <span>→</span>
         </div>
 
       </a>
@@ -845,7 +788,6 @@ h1 span {
 
         <div class="card-bottom">
           <span>Beiträge entdecken</span>
-          <span>→</span>
         </div>
 
       </a>
@@ -865,7 +807,6 @@ h1 span {
 
         <div class="card-bottom">
           <span>Jetzt spielen</span>
-          <span>→</span>
         </div>
 
       </a>
