@@ -28,20 +28,21 @@
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
       const merged = { ...defaults, ...(saved || {}) };
-      // Einmalige Migration auf das Apple-Design (Version 2):
-      // alte Standard-Akzente → #0071e3, alter Dunkel-Standard → Hell.
-      // Eigene Wahlen (bewusst gesetzte Akzente/Hintergründe) bleiben erhalten.
-      if (saved && saved.designVersion !== 2) {
-        // Alt-Defaults (#6d9dff / #79a7ff / schon #0071e3) und „kein Akzent“
-        // gelten als nie selbst gewählt → neuer Standard. Eigene Akzente bleiben.
-        const altAccent = String(saved.accent || "").toLowerCase();
-        if (!saved.accent || altAccent === "#6d9dff" || altAccent === "#79a7ff" || altAccent === "#0071e3") {
+      // Einmalige Migration auf das Apple-Design (Version 3):
+      // Wer seine Einstellungen noch VOR dem Redesign gespeichert hat
+      // (Altbestand ohne designVersion oder mit Stand 1), wird einmalig auf
+      // den neuen Standard vereinheitlicht: hell + #0071E3. So sieht die
+      // Seite auf allen Geräten gleich aus (gewünscht vom Seitenbetreiber,
+      // 12/2026: „Farbunterschied ist doof“).
+      // Wer NACH dem Redesign (Stand 2/3) aktiv umgestellt hat, behält
+      // seine Wahl. Akzent-Wähler und Dunkel-Schalter bleiben normal nutzbar –
+      // jede neue Wahl wird mit designVersion 3 gespeichert und bleibt erhalten.
+      if (saved && saved.designVersion !== 3) {
+        if (saved.designVersion !== 2) {
           merged.accent = defaults.accent;
-        }
-        if (!saved.colorMode || saved.colorMode === "dark") {
           merged.colorMode = "light";
         }
-        merged.designVersion = 2;
+        merged.designVersion = 3;
       }
       return merged;
     } catch {
