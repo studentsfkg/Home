@@ -246,7 +246,8 @@
       .fkg-sidebar-contact a{color:var(--user-accent,#8eb3ff);overflow-wrap:anywhere}
       #fkg-menu-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
       #fkg-menu-overlay.open{opacity:1;visibility:visible}
-      body.fkg-menu-open{overflow:hidden}
+      html.fkg-menu-open,body.fkg-menu-open{overflow:hidden;overscroll-behavior:none}
+      body.fkg-menu-open{position:fixed;left:0;right:0;width:100%}
     `;
     document.head.appendChild(style);
 
@@ -406,16 +407,24 @@
     updateInstallBox();
 
     const menuButton = document.getElementById("menuButton");
+    let menuScrollY = 0;
     function openMenu() {
+      // Scroll-Lock (auch iOS-sicher): Position merken, Body fixieren.
+      menuScrollY = window.scrollY;
+      document.body.style.top = menuScrollY ? `-${menuScrollY}px` : "";
+      document.body.classList.add("fkg-menu-open");
+      document.documentElement.classList.add("fkg-menu-open");
       sidebar.classList.add("open");
       overlay.classList.add("open");
-      document.body.classList.add("fkg-menu-open");
       menuButton?.setAttribute("aria-expanded", "true");
     }
     function closeMenu() {
       sidebar.classList.remove("open");
       overlay.classList.remove("open");
       document.body.classList.remove("fkg-menu-open");
+      document.documentElement.classList.remove("fkg-menu-open");
+      document.body.style.top = "";
+      window.scrollTo(0, menuScrollY);
       menuButton?.setAttribute("aria-expanded", "false");
     }
 
