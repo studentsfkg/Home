@@ -32,7 +32,10 @@
       // alte Standard-Akzente → #0071e3, alter Dunkel-Standard → Hell.
       // Eigene Wahlen (bewusst gesetzte Akzente/Hintergründe) bleiben erhalten.
       if (saved && saved.designVersion !== 2) {
-        if (!saved.accent || saved.accent === "#0071e3" || saved.accent === "#0071e3") {
+        // Alt-Defaults (#6d9dff / #79a7ff / schon #0071e3) und „kein Akzent“
+        // gelten als nie selbst gewählt → neuer Standard. Eigene Akzente bleiben.
+        const altAccent = String(saved.accent || "").toLowerCase();
+        if (!saved.accent || altAccent === "#6d9dff" || altAccent === "#79a7ff" || altAccent === "#0071e3") {
           merged.accent = defaults.accent;
         }
         if (!saved.colorMode || saved.colorMode === "dark") {
