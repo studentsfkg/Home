@@ -5,7 +5,7 @@
   --surface-2: #17233a;
   --text: #f5f7ff;
   --muted: #a4b0c7;
-  --blue: var(--accent, #6d9dff);
+  --blue: var(--accent, #0071e3);
   --line: rgba(190, 207, 240, .2);
   --max: 500px;
 }

@@ -5,8 +5,8 @@
   const STORAGE_KEY = "fkgStudentsTheme";
 
   const defaults = {
-    colorMode: "dark",
-    accent: "#6d9dff",
+    colorMode: "light",
+    accent: "#0071e3",
     background: "default",
     style: "modern",
     fontSize: "normal",
@@ -14,20 +14,33 @@
   };
 
   const presets = [
-    "#6d9dff",
-    "#8b5cf6",
-    "#ec4899",
-    "#14b8a6",
-    "#22c55e",
-    "#f59e0b",
-    "#ef4444",
-    "#64748b"
+    "#0071e3",
+    "#34c759",
+    "#ff9500",
+    "#ff3b30",
+    "#af52de",
+    "#5856d6",
+    "#ff2d55",
+    "#8e8e93"
   ];
 
   function loadSettings() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      return { ...defaults, ...(saved || {}) };
+      const merged = { ...defaults, ...(saved || {}) };
+      // Einmalige Migration auf das Apple-Design (Version 2):
+      // alte Standard-Akzente → #0071e3, alter Dunkel-Standard → Hell.
+      // Eigene Wahlen (bewusst gesetzte Akzente/Hintergründe) bleiben erhalten.
+      if (saved && saved.designVersion !== 2) {
+        if (!saved.accent || saved.accent === "#0071e3" || saved.accent === "#0071e3") {
+          merged.accent = defaults.accent;
+        }
+        if (!saved.colorMode || saved.colorMode === "dark") {
+          merged.colorMode = "light";
+        }
+        merged.designVersion = 2;
+      }
+      return merged;
     } catch {
       return { ...defaults };
     }
@@ -66,10 +79,10 @@
       : defaults.accent;
 
     const backgrounds = {
-      default: dark ? "#0a0e1a" : "#f6f7fa",
-      midnight: dark ? "#070b15" : "#eaeef6",
-      soft: dark ? "#15171f" : "#f7f4ef",
-      ocean: dark ? "#061925" : "#eaf4f9"
+      default: dark ? "#000000" : "#ffffff",
+      midnight: dark ? "#0d0d0f" : "#f5f5f7",
+      soft: dark ? "#1c1c1e" : "#fbfbfd",
+      ocean: dark ? "#0b1b26" : "#f2f6fa"
     };
 
     const background =
@@ -78,19 +91,19 @@
     const palette = dark
       ? {
           bg: background,
-          panel: "#121a2b",
-          panel2: "#1a2440",
-          text: "#eef2fb",
-          muted: "#9aa6bd",
-          border: "rgba(165,190,235,.16)"
+          panel: "#1d1d1f",
+          panel2: "#2c2c2e",
+          text: "#f5f5f7",
+          muted: "#98989d",
+          border: "rgba(255,255,255,.14)"
         }
       : {
           bg: background,
           panel: "#ffffff",
-          panel2: "#eef1f6",
-          text: "#16202f",
-          muted: "#5a6678",
-          border: "rgba(30,50,80,.14)"
+          panel2: "#f5f5f7",
+          text: "#1d1d1f",
+          muted: "#86868b",
+          border: "rgba(0,0,0,.1)"
         };
 
     const fontSizes = {
@@ -129,10 +142,10 @@
     root.style.setProperty("--accent-strong", mixHex(accent, dark ? "#ffffff" : "#000000", dark ? 0.14 : 0.18));
     root.style.setProperty("--blue", accent);
     root.style.setProperty("--blue-strong", accent);
-    root.style.setProperty("--green", "#2fae68");
-    root.style.setProperty("--red", "#e2554f");
-    root.style.setProperty("--danger", "#e2554f");
-    root.style.setProperty("--yellow", "#e8b34b");
+    root.style.setProperty("--green", "#34c759");
+    root.style.setProperty("--red", "#ff3b30");
+    root.style.setProperty("--danger", "#ff3b30");
+    root.style.setProperty("--yellow", "#ff9f0a");
 
     let styleElement = document.getElementById("fkg-theme-overrides");
 
@@ -169,10 +182,15 @@
       }
 
       [data-theme="light"] header,
-      [data-theme="light"] .site-header,
+      [data-theme="light"] .site-header {
+        background: color-mix(in srgb, var(--bg) 72%, transparent) !important;
+        color: var(--text) !important;
+        border-color: var(--border) !important;
+      }
+
       [data-theme="light"] footer,
       [data-theme="light"] .footer {
-        background: var(--panel) !important;
+        background: var(--band) !important;
         color: var(--text) !important;
         border-color: var(--border) !important;
       }
@@ -191,18 +209,25 @@
         border-color: var(--border);
       }
 
-      [data-theme="light"] .panel,
       [data-theme="light"] .item,
       [data-theme="light"] .admin-item,
       [data-theme="light"] .card,
+      [data-theme="light"] .panel,
       [data-theme="light"] .login-panel,
       [data-theme="light"] .login-box,
       [data-theme="light"] .message-card,
       [data-theme="light"] .project-card,
       [data-theme="light"] .hero-aside {
-        background: var(--panel) !important;
+        background: var(--panel2) !important;
         color: var(--text) !important;
         border-color: var(--border) !important;
+      }
+
+      [data-theme="light"] main > section:nth-of-type(even) .card,
+      [data-theme="light"] main > section:nth-of-type(even) .panel,
+      [data-theme="light"] main > section:nth-of-type(even) .project-card,
+      [data-theme="light"] main > section:nth-of-type(even) .hero-aside {
+        background: var(--panel) !important;
       }
 
       /* TEXTFARBEN */
@@ -211,12 +236,16 @@
       [data-theme="light"] h2,
       [data-theme="light"] h3,
       [data-theme="light"] h4,
-      [data-theme="light"] p,
       [data-theme="light"] label,
       [data-theme="light"] strong,
       [data-theme="light"] .logo,
       [data-theme="light"] .brand {
         color: var(--text);
+      }
+
+      [data-theme="light"] p,
+      [data-theme="light"] li {
+        color: var(--muted);
       }
 
       [data-theme="light"] .small,
@@ -270,14 +299,14 @@ button.primary:hover:not(:disabled) {
       /* STARTSEITE */
 
       [data-theme="light"] .hero-panel {
-        background: linear-gradient(120deg,#e4edff,#f7f9ff) !important;
-        color: #172033 !important;
+        background: var(--panel2) !important;
+        color: var(--text) !important;
       }
 
       [data-theme="light"] .hero-copy p,
       [data-theme="light"] .hero-aside h2,
       [data-theme="light"] .quick-link {
-        color: #263650 !important;
+        color: var(--text) !important;
       }
 
       [data-theme="light"] .project-card p,
@@ -317,8 +346,9 @@ button.primary:hover:not(:disabled) {
       [data-style="modern"] .item,
       [data-style="modern"] .admin-item,
       [data-style="modern"] .card,
-      [data-style="modern"] .project-card {
-        border-radius: 18px;
+      [data-style="modern"] .project-card,
+      [data-style="modern"] .hero-aside {
+        border-radius: 24px;
       }
 
       /* SCHRIFTGRÖSSE */

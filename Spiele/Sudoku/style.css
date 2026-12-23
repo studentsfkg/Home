@@ -6,7 +6,7 @@
   --surface-3: #1e2d4a;
   --text: #f5f7ff;
   --muted: #a4b0c7;
-  --blue: var(--accent, #6d9dff);
+  --blue: var(--accent, #0071e3);
   --blue-strong: var(--accent-strong, #4f7fe0);
   --line: rgba(190, 207, 240, .14);
   --box-line: rgba(190, 207, 240, .45);

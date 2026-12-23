@@ -39,7 +39,7 @@ body {
 
 header {
     padding: 22px 20px;
-    background: #141925;
+    background: var(--card);
     border-bottom: 1px solid var(--border);
 }
 
@@ -83,7 +83,7 @@ main {
 
 .hero {
     padding: 35px 25px;
-    background: linear-gradient(135deg, #202c47, #191e2b);
+    background: var(--card);
     border: 1px solid var(--border);
     border-radius: 20px;
     margin-bottom: 28px;
@@ -174,8 +174,8 @@ button {
 }
 
 .approve {
-    background: #174432;
-    color: var(--green);
+    background: color-mix(in srgb, var(--green, #34c759) 14%, var(--card-on-band));
+    color: color-mix(in srgb, var(--green, #34c759) 62%, var(--text));
 }
 
 .reject {
@@ -208,8 +208,8 @@ button:disabled {
 
 .message.success {
     display: block;
-    background: #15372c;
-    color: var(--green);
+    background: color-mix(in srgb, var(--green, #34c759) 14%, var(--card-on-band));
+    color: color-mix(in srgb, var(--green, #34c759) 62%, var(--text));
 }
 
 .message.error {
@@ -237,7 +237,7 @@ button:disabled {
     height: 220px;
     object-fit: contain;
     display: block;
-    background: #141925;
+    background: var(--card);
     cursor: zoom-in;
 }
 

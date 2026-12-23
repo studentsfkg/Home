@@ -9,7 +9,7 @@
 
 <style>
 :root {
-  --accent: var(--user-accent, #6d9dff);
+  --accent: var(--user-accent, #0071e3);
   --panel: #151f33;
   --text: #f5f7ff;
   --muted: #a4b0c7;
@@ -94,8 +94,8 @@ select, input[type="color"] {
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 9px;
-  background: #202c42;
-  color: white;
+  background: var(--panel2);
+  color: var(--text);
   font: inherit;
 }
 
@@ -175,7 +175,7 @@ input[type="color"] {
 }
 
 .actions .secondary {
-  background: #303b50;
+  background: var(--card);
 }
 
 .status {
@@ -245,7 +245,7 @@ input[type="color"] {
     <div class="colors" id="presets"></div>
 
     <label for="customAccent">Eigene Farbe auswählen</label>
-    <input type="color" id="customAccent" value="#6d9dff">
+    <input type="color" id="customAccent" value="#0071e3">
   </section>
 
   <section class="panel">
