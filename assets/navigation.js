@@ -524,9 +524,45 @@
     });
   }
 
+  // ---- Sanftes Einblenden beim Scrollen (Progressive Enhancement) ----
+  // Die .reveal-Klasse wird NUR per JS vergeben – ohne JavaScript bleibt
+  // also alles sichtbar. reduced-motion & Animations-Toggle werden respektiert.
+  function initScrollReveal() {
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || document.documentElement.dataset.animations === "off") return;
+    if (!("IntersectionObserver" in window)) return;
+    let targets;
+    try {
+      targets = document.querySelectorAll(
+        "main .panel, main .card, main .project-card, main .hero-panel," +
+        "main .hero-copy, main .hero-aside, main .section-head," +
+        "main article, main .day-card, main .benefit"
+      );
+    } catch { return; }
+    if (!targets.length) return;
+    try {
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            io.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: "0px 0px -6% 0px", threshold: 0.06 });
+      targets.forEach(el => {
+        el.classList.add("reveal");
+        io.observe(el);
+      });
+    } catch {
+      // Observer nicht nutzbar – Klassen wieder entfernen, alles bleibt sichtbar.
+      targets.forEach(el => el.classList.remove("reveal"));
+    }
+  }
+
   function boot() {
     createNavigation();
     initButtonMotion();
+    initScrollReveal();
   }
 
   if (document.readyState === "loading") {

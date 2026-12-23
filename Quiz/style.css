@@ -5,7 +5,7 @@
   --surface-2: #17233a;
   --text: #f5f7ff;
   --muted: #a4b0c7;
-  --blue: var(--accent, #6d9dff);
+  --blue: var(--accent, #0071e3);
   --line: rgba(190, 207, 240, .14);
   --max: 860px;
 }
@@ -75,7 +75,7 @@ input[type="text"], input[type="number"], select, textarea {
 .q-editor-head { display: flex; justify-content: space-between; align-items: center; }
 .q-editor-head strong { font-size: 14px; }
 .q-del {
-  background: transparent; color: #f87171; border: 1px solid var(--line);
+  background: transparent; color: var(--red); border: 1px solid var(--line);
   border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
 }
 .q-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -176,7 +176,7 @@ input[type="text"], input[type="number"], select, textarea {
 /* Streak-Chip */
 .streak-chip {
   flex: 0 0 auto; background: color-mix(in srgb, #f97316 18%, transparent);
-  border: 1px solid color-mix(in srgb, #f97316 45%, transparent); color: #f97316;
+  border: 1px solid color-mix(in srgb, #f97316 45%, transparent); color: var(--warning);
   border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 800; white-space: nowrap;
 }
 .streak-chip.cold { background: var(--surface-2); border-color: var(--line); color: var(--muted); }
@@ -184,7 +184,7 @@ input[type="text"], input[type="number"], select, textarea {
 /* Kick-Button in der Lobby */
 .player-list li { display: flex; align-items: center; gap: 8px; }
 .kick-btn {
-  background: transparent; color: #f87171; border: 1px solid color-mix(in srgb, #f87171 45%, transparent);
+  background: transparent; color: var(--red); border: 1px solid color-mix(in srgb, #f87171 45%, transparent);
   border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 800; cursor: pointer;
 }
 .kick-btn:hover { background: color-mix(in srgb, #f87171 15%, transparent); }

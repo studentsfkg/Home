@@ -17,7 +17,7 @@
   --surface-3: #1d2b45;
   --text: #f5f7ff;
   --muted: #a4b0c7;
-  --blue: #6d9dff;
+  --blue: #0071e3;
   --blue-strong: var(--accent-strong, #4f7fe0);
   --line: rgba(190,207,240,.13);
   --max: 1160px;
@@ -40,7 +40,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 900;
-  background: rgba(11,16,32,.86);
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
 }
@@ -132,10 +132,10 @@ main {
   min-height: 246px;
   display: flex;
   flex-direction: column;
-  padding: 23px;
-  border: 1px solid var(--border, var(--line));
-  border-radius: 19px;
-  background: linear-gradient(155deg, rgba(24,35,57,.95), rgba(16,25,42,.95));
+  padding: clamp(24px, 2.6vw, 32px);
+  border: none;
+  border-radius: var(--radius);
+  background: var(--card);
   color: var(--text);
   text-decoration: none;
   transition: transform .22s, border-color .22s, background .22s, box-shadow .22s;
@@ -432,6 +432,7 @@ footer a { color: var(--blue); text-decoration: none; }
   </div>
 </footer>
 
+<script src="/assets/theme.js"></script>
 <script src="/assets/navigation.js"></script>
 
 </body>
