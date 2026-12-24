@@ -116,11 +116,37 @@ input[type="color"] {
   border: 3px solid transparent;
   border-radius: 50%;
   cursor: pointer;
+  transition: transform .3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.color-choice.selected {
-  outline: 2px solid white;
+@media (hover: hover) and (pointer: fine) {
+  .color-choice:hover {
+    transform: scale(1.08);
+  }
+}
+
+.color-choice:focus-visible {
+  outline: 2px solid var(--user-accent, #0071e3);
   outline-offset: 3px;
+}
+
+/* Gewählte Farbe: größerer Kreis mit Abstand darum – der Spalt zeigt den
+   Karten-Hintergrund, der Ring nutzt --text und ist damit in hell UND
+   dunkel sichtbar (vorher weißer Ring auf weißer Karte = unsichtbar). */
+.color-choice.selected {
+  outline: 2px solid var(--text, #1d1d1f);
+  outline-offset: 3px;
+  transform: scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .color-choice {
+    transition: none;
+  }
+}
+
+[data-animations="off"] .color-choice {
+  transition: none;
 }
 
 .toggle-line {
@@ -364,9 +390,11 @@ input[type="color"] {
       }
 
       button.addEventListener("click", () => {
-        settings.accent = color;
+        // Ein Klick ist immer eine echte Nutzeraktion – sofort speichern,
+        // auch direkt nach dem Laden (die Restore-Sperre gilt nur für
+        // change/input-Events des Browsers).
         elements.customAccent.value = color;
-        update();
+        commitFormChange();
       });
 
       container.appendChild(button);
@@ -393,14 +421,7 @@ input[type="color"] {
       a.accent === b.accent;
   }
 
-  function update() {
-    if (!formReady) {
-      // Restore-/Autofill-Event: Formular auf den echten Stand bringen,
-      // aber auf KEINEN Fall speichern.
-      settings = api.loadSettings();
-      fillForm();
-      return;
-    }
+  function commitFormChange() {
     const next = readForm();
     if (sameSettings(next, settings)) return; // nichts geändert → nichts speichern
     settings = next;
@@ -409,6 +430,17 @@ input[type="color"] {
 
     document.getElementById("status").textContent =
       "Deine Einstellungen wurden gespeichert.";
+  }
+
+  function update() {
+    if (!formReady) {
+      // Restore-/Autofill-Event: Formular auf den echten Stand bringen,
+      // aber auf KEINEN Fall speichern.
+      settings = api.loadSettings();
+      fillForm();
+      return;
+    }
+    commitFormChange();
   }
 
   function fillForm() {
