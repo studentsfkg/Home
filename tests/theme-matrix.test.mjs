@@ -114,12 +114,32 @@ for (const [name, stored, expTheme, expAccent] of migrations) {
   dom.window.close();
 }
 
-// ---- 4) Statische Checks ----
+// ---- 4) Akzentfarben-Auswahl: Ring wandert mit und Klick wirkt sofort ----
+{
+  const stored = JSON.stringify({ colorMode: "light", accent: "#0071e3", background: "default", style: "modern", fontSize: "normal", animations: true, designVersion: 5 });
+  const dom = makeDom(einstRaw, stored);
+  const w = dom.window, d = w.document;
+  const swatches = [...d.querySelectorAll(".color-choice")];
+  check("Farbwahl: 8 Presets werden angezeigt", swatches.length === 8, String(swatches.length));
+  check("Farbwahl: genau ein Ring, auf der aktuellen Farbe", d.querySelectorAll(".color-choice.selected").length === 1 && swatches[0].classList.contains("selected"));
+  // Klick DIREKT nach dem Laden (innerhalb der 500-ms-Restore-Sperre) muss wirken
+  const rot = swatches[3]; // #ff3b30
+  rot.click();
+  const now = JSON.parse(w.localStorage.getItem("fkgStudentsTheme"));
+  check("Farbwahl: Klick speichert sofort (auch direkt nach dem Laden)", now.accent === "#ff3b30", JSON.stringify(now));
+  const swatches2 = [...d.querySelectorAll(".color-choice")]; // Presets werden neu gerendert
+  check("Farbwahl: Ring wandert zur geklickten Farbe", swatches2[3].classList.contains("selected") && d.querySelectorAll(".color-choice.selected").length === 1);
+  check("Farbwahl: Seite übernimmt die Farbe sofort", d.documentElement.style.getPropertyValue("--accent") === "#ff3b30", d.documentElement.style.getPropertyValue("--accent"));
+  dom.window.close();
+}
+
+// ---- 5) Statische Checks ----
 check("Einstellungen: autocomplete=off am Farbwähler", /type="color" id="customAccent" value="#0071e3" autocomplete="off"/.test(einstRaw));
 check("Einstellungen: autocomplete=off an der Modus-Auswahl", /<select id="colorMode" autocomplete="off">/.test(einstRaw));
 check("navigation.js: kein doppeltes Nachladen von theme.js", /script\[src\*="theme\.js"\]/.test(navSrc));
 check("navigation.js: keine dunkel-hardcodierten Sidebar-Farben", !/rgba\(255,255,255,\.09\)/.test(navSrc) && !/#a0a9bd/.test(navSrc));
 check("theme.js: Migration auf Stand 5", /designVersion !== 5/.test(themeSrc));
+check("Einstellungen: Auswahl-Ring nutzt --text (in hell und dunkel sichtbar)", /\.color-choice\.selected \{[^}]*outline: 2px solid var\(--text/.test(einstRaw) && !/outline: 2px solid white/.test(einstRaw));
 
 console.log("===== ERGEBNIS:", pass, "PASS /", fail, "FAIL =====");
 fails.forEach(f => console.log("  FAIL:", f));
