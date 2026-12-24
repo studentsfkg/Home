@@ -28,21 +28,22 @@
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
       const merged = { ...defaults, ...(saved || {}) };
-      // Einmalige Migration auf das Apple-Design (Version 3):
-      // Wer seine Einstellungen noch VOR dem Redesign gespeichert hat
-      // (Altbestand ohne designVersion oder mit Stand 1), wird einmalig auf
-      // den neuen Standard vereinheitlicht: hell + #0071E3. So sieht die
-      // Seite auf allen Geräten gleich aus (gewünscht vom Seitenbetreiber,
-      // 12/2026: „Farbunterschied ist doof“).
-      // Wer NACH dem Redesign (Stand 2/3) aktiv umgestellt hat, behält
-      // seine Wahl. Akzent-Wähler und Dunkel-Schalter bleiben normal nutzbar –
-      // jede neue Wahl wird mit designVersion 3 gespeichert und bleibt erhalten.
-      if (saved && saved.designVersion !== 3) {
-        if (saved.designVersion !== 2) {
-          merged.accent = defaults.accent;
-          merged.colorMode = "light";
-        }
-        merged.designVersion = 3;
+      // Einmalige Vereinheitlichung (Version 4) – Wunsch des Seitenbetreibers:
+      // „Farbunterschied ist doof, alle Geräte sollen gleich aussehen.“
+      // ALLE vor diesem Stand gespeicherten Einstellungen – unabhängig von
+      // ihrer Versionsnummer – werden einmalig auf hell + #0071E3 gesetzt.
+      // Erst Wahlen, die DANACH in den Einstellungen getroffen werden
+      // (gespeichert mit designVersion 4), bleiben dauerhaft erhalten.
+      // Hintergrund: Schon ein einziger Klick in den Einstellungen speichert
+      // das komplette Paket inkl. alter Akzentfarben – deshalb ausnahmslos
+      // einmal zurücksetzen statt „bewusste Wahlen“ zu erraten.
+      if (saved && saved.designVersion !== 4) {
+        merged.accent = defaults.accent;
+        merged.colorMode = "light";
+        merged.designVersion = 4;
+        // Ergebnis gleich zurückspeichern: Die Migration läuft damit echt nur
+        // einmal, und der alte Akzent/dunkel-Eintrag ist endgültig ersetzt.
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch { /* ignorieren */ }
       }
       return merged;
     } catch {
