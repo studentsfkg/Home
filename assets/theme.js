@@ -28,19 +28,19 @@
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
       const merged = { ...defaults, ...(saved || {}) };
-      // Einmalige Vereinheitlichung (Version 4) – Wunsch des Seitenbetreibers:
+      // Einmalige Vereinheitlichung (Version 5) – Wunsch des Seitenbetreibers:
       // „Farbunterschied ist doof, alle Geräte sollen gleich aussehen.“
       // ALLE vor diesem Stand gespeicherten Einstellungen – unabhängig von
       // ihrer Versionsnummer – werden einmalig auf hell + #0071E3 gesetzt.
+      // Hintergrund: Browser stellen beim Zurück-Navigieren alte Formularwerte
+      // wieder her; die Einstellungen-Seite hat dadurch alte Akzentfarben
+      // mitsamt damaliger Versionsnummer zurückgespeichert (behoben 12/2026).
       // Erst Wahlen, die DANACH in den Einstellungen getroffen werden
-      // (gespeichert mit designVersion 4), bleiben dauerhaft erhalten.
-      // Hintergrund: Schon ein einziger Klick in den Einstellungen speichert
-      // das komplette Paket inkl. alter Akzentfarben – deshalb ausnahmslos
-      // einmal zurücksetzen statt „bewusste Wahlen“ zu erraten.
-      if (saved && saved.designVersion !== 4) {
+      // (gespeichert mit designVersion 5), bleiben dauerhaft erhalten.
+      if (saved && saved.designVersion !== 5) {
         merged.accent = defaults.accent;
         merged.colorMode = "light";
-        merged.designVersion = 4;
+        merged.designVersion = 5;
         // Ergebnis gleich zurückspeichern: Die Migration läuft damit echt nur
         // einmal, und der alte Akzent/dunkel-Eintrag ist endgültig ersetzt.
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch { /* ignorieren */ }

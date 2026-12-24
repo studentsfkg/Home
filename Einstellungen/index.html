@@ -232,7 +232,7 @@ input[type="color"] {
   <section class="panel">
     <h2>Farbschema</h2>
     <label for="colorMode">Darstellung</label>
-    <select id="colorMode">
+    <select id="colorMode" autocomplete="off">
       <option value="dark">Dunkel</option>
       <option value="light">Hell</option>
       <option value="system">Wie mein Gerät</option>
@@ -245,13 +245,13 @@ input[type="color"] {
     <div class="colors" id="presets"></div>
 
     <label for="customAccent">Eigene Farbe auswählen</label>
-    <input type="color" id="customAccent" value="#0071e3">
+    <input type="color" id="customAccent" value="#0071e3" autocomplete="off">
   </section>
 
   <section class="panel">
     <h2>Hintergrund</h2>
     <label for="background">Hintergrunddesign</label>
-    <select id="background">
+    <select id="background" autocomplete="off">
       <option value="default">Standard</option>
       <option value="midnight">Midnight</option>
       <option value="soft">Soft</option>
@@ -262,7 +262,7 @@ input[type="color"] {
   <section class="panel">
     <h2>Designstil</h2>
     <label for="style">Darstellungsstil</label>
-    <select id="style">
+    <select id="style" autocomplete="off">
       <option value="modern">Modern</option>
       <option value="minimal">Minimal</option>
       <option value="glass">Glass</option>
@@ -272,7 +272,7 @@ input[type="color"] {
   <section class="panel">
     <h2>Schriftgröße</h2>
     <label for="fontSize">Textgröße</label>
-    <select id="fontSize">
+    <select id="fontSize" autocomplete="off">
       <option value="small">Klein</option>
       <option value="normal">Normal</option>
       <option value="large">Groß</option>
@@ -284,11 +284,11 @@ input[type="color"] {
     <h2>Animationen</h2>
     <label class="toggle-line" for="animations">
       Animationen aktivieren
-      <input type="checkbox" id="animations">
+      <input type="checkbox" id="animations" autocomplete="off">
     </label>
     <label class="toggle-line" for="snowToggle" style="margin-top: 10px;">
       Schnee auf der Website
-      <input type="checkbox" id="snowToggle">
+      <input type="checkbox" id="snowToggle" autocomplete="off">
     </label>
   </section>
 
@@ -337,6 +337,16 @@ input[type="color"] {
 
   let settings = api.loadSettings();
 
+  // Schutz vor Browser-Formular-Restore: Safari/Chrome stellen beim
+  // Zurück-Navigieren alte Formularwerte wieder her und feuern dabei
+  // change/input-Events. Solche Events direkt nach dem Laden werden
+  // ignoriert, und gespeichert wird nur, was sich WIRKLICH geändert hat.
+  let formReady = false;
+  function armForm() {
+    formReady = false;
+    setTimeout(() => { formReady = true; }, 500);
+  }
+
   function renderPresets() {
     const container = document.getElementById("presets");
     container.innerHTML = "";
@@ -364,16 +374,36 @@ input[type="color"] {
   }
 
   function readForm() {
-    settings.colorMode = elements.colorMode.value;
-    settings.background = elements.background.value;
-    settings.style = elements.style.value;
-    settings.fontSize = elements.fontSize.value;
-    settings.animations = elements.animations.checked;
-    settings.accent = elements.customAccent.value;
+    const next = { ...settings };
+    next.colorMode = elements.colorMode.value;
+    next.background = elements.background.value;
+    next.style = elements.style.value;
+    next.fontSize = elements.fontSize.value;
+    next.animations = elements.animations.checked;
+    next.accent = elements.customAccent.value;
+    return next;
+  }
+
+  function sameSettings(a, b) {
+    return a.colorMode === b.colorMode &&
+      a.background === b.background &&
+      a.style === b.style &&
+      a.fontSize === b.fontSize &&
+      a.animations === b.animations &&
+      a.accent === b.accent;
   }
 
   function update() {
-    readForm();
+    if (!formReady) {
+      // Restore-/Autofill-Event: Formular auf den echten Stand bringen,
+      // aber auf KEINEN Fall speichern.
+      settings = api.loadSettings();
+      fillForm();
+      return;
+    }
+    const next = readForm();
+    if (sameSettings(next, settings)) return; // nichts geändert → nichts speichern
+    settings = next;
     api.saveSettings(settings);
     renderPresets();
 
@@ -397,6 +427,14 @@ input[type="color"] {
 
   elements.customAccent.addEventListener("input", update);
 
+  // Nach bfcache-/Formular-Restore (Zurück-Taste) das Formular aus den
+  // echten Einstellungen neu füllen – ohne zu speichern.
+  window.addEventListener("pageshow", () => {
+    settings = api.loadSettings();
+    fillForm();
+    armForm();
+  });
+
   document.getElementById("reset").addEventListener("click", () => {
     api.resetSettings();
     settings = api.loadSettings();
@@ -410,6 +448,7 @@ input[type="color"] {
   });
 
   fillForm();
+  armForm();
 })();
 </script>
 

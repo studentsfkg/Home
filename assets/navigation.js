@@ -101,7 +101,7 @@
   if (!document.querySelector('meta[name="theme-color"]')) {
     const themeColor = document.createElement("meta");
     themeColor.name = "theme-color";
-    themeColor.content = "#0b1020";
+    themeColor.content = "#ffffff";
     document.head.appendChild(themeColor);
   }
 
@@ -113,7 +113,7 @@
     });
   }
 
-  if (!document.querySelector('script[data-fkg-theme]')) {
+  if (!document.querySelector('script[src*="theme.js"]')) {
     const themeScript = document.createElement("script");
     themeScript.src = "/assets/theme.js";
     themeScript.dataset.fkgTheme = "true";
@@ -206,44 +206,44 @@
       .footer-legal .sep{opacity:.5;margin:0 8px}
 
       /* IMPRESSUM & DATENSCHUTZ IN DER SIDEBAR: eigener Block mit Linie */
-      .fkg-sidebar-legal{margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.09)}
-      .fkg-sidebar-legal a{display:block;padding:8px 12px;margin:3px 0;color:#a0a9bd;text-decoration:none;font-size:13px;border-radius:8px}
-      .fkg-sidebar-legal a:hover{background:rgba(255,255,255,.08)}
+      .fkg-sidebar-legal{margin-top:18px;padding-top:14px;border-top:1px solid var(--border,rgba(0,0,0,.1))}
+      .fkg-sidebar-legal a{display:block;padding:8px 12px;margin:3px 0;color:var(--muted,#6e6e73);text-decoration:none;font-size:13px;border-radius:8px}
+      .fkg-sidebar-legal a:hover{background:color-mix(in srgb,var(--text,#1d1d1f) 8%,transparent)}
 
-      #fkg-sidebar{position:fixed;top:0;left:0;width:290px;max-width:85vw;height:100vh;height:100dvh;padding:25px 20px;background:var(--user-background,#151a27);color:var(--text,#f4f6fc);border-right:1px solid rgba(255,255,255,.09);z-index:10001;transform:translateX(-105%);transition:transform .3s cubic-bezier(.4,0,.6,1),visibility .3s;overflow-y:auto;visibility:hidden;pointer-events:none;display:flex;flex-direction:column;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-sizing:border-box}
+      #fkg-sidebar{position:fixed;top:0;left:0;width:290px;max-width:85vw;height:100vh;height:100dvh;padding:25px 20px;background:var(--panel,#ffffff);color:var(--text,#1d1d1f);border-right:1px solid var(--border,rgba(0,0,0,.1));z-index:10001;transform:translateX(-105%);transition:transform .3s cubic-bezier(.4,0,.6,1),visibility .3s;overflow-y:auto;visibility:hidden;pointer-events:none;display:flex;flex-direction:column;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-sizing:border-box}
       #fkg-sidebar.open{transform:translateX(0);visibility:visible;pointer-events:auto;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s}
       @media (prefers-reduced-motion: reduce){#fkg-sidebar,#fkg-menu-overlay{transition:none}}
       #fkg-sidebar *{box-sizing:border-box}
-      .fkg-sidebar-header{display:flex;justify-content:space-between;align-items:center;padding-bottom:25px;border-bottom:1px solid rgba(255,255,255,.09)}
+      .fkg-sidebar-header{display:flex;justify-content:space-between;align-items:center;padding-bottom:25px;border-bottom:1px solid var(--border,rgba(0,0,0,.1))}
       .fkg-sidebar-logo{color:inherit;font-size:19px;font-weight:800;text-decoration:none}
-      .fkg-sidebar-logo span{color:var(--user-accent,#6598ff)}
-      .fkg-close-menu{width:38px;height:38px;border:1px solid rgba(255,255,255,.09);border-radius:9px;background:#191e2b;color:white;font-size:23px}
+      .fkg-sidebar-logo span{color:var(--user-accent,#0071e3)}
+      .fkg-close-menu{width:38px;height:38px;border:1px solid var(--border,rgba(0,0,0,.1));border-radius:9px;background:var(--card,#f5f5f7);color:var(--text,#1d1d1f);font-size:23px}
       .fkg-sidebar-section{margin-top:30px}
       .fkg-project-toggle{width:100%;display:flex;justify-content:space-between;padding:12px 13px;border:0;border-radius:9px;background:transparent;color:inherit;font:inherit;font-size:14px;text-align:left;cursor:pointer}
-      .fkg-project-toggle:hover,.fkg-submenu a:hover,.fkg-sidebar-extra a:hover{background:rgba(255,255,255,.08)}
+      .fkg-project-toggle:hover,.fkg-submenu a:hover,.fkg-sidebar-extra a:hover{background:color-mix(in srgb,var(--text,#1d1d1f) 8%,transparent)}
       .fkg-project-toggle .arrow{transition:transform .25s}
       .fkg-project-toggle.expanded .arrow{transform:rotate(90deg)}
       .fkg-submenu{display:none;padding:5px 0 5px 17px}
       .fkg-submenu.open{display:block}
-      .fkg-submenu a,.fkg-sidebar-extra a{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:3px 0;color:#a0a9bd;text-decoration:none;font-size:13px;border-radius:8px}
+      .fkg-submenu a,.fkg-sidebar-extra a{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:3px 0;color:var(--muted,#6e6e73);text-decoration:none;font-size:13px;border-radius:8px}
       .fkg-submenu a .icon,.fkg-sidebar-extra a .icon,.fkg-install-guide .icon,.fkg-install-button .icon,.fkg-project-toggle .icon{opacity:.85}
       .fkg-project-toggle{align-items:center;gap:10px}
       .fkg-project-toggle .icon{flex:0 0 auto}
       .fkg-project-toggle span:not(.arrow){flex:1}
-      .fkg-submenu a.active{color:var(--user-accent,#8eb3ff)}
-      .fkg-submenu a::before{content:"↳";margin-right:9px;color:var(--user-accent,#6598ff)}
-      .fkg-sidebar-install{margin-top:25px;padding-top:18px;border-top:1px solid rgba(255,255,255,.09)}
+      .fkg-submenu a.active{color:var(--user-accent,#0071e3)}
+      .fkg-submenu a::before{content:"↳";margin-right:9px;color:var(--user-accent,#0071e3)}
+      .fkg-sidebar-install{margin-top:25px;padding-top:18px;border-top:1px solid var(--border,rgba(0,0,0,.1))}
       .fkg-sidebar-install[hidden]{display:none}
-      .fkg-install-button{width:100%;padding:12px 13px;border:1px solid var(--user-accent,#6598ff);border-radius:9px;background:transparent;color:var(--user-accent,#8eb3ff);font:inherit;font-size:14px;font-weight:650;cursor:pointer;text-align:left}
-      .fkg-install-button:hover{background:rgba(255,255,255,.08)}
-      .fkg-install-hint{margin-top:10px;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,.06);color:#a0a9bd;font-size:12px;line-height:1.6}
+      .fkg-install-button{width:100%;padding:12px 13px;border:1px solid var(--user-accent,#0071e3);border-radius:9px;background:transparent;color:var(--user-accent,#0071e3);font:inherit;font-size:14px;font-weight:650;cursor:pointer;text-align:left}
+      .fkg-install-button:hover{background:color-mix(in srgb,var(--text,#1d1d1f) 8%,transparent)}
+      .fkg-install-hint{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--card,#f5f5f7);color:var(--muted,#6e6e73);font-size:12px;line-height:1.6}
       .fkg-install-hint[hidden]{display:none}
-      .fkg-install-guide{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 12px;color:#a0a9bd;text-decoration:none;font-size:12px;border-radius:8px}
-      .fkg-install-guide:hover{background:rgba(255,255,255,.08)}
-      .fkg-sidebar-extra{margin-top:25px;padding-top:18px;border-top:1px solid rgba(255,255,255,.09)}
-      .fkg-sidebar-extra a{color:var(--user-accent,#8eb3ff);font-weight:650}
-      .fkg-sidebar-contact{margin-top:auto;padding-top:22px;border-top:1px solid rgba(255,255,255,.09);color:#a0a9bd;font-size:12px;line-height:1.7}
-      .fkg-sidebar-contact a{color:var(--user-accent,#8eb3ff);overflow-wrap:anywhere}
+      .fkg-install-guide{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 12px;color:var(--muted,#6e6e73);text-decoration:none;font-size:12px;border-radius:8px}
+      .fkg-install-guide:hover{background:color-mix(in srgb,var(--text,#1d1d1f) 8%,transparent)}
+      .fkg-sidebar-extra{margin-top:25px;padding-top:18px;border-top:1px solid var(--border,rgba(0,0,0,.1))}
+      .fkg-sidebar-extra a{color:var(--user-accent,#0071e3);font-weight:650}
+      .fkg-sidebar-contact{margin-top:auto;padding-top:22px;border-top:1px solid var(--border,rgba(0,0,0,.1));color:var(--muted,#6e6e73);font-size:12px;line-height:1.7}
+      .fkg-sidebar-contact a{color:var(--user-accent,#0071e3);overflow-wrap:anywhere}
       #fkg-menu-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
       #fkg-menu-overlay.open{opacity:1;visibility:visible}
       html.fkg-menu-open,body.fkg-menu-open{overflow:hidden;overscroll-behavior:none}
