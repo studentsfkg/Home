@@ -87,6 +87,25 @@ input, textarea {
 .sugg-item strong { display: block; margin-bottom: 4px; }
 .sugg-item small { color: var(--muted); font-size: 12px; }
 [hidden] { display: none !important; }
+
+/* Ideen-Abstimmung (Idee 5) */
+.idea-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.idea-item {
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px;
+  padding: 14px; display: flex; flex-direction: column; gap: 8px;
+}
+.idea-item h3 { margin: 0; font-size: 16px; }
+.idea-item p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.idea-foot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.idea-votes { color: var(--muted); font-size: 13px; font-weight: 700; }
+.vote-btn {
+  margin-left: auto; background: var(--user-accent, var(--blue)); color: #fff; border: 0;
+  border-radius: 9999px; padding: 9px 16px; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.vote-btn:hover:not([disabled]) { filter: brightness(1.08); }
+.vote-btn[disabled] { background: var(--surface); color: var(--muted); border: 1px solid var(--line); cursor: default; }
+.vote-btn:focus-visible { outline: 2px solid var(--user-accent, var(--blue)); outline-offset: 3px; }
+.sugg-admin-btns { display: flex; gap: 8px; flex-shrink: 0; }
 </style>
 
 <meta property="og:type" content="website">
@@ -146,7 +165,7 @@ input, textarea {
   <!-- Vorschläge einreichen -->
   <section class="panel" id="suggest">
     <h2>Vorschlag einreichen</h2>
-    <p class="muted">Was fehlt dir noch auf FKG Students? Schreib uns deine Idee – ohne Anmeldung.</p>
+    <p class="muted">Was fehlt dir noch auf FKG Students? Schreib uns deine Idee – ohne Anmeldung. Freigegebene Vorschläge erscheinen öffentlich in der Liste unten. Bitte keine persönlichen Daten eingeben.</p>
     <form id="suggestForm" class="form-col">
       <input type="text" id="suggTitle" maxlength="120" placeholder="Kurzer Titel (z. B. Notenrechner)" required>
       <textarea id="suggDetails" rows="3" maxlength="800" placeholder="Optional: Was genau soll es können?"></textarea>
@@ -155,11 +174,19 @@ input, textarea {
     <p id="suggMsg" class="msg"></p>
   </section>
 
-  <!-- Admin-Bereich (nur paul.schumacher.2011@gmail.com) -->
+  <!-- Öffentliche Ideen-Liste mit anonymen Stimmen -->
+  <section class="panel" id="ideas">
+    <h2>Die meistgewünschten Ideen</h2>
+    <p class="muted">Stimme anonym für Ideen, die du gut findest – die beliebtesten stehen ganz oben.</p>
+    <div id="ideaList" class="idea-list"><p class="muted">Wird geladen …</p></div>
+    <p id="ideaMsg" class="msg" aria-live="polite"></p>
+  </section>
+
+  <!-- Admin-Bereich (paul.schumacher.2011@gmail.com + smv@fkgstudents.dpdns.org) -->
   <section class="panel" id="admin">
     <h2>Admin-Bereich (Vorschläge lesen)</h2>
     <div id="adminLoginBox">
-      <p class="muted">Nur für den Admin-Account (paul.schumacher.2011@gmail.com).</p>
+      <p class="muted">Nur für Admin oder SMV (paul.schumacher.2011@gmail.com / smv@fkgstudents.dpdns.org).</p>
       <form id="adminLoginForm" class="form-col">
         <input type="email" id="adminEmail" placeholder="Admin E-Mail" required>
         <input type="password" id="adminPass" placeholder="Passwort" required>
@@ -179,12 +206,13 @@ input, textarea {
 
 <script src="/assets/theme.js"></script>
 <script src="/assets/navigation.js"></script>
+<script src="ideas.js"></script>
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL = "https://rsshyrnohmiotwohspvw.supabase.co";
 const SUPABASE_KEY = "sb_publishable_olgYybAcmvNySIl_-xyknw_41MZ_XXR";
-const ADMIN_EMAIL = "paul.schumacher.2011@gmail.com";
+const ALLOWED_CREATORS = ["paul.schumacher.2011@gmail.com", "smv@fkgstudents.dpdns.org"];
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const suggestForm = document.getElementById("suggestForm");
@@ -249,6 +277,22 @@ async function loadSuggestions() {
     const date = document.createElement("small");
     date.textContent = new Date(item.created_at).toLocaleString("de-DE");
     info.append(title, details, date);
+    const votesInfo = document.createElement("small");
+    votesInfo.textContent = (item.votes_count || 0) + " Stimmen · " + (item.approved ? "öffentlich sichtbar" : "noch nicht öffentlich");
+    info.appendChild(votesInfo);
+
+    const btns = document.createElement("div");
+    btns.className = "sugg-admin-btns";
+
+    const approve = document.createElement("button");
+    approve.type = "button";
+    approve.className = "btn-sec";
+    approve.textContent = item.approved ? "Verbergen" : "Freigeben";
+    approve.addEventListener("click", async () => {
+      await sb.from("feature_suggestions").update({ approved: !item.approved }).eq("id", item.id);
+      loadSuggestions();
+      loadPublicIdeas();
+    });
 
     const del = document.createElement("button");
     del.type = "button";
@@ -257,8 +301,10 @@ async function loadSuggestions() {
     del.addEventListener("click", async () => {
       await sb.from("feature_suggestions").delete().eq("id", item.id);
       loadSuggestions();
+      loadPublicIdeas();
     });
-    row.append(info, del);
+    btns.append(approve, del);
+    row.append(info, btns);
     suggList.appendChild(row);
   }
 }
@@ -266,7 +312,7 @@ async function loadSuggestions() {
 async function checkAdmin() {
   const { data } = await sb.auth.getUser();
   const user = data?.user;
-  if (user && (user.email || "").toLowerCase() === ADMIN_EMAIL) {
+  if (user && ALLOWED_CREATORS.includes((user.email || "").toLowerCase())) {
     adminLoginBox.hidden = true;
     adminContent.hidden = false;
     adminUserLabel.textContent = "Angemeldet als " + user.email;
@@ -288,9 +334,9 @@ adminLoginForm.addEventListener("submit", async e => {
     adminMsg.textContent = "Fehler: " + error.message;
     return;
   }
-  if ((data?.user?.email || "").toLowerCase() !== ADMIN_EMAIL) {
+  if (!ALLOWED_CREATORS.includes((data?.user?.email || "").toLowerCase())) {
     await sb.auth.signOut();
-    adminMsg.textContent = "Kein Zugriff – nur für den Admin-Account.";
+    adminMsg.textContent = "Kein Zugriff – nur für Admin oder SMV.";
     return;
   }
   adminMsg.textContent = "";
@@ -302,6 +348,55 @@ adminLogoutBtn.addEventListener("click", async () => {
   checkAdmin();
 });
 
+// ---- Öffentliche Ideen-Liste mit anonymen Stimmen (Idee 5) ----
+const ideaList = document.getElementById("ideaList");
+const ideaMsg = document.getElementById("ideaMsg");
+
+async function loadPublicIdeas() {
+  const { data, error } = await sb
+    .from("feature_suggestions")
+    .select("id,title,details,votes_count,created_at")
+    .eq("approved", true)
+    .order("votes_count", { ascending: false })
+    .order("created_at", { ascending: false });
+  if (error) {
+    ideaList.innerHTML = "";
+    const err = document.createElement("p");
+    err.className = "muted";
+    err.textContent = "Fehler beim Laden: " + (error.message || "Unbekannter Fehler");
+    ideaList.appendChild(err);
+    return;
+  }
+  window.FkgIdeas.renderIdeas(ideaList, data, voteForIdea);
+}
+
+async function voteForIdea(id, btn, countEl) {
+  btn.disabled = true;
+  ideaMsg.textContent = "";
+  const { data, error } = await sb.rpc("vote_feature_suggestion", { p_suggestion_id: id });
+  if (!error) {
+    window.FkgIdeas.setVoted(id);
+    countEl.textContent = window.FkgIdeas.voteLabel(typeof data === "number" ? data : 1);
+    btn.textContent = "Danke – Stimme gezählt";
+    ideaMsg.textContent = "Danke! Deine Stimme wurde gezählt.";
+    ideaMsg.style.color = "#34d399";
+    loadPublicIdeas();
+    return;
+  }
+  if (/bereits abgestimmt/i.test(error.message || "")) {
+    // Server weiß es besser als der Browser – Stimme zählt nur einmal.
+    window.FkgIdeas.setVoted(id);
+    btn.textContent = "Danke – Stimme gezählt";
+    ideaMsg.textContent = "Über diese Idee hast du bereits abgestimmt.";
+    ideaMsg.style.color = "";
+    loadPublicIdeas();
+    return;
+  }
+  btn.disabled = false;
+  ideaMsg.textContent = "Deine Stimme konnte nicht gezählt werden. Bitte versuche es erneut.";
+  ideaMsg.style.color = "#f87171";
+}
+
 function updateAdminVisibility() {
   const adminSection = document.getElementById("admin");
   if (adminSection) {
@@ -312,6 +407,7 @@ function updateAdminVisibility() {
 window.addEventListener("hashchange", updateAdminVisibility);
 updateAdminVisibility();
 checkAdmin();
+loadPublicIdeas();
 </script>
 </body>
 </html>

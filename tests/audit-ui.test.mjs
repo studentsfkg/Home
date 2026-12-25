@@ -79,7 +79,7 @@ check("alle Seiten enthalten den Frame-Buster", missing.length === 0, missing.jo
 check("keine Seite enthält ihn doppelt", duplicates.length === 0, duplicates.join(", "));
 check("überall vor </head> (vor dem Body sichtbar)", afterHead.length === 0, afterHead.join(", "));
 check("alle Seiten bleiben parsebar", unparsable.length === 0, unparsable.join(", "));
-check("Service-Worker ist auf v89 gebumpt", readFileSync(path.join(root, "sw.js"), "utf8").includes("fkg-students-v89"));
+check("Service-Worker ist auf v90 gebumpt", readFileSync(path.join(root, "sw.js"), "utf8").includes("fkg-students-v90"));
 
 // ------------------------------------------------------------- Stub-Werkzeug
 function sbStub() {
@@ -89,16 +89,20 @@ function sbStub() {
     calls,
     state,
     from(table) {
+      const makeChain = (a, ops) => ({
+        eq(...args) { return makeChain(a, ops.concat([["eq", args]])); },
+        order(...args) { return makeChain(a, ops.concat([["order", args]])); },
+        then(res, rej) {
+          calls.select.push({ table, a, o: ops });
+          const result = state.selectResults.length
+            ? state.selectResults.shift()
+            : Promise.resolve({ data: [], error: null });
+          return Promise.resolve(result).then(res, rej);
+        },
+      });
       return {
         select(...a) {
-          return {
-            order: (...o) => {
-              calls.select.push({ table, a, o });
-              return state.selectResults.length
-                ? state.selectResults.shift()
-                : Promise.resolve({ data: [], error: null });
-            },
-          };
+          return makeChain(a, []);
         },
         insert(row) {
           calls.insert.push({ table, row });
@@ -250,10 +254,13 @@ console.log("\nUmfragen – Fehlerwege und Doppel-Wahl:");
 console.log("\nUpcoming – Fehlerweg und Rendering:");
 {
   // Zyklus 1: Ladefehler mit bösartiger Meldung (als Admin, damit die Liste lädt).
+  // Reihenfolge der Abrufe: erst öffentliche Ideenliste, dann Admin-Liste.
   const sb = sbStub();
   sb.state.user = { email: "paul.schumacher.2011@gmail.com" };
   sb.state.selectResults.push(Promise.resolve({ data: null, error: { message: XSS } }));
+  sb.state.selectResults.push(Promise.resolve({ data: null, error: { message: XSS } }));
   const dom = buildDom("Upcoming/index.html", sb, "https://fkgstudents.dpdns.org/Upcoming/");
+  dom.window.eval(readFileSync(path.join(root, "Upcoming/ideas.js"), "utf8"));
   const html = readFileSync(path.join(root, "Upcoming/index.html"), "utf8");
   const m = html.match(/<script type="module">([\s\S]*?)<\/script>/);
   check("Upcoming: Modul-Skript gefunden", !!m);
@@ -262,17 +269,25 @@ console.log("\nUpcoming – Fehlerweg und Rendering:");
   const list = dom.window.document.getElementById("suggList");
   check("Ladefehler: kein <img> im DOM", list.querySelector("img") === null);
   check("Ladefehler: roher Text bleibt Text", list.textContent.includes("<img src=x"));
+  const ideas = dom.window.document.getElementById("ideaList");
+  check("Ideen-Ladefehler: kein <img> im DOM", ideas.querySelector("img") === null);
+  check("Ideen-Ladefehler: roher Text bleibt Text", ideas.textContent.includes("<img src=x"));
 }
 
 {
-  // Zyklus 2: bösartige Vorschlagstitel bleiben Text (als Admin).
+  // Zyklus 2: bösartige Vorschlagstitel bleiben Text (als Admin) – in beiden Listen.
   const sb = sbStub();
   sb.state.user = { email: "paul.schumacher.2011@gmail.com" };
+  sb.state.selectResults.push(Promise.resolve({
+    data: [{ id: "i1", title: XSS_SVG, details: XSS, votes_count: 3, created_at: "2026-12-01T10:00:00Z" }],
+    error: null,
+  }));
   sb.state.selectResults.push(Promise.resolve({
     data: [{ id: "s1", title: XSS_SVG, details: XSS, created_at: "2026-12-01T10:00:00Z", status: "new" }],
     error: null,
   }));
   const dom = buildDom("Upcoming/index.html", sb, "https://fkgstudents.dpdns.org/Upcoming/");
+  dom.window.eval(readFileSync(path.join(root, "Upcoming/ideas.js"), "utf8"));
   const html = readFileSync(path.join(root, "Upcoming/index.html"), "utf8");
   const m = html.match(/<script type="module">([\s\S]*?)<\/script>/);
   await import(pathToFileURL(transformedModule(m[1], sb)).href);
@@ -281,6 +296,10 @@ console.log("\nUpcoming – Fehlerweg und Rendering:");
   check("Vorschlag: kein <svg>/<img> im DOM",
     list.querySelector("svg") === null && list.querySelector("img") === null);
   check("Vorschlag: roh als Text sichtbar", list.textContent.includes("<svg onload"));
+  const ideas = dom.window.document.getElementById("ideaList");
+  check("Idee: kein <svg>/<img> im DOM",
+    ideas.querySelector("svg") === null && ideas.querySelector("img") === null);
+  check("Idee: roh als Text sichtbar", ideas.textContent.includes("<svg onload"));
 }
 
 // ------------------------------------------------------------------ Summe
