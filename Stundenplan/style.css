@@ -84,6 +84,7 @@ td input:focus { outline: 2px solid var(--blue); border-radius: 6px; background:
 }
 .qr-code svg { display: block; width: 100%; height: auto; }
 .qr-hint { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); text-align: center; }
+.export-row { margin-top: 6px; }
 .import-box {
   margin-top: 22px; background: var(--surface); border: 1px solid var(--line);
   border-radius: 14px; padding: 18px;
