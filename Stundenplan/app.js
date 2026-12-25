@@ -95,6 +95,7 @@ const shareLink = document.getElementById("shareLink");
 const shareMsg = document.getElementById("shareMsg");
 const qrBox = document.getElementById("qrBox");
 const qrCode = document.getElementById("qrCode");
+const exportBtn = document.getElementById("exportBtn");
 const importBox = document.getElementById("importBox");
 const importPreview = document.getElementById("importPreview");
 const importApplyBtn = document.getElementById("importApplyBtn");
@@ -208,6 +209,47 @@ shareBtn.addEventListener("click", async () => {
     shareMsg.textContent = "Markiere den Link und kopiere ihn.";
   }
 });
+
+// ---- Als Bild speichern (Idee 1 aus der Vorschlagsliste) ----
+// Zeichnet den Plan als PNG (lokal per Canvas, offline-fähig) und lädt
+// die Datei herunter. Die QR-Code-Matrix ist dieselbe wie in der Box.
+if (exportBtn) {
+  exportBtn.addEventListener("click", async () => {
+    const data = loadData();
+    const plan = compactData(data);
+    if (!Object.keys(plan).length) {
+      shareMsg.textContent = "Trag zuerst Fächer ein – dann kannst du deinen Plan teilen.";
+      return;
+    }
+    if (!window.FkgPlanExport) {
+      shareMsg.textContent = "Bild kann nicht erstellt werden. Der Link oben funktioniert trotzdem.";
+      return;
+    }
+    const url = shareLink.value && shareLink.value.includes("#plan=")
+      ? shareLink.value
+      : buildShareUrl(data);
+    const matrix = window.FkgQr ? window.FkgQr.qrMatrix(url) : null;
+    let blob = null;
+    try {
+      blob = await window.FkgPlanExport.exportPng(plan, url, matrix, PERIODS);
+    } catch {
+      blob = null;
+    }
+    if (!blob) {
+      shareMsg.textContent = "Bild konnte nicht erstellt werden. Der Link oben funktioniert trotzdem.";
+      return;
+    }
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = "stundenplan.png";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(objectUrl);
+    shareMsg.textContent = "Bild gespeichert – schicke es an deine Klasse.";
+  });
+}
 
 importApplyBtn.addEventListener("click", () => {
   if (!pendingImport) return;
