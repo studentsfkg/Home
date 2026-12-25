@@ -60,3 +60,27 @@ td input:focus { outline: 2px solid var(--blue); border-radius: 6px; background:
   border: 1px solid var(--line); border-radius: 10px; padding: 9px 14px;
   font-size: 13px; font-weight: 700; cursor: pointer;
 }
+
+/* Teilen & Importieren (Idee 2) */
+.actions-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
+.actions-row .btn-sec { margin-top: 0; }
+.btn-primary {
+  background: var(--user-accent, var(--blue)); color: #fff; border: 0; border-radius: 9999px;
+  padding: 10px 18px; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-primary:focus-visible, .btn-sec:focus-visible { outline: 2px solid var(--user-accent, var(--blue)); outline-offset: 3px; }
+.share-msg { min-height: 18px; margin: 10px 0 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.share-box { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+.share-box input {
+  width: 100%; background: var(--surface-2); color: var(--text);
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 13px;
+}
+.import-box {
+  margin-top: 22px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 14px; padding: 18px;
+}
+.import-box h2 { margin: 0 0 10px; font-size: 18px; }
+.preview-day { margin: 6px 0; font-size: 14px; color: var(--muted); }
+.preview-day strong { color: var(--text); }
+[hidden] { display: none !important; }

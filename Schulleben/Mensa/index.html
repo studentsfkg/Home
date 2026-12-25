@@ -170,6 +170,32 @@ footer {
   .week { grid-template-columns: 1fr; }
   .day-card { min-height: 120px; }
 }
+
+/* Favoriten (Idee 9) */
+.fav-box {
+  margin-top: 30px; padding: 20px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+}
+.fav-box h2 { margin: 0 0 10px; font-size: 20px; letter-spacing: -0.02em; }
+.fav-hint { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.fav-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.fav-list li { display: flex; align-items: baseline; gap: 8px; font-size: 15px; }
+.fav-list .fav-when { margin-left: auto; color: var(--muted); font-size: 13px; font-weight: 700; }
+.fav-list .fav-when.today { color: var(--user-accent, var(--blue)); }
+.fav-btn {
+  margin-left: auto; align-self: flex-start; flex-shrink: 0;
+  width: 42px; height: 42px; display: grid; place-items: center;
+  background: none; border: 1px solid var(--border); border-radius: 50%;
+  color: var(--muted); cursor: pointer;
+  transition: transform .3s cubic-bezier(0.16, 1, 0.3, 1), color .2s, border-color .2s;
+}
+.fav-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.fav-btn[aria-pressed="true"] { color: var(--user-accent, var(--blue)); border-color: var(--user-accent, var(--blue)); }
+.fav-btn[aria-pressed="true"] svg { fill: var(--user-accent, var(--blue)); }
+.fav-btn:focus-visible { outline: 2px solid var(--user-accent, var(--blue)); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .fav-btn:hover { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .fav-btn { transition: none; } }
+[data-animations="off"] .fav-btn { transition: none; }
 </style>
 
 <meta property="og:type" content="website">
@@ -196,6 +222,12 @@ footer {
     Was gibt es diese Woche in der Mensa?
     Hier findest du die Übersicht für jeden Wochentag.
   </p>
+
+  <section class="fav-box" id="favBox">
+    <h2>Deine Favoriten</h2>
+    <p class="fav-hint" id="favHint">Tippe auf den Stern bei einem Gericht, um hier zu sehen, wann es wieder auf dem Plan steht.</p>
+    <ul class="fav-list" id="favList"></ul>
+  </section>
 
   <div class="week">
     <article class="day-card">
@@ -275,6 +307,7 @@ footer {
   });
 })();
 </script>
+<script src="favorites.js"></script>
 <script src="/assets/theme.js"></script>
 <script src="/assets/navigation.js"></script>
 </body>

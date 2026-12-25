@@ -28,7 +28,7 @@
 
 <main>
   <h1>Mein Stundenplan</h1>
-  <p class="lead">Wird nur lokal auf deinem Gerät gespeichert. Tippe auf ein Feld, um das Fach einzutragen.</p>
+  <p class="lead">Wird nur lokal auf deinem Gerät gespeichert. Tippe auf ein Feld, um das Fach einzutragen – oder teile deinen Plan per Link, ganz ohne Anmeldung.</p>
 
   <section class="now-card" id="nowCard">
     <strong>Aktuell:</strong> <span id="nowText">Wird berechnet …</span>
@@ -50,7 +50,25 @@
     </table>
   </div>
 
-  <button type="button" id="clearBtn" class="btn-sec">Stundenplan zurücksetzen</button>
+  <div class="actions-row">
+    <button type="button" id="shareBtn" class="btn-primary">Stundenplan teilen</button>
+    <button type="button" id="clearBtn" class="btn-sec">Stundenplan zurücksetzen</button>
+  </div>
+  <p id="shareMsg" class="share-msg" aria-live="polite"></p>
+  <div id="shareBox" class="share-box" hidden>
+    <label for="shareLink">Dein Link zum Teilen:</label>
+    <input type="text" id="shareLink" readonly>
+  </div>
+
+  <section id="importBox" class="import-box" hidden>
+    <h2>Geteilter Stundenplan</h2>
+    <div id="importPreview"></div>
+    <div class="actions-row">
+      <button type="button" id="importApplyBtn" class="btn-primary">In meinen Plan übernehmen</button>
+      <button type="button" id="importCloseBtn" class="btn-sec">Schließen</button>
+    </div>
+    <p id="importMsg" class="share-msg" aria-live="polite"></p>
+  </section>
 </main>
 
 <script src="/assets/theme.js"></script>

@@ -85,3 +85,140 @@ clearBtn.addEventListener("click", () => {
 renderTable();
 updateNow();
 setInterval(updateNow, 60000);
+
+// ---- Teilen & Importieren (Idee 2) ----
+// Der Plan steckt komplett im Link (URL-Fragment #plan=…) – kein Server,
+// keine Anmeldung, keine gespeicherten Daten unterwegs.
+const shareBtn = document.getElementById("shareBtn");
+const shareBox = document.getElementById("shareBox");
+const shareLink = document.getElementById("shareLink");
+const shareMsg = document.getElementById("shareMsg");
+const importBox = document.getElementById("importBox");
+const importPreview = document.getElementById("importPreview");
+const importApplyBtn = document.getElementById("importApplyBtn");
+const importCloseBtn = document.getElementById("importCloseBtn");
+const importMsg = document.getElementById("importMsg");
+
+function compactData(data) {
+  const out = {};
+  for (const p of PERIODS) {
+    for (let d = 1; d <= 5; d++) {
+      const key = `${d}-${p.nr}`;
+      const val = String(data[key] || "").trim().slice(0, 24);
+      if (val) out[key] = val;
+    }
+  }
+  return out;
+}
+
+function buildShareUrl(data) {
+  const base = location.origin + "/Stundenplan/";
+  return base + "#plan=" + encodeURIComponent(JSON.stringify(compactData(data)));
+}
+
+function parseShareHash(hash) {
+  try {
+    if (!hash || !hash.startsWith("#plan=")) return null;
+    const obj = JSON.parse(decodeURIComponent(hash.slice(6)));
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return null;
+    const clean = {};
+    for (const [k, v] of Object.entries(obj)) {
+      if (!/^[1-5]-[1-8]$/.test(k)) continue;
+      if (typeof v !== "string") continue;
+      const val = v.trim().slice(0, 24);
+      if (val) clean[k] = val;
+    }
+    return Object.keys(clean).length ? clean : null;
+  } catch {
+    return null;
+  }
+}
+
+function renderImportPreview(plan) {
+  importPreview.innerHTML = "";
+  const days = ["Mo", "Di", "Mi", "Do", "Fr"];
+  for (let d = 1; d <= 5; d++) {
+    const parts = [];
+    for (const p of PERIODS) {
+      const val = plan[`${d}-${p.nr}`];
+      if (val) parts.push(`${p.nr}. ${val}`);
+    }
+    if (!parts.length) continue;
+    const row = document.createElement("p");
+    row.className = "preview-day";
+    const strong = document.createElement("strong");
+    strong.textContent = days[d - 1] + ": ";
+    row.append(strong, document.createTextNode(parts.join(" · ")));
+    importPreview.appendChild(row);
+  }
+}
+
+let pendingImport = null;
+
+function checkImportHash() {
+  const plan = parseShareHash(location.hash);
+  if (!plan) {
+    importBox.hidden = true;
+    pendingImport = null;
+    return;
+  }
+  pendingImport = plan;
+  renderImportPreview(plan);
+  importMsg.textContent = "";
+  importBox.hidden = false;
+}
+
+shareBtn.addEventListener("click", async () => {
+  const data = loadData();
+  if (!Object.keys(compactData(data)).length) {
+    shareMsg.textContent = "Trag zuerst Fächer ein – dann kannst du deinen Plan teilen.";
+    shareBox.hidden = true;
+    return;
+  }
+  const url = buildShareUrl(data);
+  shareBox.hidden = false;
+  shareLink.value = url;
+  shareMsg.textContent = "";
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "Mein Stundenplan – FKG Students", url });
+      shareMsg.textContent = "Geteilt!";
+      return;
+    } catch {
+      // Teilen abgebrochen – Link zum Kopieren steht bereit.
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    shareMsg.textContent = "Link kopiert – schicke ihn an deine Klasse.";
+  } catch {
+    shareLink.focus();
+    shareLink.select();
+    shareMsg.textContent = "Markiere den Link und kopiere ihn.";
+  }
+});
+
+importApplyBtn.addEventListener("click", () => {
+  if (!pendingImport) return;
+  const existing = compactData(loadData());
+  if (Object.keys(existing).length &&
+      !window.confirm("Dein bisheriger Stundenplan wird durch den geteilten Plan ersetzt. Fortfahren?")) {
+    return;
+  }
+  saveData(pendingImport);
+  renderTable();
+  updateNow();
+  importMsg.textContent = "Stundenplan übernommen.";
+  importBox.hidden = true;
+  pendingImport = null;
+  history.replaceState(null, "", location.pathname + location.search);
+});
+
+importCloseBtn.addEventListener("click", () => {
+  importBox.hidden = true;
+  pendingImport = null;
+  history.replaceState(null, "", location.pathname + location.search);
+});
+
+window.addEventListener("hashchange", checkImportHash);
+checkImportHash();
