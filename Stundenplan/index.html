@@ -58,6 +58,10 @@
   <div id="shareBox" class="share-box" hidden>
     <label for="shareLink">Dein Link zum Teilen:</label>
     <input type="text" id="shareLink" readonly>
+    <div id="qrBox" class="qr-box" hidden>
+      <div id="qrCode" class="qr-code"></div>
+      <p class="qr-hint">QR-Code scannen, um den Plan zu öffnen.</p>
+    </div>
   </div>
 
   <section id="importBox" class="import-box" hidden>
@@ -73,6 +77,7 @@
 
 <script src="/assets/theme.js"></script>
 <script src="/assets/navigation.js"></script>
+<script src="qr.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

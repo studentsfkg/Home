@@ -93,6 +93,8 @@ const shareBtn = document.getElementById("shareBtn");
 const shareBox = document.getElementById("shareBox");
 const shareLink = document.getElementById("shareLink");
 const shareMsg = document.getElementById("shareMsg");
+const qrBox = document.getElementById("qrBox");
+const qrCode = document.getElementById("qrCode");
 const importBox = document.getElementById("importBox");
 const importPreview = document.getElementById("importPreview");
 const importApplyBtn = document.getElementById("importApplyBtn");
@@ -179,6 +181,15 @@ shareBtn.addEventListener("click", async () => {
   shareBox.hidden = false;
   shareLink.value = url;
   shareMsg.textContent = "";
+  // QR-Code lokal berechnen – schwarz auf weiß, auch im Dunkelmodus scanbar.
+  const svg = window.FkgQr ? window.FkgQr.qrSvg(url) : null;
+  if (svg) {
+    qrCode.innerHTML = svg;
+    qrBox.hidden = false;
+  } else {
+    qrCode.innerHTML = "";
+    qrBox.hidden = true;
+  }
   if (navigator.share) {
     try {
       await navigator.share({ title: "Mein Stundenplan – FKG Students", url });

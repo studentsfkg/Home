@@ -32,13 +32,15 @@ function domFrom(htmlFile, scripts, url) {
 
 // ---- 1) Stundenplan teilen: Round-Trip über den Link ----
 {
-  const dom = domFrom("Stundenplan/index.html", ["Stundenplan/app.js"], "https://fkgstudents.dpdns.org/Stundenplan/");
+  const dom = domFrom("Stundenplan/index.html", ["Stundenplan/qr.js", "Stundenplan/app.js"], "https://fkgstudents.dpdns.org/Stundenplan/");
   const w = dom.window, d = w.document;
   w.localStorage.setItem("fkg_stundenplan_v1", JSON.stringify({ "1-1": "Mathe", "2-3": "Deutsch", "5-8": "Sport" }));
   d.getElementById("shareBtn").click();
   const link = d.getElementById("shareLink").value;
   check("Stundenplan: Teilen erzeugt Link mit #plan=", link.includes("/Stundenplan/#plan="), link.slice(0, 60));
   check("Stundenplan: Link-Box sichtbar", !d.getElementById("shareBox").hidden);
+  check("Stundenplan: QR-Code erscheint unter dem Link", !d.getElementById("qrBox").hidden && !!d.getElementById("qrCode").querySelector("svg"));
+  check("Stundenplan: QR-Hinweis sichtbar", /QR-Code scannen/.test(d.getElementById("qrBox").textContent));
 
   // Empfänger öffnet den Link
   const hash = link.slice(link.indexOf("#"));
