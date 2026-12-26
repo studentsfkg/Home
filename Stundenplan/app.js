@@ -1,13 +1,13 @@
 const STORAGE_KEY = "fkg_stundenplan_v1";
 const PERIODS = [
   { nr: 1, start: 8 * 60, end: 8 * 60 + 45 },
-  { nr: 2, start: 8 * 60 + 50, end: 9 * 60 + 35 },
-  { nr: 3, start: 9 * 60 + 55, end: 10 * 60 + 40 },
-  { nr: 4, start: 10 * 60 + 45, end: 11 * 60 + 30 },
-  { nr: 5, start: 11 * 60 + 50, end: 12 * 60 + 35 },
-  { nr: 6, start: 12 * 60 + 40, end: 13 * 60 + 25 },
-  { nr: 7, start: 14 * 60, end: 14 * 60 + 45 },
-  { nr: 8, start: 14 * 60 + 50, end: 15 * 60 + 35 }
+  { nr: 2, start: 8 * 60 + 45, end: 9 * 60 + 30 },
+  { nr: 3, start: 9 * 60 + 45, end: 10 * 60 + 30 },
+  { nr: 4, start: 10 * 60 + 30, end: 11 * 60 + 15 },
+  { nr: 5, start: 11 * 60 + 30, end: 12 * 60 + 10 },
+  { nr: 6, start: 12 * 60 + 10, end: 12 * 60 + 55 },
+  { nr: 7, start: 13 * 60, end: 13 * 60 + 45 },
+  { nr: 8, start: 13 * 60 + 45, end: 14 * 60 + 30 }
 ];
 
 const tbody = document.getElementById("timetableBody");

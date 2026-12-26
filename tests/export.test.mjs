@@ -22,13 +22,17 @@ function check(name, ok, detail = "") {
 }
 
 // Die Periodenzeiten müssen zu Stundenplan/app.js passen (wird unten über
-// die Integration mit "08:00–08:45" auf der echten Seite gegengeprüft).
+// die Integration auf der echten Seite gegengeprüft). Korrigierte Schulzeiten:
+// 1: 8:00-8:45, 2: 8:45-9:30, 3: 9:45-10:30, 4: 10:30-11:15,
+// 5: 11:30-12:10, 6: 12:10-12:55, 7: 13:00-13:45, 8: 13:45-14:30.
 const PERIODS8 = [
-  { nr: 1, start: 480, end: 525 }, { nr: 2, start: 530, end: 575 },
-  { nr: 3, start: 595, end: 640 }, { nr: 4, start: 645, end: 690 },
-  { nr: 5, start: 695, end: 740 }, { nr: 6, start: 760, end: 805 },
-  { nr: 7, start: 840, end: 885 }, { nr: 8, start: 890, end: 935 }
+  { nr: 1, start: 480, end: 525 }, { nr: 2, start: 525, end: 570 },
+  { nr: 3, start: 585, end: 630 }, { nr: 4, start: 630, end: 675 },
+  { nr: 5, start: 690, end: 730 }, { nr: 6, start: 730, end: 775 },
+  { nr: 7, start: 780, end: 825 }, { nr: 8, start: 825, end: 870 }
 ];
+const ALL_TIMES = ["08:00–08:45", "08:45–09:30", "09:45–10:30", "10:30–11:15",
+  "11:30–12:10", "12:10–12:55", "13:00–13:45", "13:45–14:30"];
 
 function domFrom(htmlFile, scripts, url) {
   let html = readFileSync(join(root, htmlFile), "utf8");
@@ -61,7 +65,7 @@ function makeFakeCtx(width, height) {
   const img = new Uint8ClampedArray(width * height * 4);
   for (let i = 0; i < img.length; i += 4) { img[i] = img[i + 1] = img[i + 2] = 255; img[i + 3] = 255; }
   return {
-    width, height, img, texts: [], canvas: null,
+    width, height, img, texts: [], drawn: [], canvas: null,
     fillStyle: "#000000", font: "", textAlign: "left", textBaseline: "alphabetic", lineWidth: 1,
     _sx: 1, _sy: 1,
     measureText(t) {
@@ -82,7 +86,7 @@ function makeFakeCtx(width, height) {
         }
       }
     },
-    fillText(t) { this.texts.push(String(t)); },
+    fillText(t, x, y) { this.texts.push(String(t)); this.drawn.push({ t: String(t), x: x, y: y, font: this.font }); },
     scale(sx, sy) { this._sx *= sx; this._sy *= sy; }
   };
 }
@@ -162,7 +166,7 @@ function stubCanvas(w) {
   const layout = E.drawPlanImage(ctx, plan, matrix, PERIODS8, url);
   check("Export: Titel + Marke im Bild", ctx.texts.includes("Mein Stundenplan") && ctx.texts.includes("FKG Students"));
   check("Export: Wochentage + Std.-Kopf im Bild", ["Mo", "Di", "Mi", "Do", "Fr", "Std."].every(t => ctx.texts.includes(t)));
-  check("Export: Uhrzeiten im Bild (08:00-08:45, 14:00-14:45)", ctx.texts.includes("08:00–08:45") && ctx.texts.includes("14:00–14:45"), ctx.texts.filter(t => t.includes(":")).join(","));
+  check("Export: alle 8 Uhrzeiten korrekt im Bild", ALL_TIMES.every(t => ctx.texts.includes(t)), ctx.texts.filter(t => t.includes(":")).join(","));
   check("Export: Fächer im Bild", ctx.texts.includes("Mathe") && ctx.texts.includes("Deutsch") && ctx.texts.includes("Sport"));
   check("Export: QR-Hinweis im Bild", ctx.texts.includes("QR-Code scannen, um den Plan zu öffnen."));
   const decoded = cropDecode(ctx, layout.qrRect);
@@ -172,6 +176,31 @@ function stubCanvas(w) {
   let dark = 0;
   for (let i = 0; i < ctx.img.length; i += 4) if (ctx.img[i] < 40) dark++;
   check("Export: dunkle Pixel vorhanden (Text-Linien + QR)", dark > 500, String(dark));
+
+  // Trennlinien: zwischen jeder Stunde muss eine Linie sein (genau die
+  // Linie zwischen 7. und 8. Stunde fehlte früher). Linienfarbe #dcdce2.
+  // Kopfhöhe 56 und Zellenhöhe 84 sind Layout-Konstanten aus export.js.
+  function isLinePx(x, y) {
+    const i = (y * ctx.width + x) * 4;
+    return ctx.img[i] === 220 && ctx.img[i + 1] === 220 && ctx.img[i + 2] === 226;
+  }
+  const missingLines = [];
+  for (let i = 1; i <= 7; i++) {
+    const y = layout.tableY + 56 + 84 * i;
+    if (!(isLinePx(layout.tableX + 20, y) && isLinePx(layout.tableX + 20, y + 1) &&
+          isLinePx(layout.tableX + 610, y) && isLinePx(layout.tableX + 1200, y))) {
+      missingLines.push(i);
+    }
+  }
+  check("Export: Trennlinie zwischen jeder Stunde vorhanden (inkl. 7./8.)", missingLines.length === 0, "fehlend nach Stunde: " + missingLines.join(","));
+
+  // QR-Hinweis: mittig im ganzen Bild, darf links/rechts nicht abgeschnitten sein
+  const hint = ctx.drawn.find(d => d.t.startsWith("QR-Code scannen"));
+  const hintSize = hint ? parseFloat((/(\d+)px/.exec(hint.font || "") || [0, "24"])[1]) : 24;
+  const hintW = hint ? hint.t.length * hintSize * 0.55 : 1e9;
+  check("Export: QR-Hinweis mittig im Bild und vollstaendig sichtbar",
+    !!hint && hint.x === layout.width / 2 && hint.x - hintW / 2 >= 0 && hint.x + hintW / 2 <= layout.width,
+    hint ? ("x=" + hint.x + " breite=" + Math.round(hintW) + " bild=" + layout.width) : "Hinweis fehlt");
 
   // Fallback ohne QR: Link als Text
   const ctx2 = makeFakeCtx(lay0.width, lay0.height);
@@ -215,7 +244,7 @@ function stubCanvas(w) {
   if (rec.canvases.length) {
     const cvs = rec.canvases[0], ctx = cvs._fakeCtx;
     check("Integration: PNG ist 2x skaliert (GerätePixel)", cvs.width === ctx.width && ctx._sx === 2 && cvs.width > 2000, cvs.width + "x" + cvs.height);
-    check("Integration: echte Periodenzeiten aus app.js im Bild", ctx.texts.includes("08:00–08:45"), ctx.texts.filter(t => t.includes(":")).slice(0, 2).join(","));
+    check("Integration: echte Periodenzeiten aus app.js im Bild", ALL_TIMES.every(t => ctx.texts.includes(t)), ctx.texts.filter(t => t.includes(":")).slice(0, 3).join(","));
     check("Integration: Fächer im Bild", ctx.texts.includes("Mathe") && ctx.texts.includes("Sport"));
     // QR aus dem exportierten Bild zurücklesen (Gerätepixel, /2 auf logisch)
     const layHalf = { x: 0, y: 0, size: 0 };
@@ -265,7 +294,7 @@ function stubCanvas(w) {
   check("Statisch: qr.js -> export.js -> app.js", iQr > -1 && iExp > iQr && iApp > iExp, [iQr, iExp, iApp].join(","));
   check("Statisch: Button im HTML", /id="exportBtn"/.test(html) && /Bild speichern/.test(html));
   const sw = readFileSync(join(root, "sw.js"), "utf8");
-  check("Statisch: SW v92 mit export.js im Cache", sw.includes("fkg-students-v92") && sw.includes("/Stundenplan/export.js"));
+  check("Statisch: SW v93 mit export.js im Cache", sw.includes("fkg-students-v93") && sw.includes("/Stundenplan/export.js"));
   const expSrc = readFileSync(join(root, "Stundenplan/export.js"), "utf8");
   check("Statisch: export.js ohne Netzaufrufe (offline)", !/fetch\(|XMLHttpRequest|https?:\/\//.test(expSrc));
 }

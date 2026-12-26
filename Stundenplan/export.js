@@ -164,11 +164,12 @@
       ctx.fillRect(x, ty, 2, layout.tableH);
     }
     ctx.fillRect(tableRight - 2, ty, 2, layout.tableH);
-    for (let r = 0; r <= rows.length; r++) {
-      if (r === 0) ctx.fillRect(tx, ty, layout.tableW, 2);
-      else if (r === rows.length) ctx.fillRect(tx, tableBottom - 2, layout.tableW, 2);
-      else ctx.fillRect(tx, ty + HEAD_H + CELL_H * (r - 1), layout.tableW, 2);
+    ctx.fillRect(tx, ty, layout.tableW, 2);
+    ctx.fillRect(tx, ty + HEAD_H, layout.tableW, 2);
+    for (let i = 1; i < rows.length; i++) {
+      ctx.fillRect(tx, ty + HEAD_H + CELL_H * i, layout.tableW, 2);
     }
+    ctx.fillRect(tx, tableBottom - 2, layout.tableW, 2);
 
     // Perioden-Spalte (Nummer + Uhrzeit)
     rows.forEach((p, i) => {
@@ -230,7 +231,7 @@
       }
       ctx.fillStyle = COL.muted;
       ctx.font = "600 24px " + FONT_STACK;
-      centerText(ctx, "QR-Code scannen, um den Plan zu öffnen.", q.x + q.size / 2, q.y + q.size + 34);
+      centerText(ctx, "QR-Code scannen, um den Plan zu öffnen.", layout.width / 2, q.y + q.size + 34);
     } else if (url) {
       // Kein QR-Code möglich (Link zu lang): Link als Text unter die Tabelle
       const lines = wrapText(ctx, url, layout.tableW - 4, 2);
