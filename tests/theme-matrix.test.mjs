@@ -134,12 +134,51 @@ for (const [name, stored, expTheme, expAccent] of migrations) {
 }
 
 // ---- 5) Statische Checks ----
-check("Einstellungen: autocomplete=off am Farbwähler", /type="color" id="customAccent" value="#0071e3" autocomplete="off"/.test(einstRaw));
+check("Einstellungen: verstecktes Akzentfeld + Farbrad vorhanden", /type="hidden" id="customAccent" value="#0071e3"/.test(einstRaw) && /id="colorWheel"/.test(einstRaw) && /id="colorBrightness"/.test(einstRaw) && /id="accentHex"/.test(einstRaw));
 check("Einstellungen: autocomplete=off an der Modus-Auswahl", /<select id="colorMode" autocomplete="off">/.test(einstRaw));
 check("navigation.js: kein doppeltes Nachladen von theme.js", /script\[src\*="theme\.js"\]/.test(navSrc));
 check("navigation.js: keine dunkel-hardcodierten Sidebar-Farben", !/rgba\(255,255,255,\.09\)/.test(navSrc) && !/#a0a9bd/.test(navSrc));
 check("theme.js: Migration auf Stand 5", /designVersion !== 5/.test(themeSrc));
 check("Einstellungen: Auswahl-Ring nutzt --text (in hell und dunkel sichtbar)", /\.color-choice\.selected \{[^}]*outline: 2px solid var\(--text/.test(einstRaw) && !/outline: 2px solid white/.test(einstRaw));
+
+// ---- 6) Farbrad: Tastatur, Helligkeit und Hex-Feld übernehmen jede Farbe ----
+{
+  const stored = JSON.stringify({ colorMode: "light", accent: "#0071e3", background: "default", style: "modern", fontSize: "normal", animations: true, designVersion: 5 });
+  const dom = makeDom(einstRaw, stored);
+  const w = dom.window, d = w.document;
+  const ls = () => JSON.parse(w.localStorage.getItem("fkgStudentsTheme"));
+  const wheel = d.getElementById("colorWheel");
+
+  check("Farbrad: Canvas + Marker + Hex-Feld da", !!wheel && !!d.getElementById("wheelMarker") && !!d.getElementById("accentHex"));
+  check("Farbrad: startet mit gespeicherter Farbe", d.getElementById("accentHex").value === "#0071e3", d.getElementById("accentHex").value);
+
+  // Tastatur auf dem Rad: Farbton drehen (echte Geste → wird gespeichert)
+  wheel.focus();
+  wheel.dispatchEvent(new w.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+  check("Farbrad: Pfeiltaste ändert die Farbe", ls().accent !== "#0071e3" && d.getElementById("accentHex").value.toLowerCase() === ls().accent.toLowerCase(),
+    `${ls().accent} / ${d.getElementById("accentHex").value}`);
+  const afterHue = ls().accent;
+
+  // Helligkeits-Schieberegler dunkelt die Farbe ab
+  const bright = d.getElementById("colorBrightness");
+  bright.value = "40";
+  bright.dispatchEvent(new w.Event("input", { bubbles: true }));
+  check("Farbrad: Helligkeit wird übernommen", ls().accent !== afterHue, ls().accent);
+
+  // Hex-Feld: beliebige Farbe exakt eintippen
+  const hex = d.getElementById("accentHex");
+  hex.value = "#12ab34";
+  hex.dispatchEvent(new w.Event("change", { bubbles: true }));
+  check("Farbrad: Hex-Wert wird exakt übernommen", ls().accent.toLowerCase() === "#12ab34", ls().accent);
+  check("Farbrad: Hex-Feld zeigt gespeicherte Farbe", hex.value.toLowerCase() === "#12ab34", hex.value);
+
+  // Ungültiger Hex-Wert wird verworfen, nichts gespeichert
+  hex.value = "kaputt";
+  hex.dispatchEvent(new w.Event("change", { bubbles: true }));
+  check("Farbrad: ungültiger Hex-Wert wird ignoriert", ls().accent.toLowerCase() === "#12ab34" && hex.value.toLowerCase() === "#12ab34", `${ls().accent} / ${hex.value}`);
+
+  dom.window.close();
+}
 
 console.log("===== ERGEBNIS:", pass, "PASS /", fail, "FAIL =====");
 fails.forEach(f => console.log("  FAIL:", f));

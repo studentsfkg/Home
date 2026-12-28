@@ -149,6 +149,83 @@ input[type="color"] {
   transition: none;
 }
 
+/* ---------- Farbrad ---------- */
+
+.wheel-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  align-items: flex-start;
+  margin-top: 6px;
+}
+
+.wheel-box {
+  position: relative;
+  width: min(240px, 72vw);
+  aspect-ratio: 1 / 1;
+  flex: 0 0 auto;
+}
+
+#colorWheel {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 50%;
+  cursor: crosshair;
+  touch-action: none;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+#colorWheel:focus-visible {
+  outline: 2px solid var(--user-accent, #0071e3);
+  outline-offset: 3px;
+}
+
+.wheel-marker {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .45), 0 2px 6px rgba(0, 0, 0, .3);
+  background: var(--user-accent, #0071e3);
+  pointer-events: none;
+}
+
+.wheel-side {
+  flex: 1 1 180px;
+  min-width: 160px;
+  max-width: 260px;
+}
+
+.wheel-side input[type="range"] {
+  width: 100%;
+  margin: 2px 0 14px;
+}
+
+#accentHex {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  text-transform: lowercase;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 8px 0 0;
+}
+
+.hex-example {
+  font: inherit;
+  color: var(--accent);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .toggle-line {
   display: flex;
   align-items: center;
@@ -270,8 +347,26 @@ input[type="color"] {
     <label>Vorgefertigte Farben</label>
     <div class="colors" id="presets"></div>
 
-    <label for="customAccent">Eigene Farbe auswählen</label>
-    <input type="color" id="customAccent" value="#0071e3" autocomplete="off">
+    <label>Alle Farben – Farbrad</label>
+    <div class="wheel-wrap">
+      <div class="wheel-box">
+        <canvas id="colorWheel" width="240" height="240" tabindex="0"
+                role="slider" aria-label="Farbrad: Pfeiltasten ändern Farbton und Sättigung"
+                aria-valuemin="0" aria-valuemax="360" aria-valuenow="212"></canvas>
+        <div class="wheel-marker" id="wheelMarker" aria-hidden="true"></div>
+      </div>
+      <div class="wheel-side">
+        <label for="colorBrightness">Helligkeit</label>
+        <input type="range" id="colorBrightness" min="5" max="100" value="89" autocomplete="off">
+        <label for="accentHex">Hex-Wert</label>
+        <input type="text" id="accentHex" value="#0071e3" maxlength="7"
+               autocomplete="off" spellcheck="false" inputmode="text"
+               aria-describedby="accentHexHint">
+        <p class="hint" id="accentHexHint">z.&nbsp;B. <button type="button" class="hex-example" data-hex="#ff8800">#ff8800</button></p>
+      </div>
+    </div>
+    <p class="hint">Im Rad: außen = kräftige Farbe, innen = blasser. Mit den Pfeiltasten auf dem Rad lässt es sich auch ohne Maus bedienen.</p>
+    <input type="hidden" id="customAccent" value="#0071e3">
   </section>
 
   <section class="panel">
@@ -399,7 +494,170 @@ input[type="color"] {
 
       container.appendChild(button);
     });
+    syncWheelVisuals();
   }
+
+  // ---------- Farbrad: Farbton (Winkel) + Sättigung (Radius) + Helligkeit ----------
+
+  const wheelCanvas = document.getElementById("colorWheel");
+  const wheelMarker = document.getElementById("wheelMarker");
+  const brightnessInput = document.getElementById("colorBrightness");
+  const hexInput = document.getElementById("accentHex");
+
+  function hexToHsv(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+    if (!m) return { h: 212, s: 1, v: 0.89 };
+    const n = parseInt(m[1], 16);
+    const r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+    let h = 0;
+    if (d > 0) {
+      if (max === r) h = ((g - b) / d) % 6;
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h *= 60;
+      if (h < 0) h += 360;
+    }
+    return { h, s: max === 0 ? 0 : d / max, v: max };
+  }
+
+  function hsvToRgb(h, s, v) {
+    const c = v * s;
+    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    const m = v - c;
+    let r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; }
+    else if (h < 120) { r = x; g = c; }
+    else if (h < 180) { g = c; b = x; }
+    else if (h < 240) { g = x; b = c; }
+    else if (h < 300) { r = x; b = c; }
+    else { r = c; b = x; }
+    return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+  }
+
+  function hsvToHex(h, s, v) {
+    return "#" + hsvToRgb(h, s, v)
+      .map(part => part.toString(16).padStart(2, "0")).join("");
+  }
+
+  let hsv = hexToHsv(settings.accent);
+  let wheelDrawnForV = null;
+
+  const wheelCtx = (() => {
+    try { return wheelCanvas.getContext("2d"); } catch { return null; }
+  })();
+
+  function drawWheel() {
+    if (!wheelCtx || wheelDrawnForV === hsv.v) return;
+    wheelDrawnForV = hvcV();
+    const size = wheelCanvas.width, half = size / 2;
+    const img = wheelCtx.createImageData(size, size);
+    const data = img.data;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const dx = x - half, dy = y - half;
+        const dist = Math.hypot(dx, dy);
+        const i = (y * size + x) * 4;
+        if (dist > half) { data[i + 3] = 0; continue; }
+        let hue = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+        if (hue < 0) hue += 360;
+        const [r, g, b] = hsvToRgb(hue, dist / half, hsv.v);
+        data[i] = r; data[i + 1] = g; data[i + 2] = b; data[i + 3] = 255;
+      }
+    }
+    wheelCtx.putImageData(img, 0, 0);
+  }
+  function hvcV() { return hsv.v; }
+
+  function syncWheelVisuals() {
+    drawWheel();
+    const rad = (hsv.h - 90) * Math.PI / 180;
+    wheelMarker.style.left = (50 + Math.cos(rad) * hsv.s * 50) + "%";
+    wheelMarker.style.top = (50 + Math.sin(rad) * hsv.s * 50) + "%";
+    wheelMarker.style.background = hsvToHex(hsv.h, hsv.s, hsv.v);
+    brightnessInput.value = String(Math.round(hsv.v * 100));
+    const endHex = hsvToHex(hsv.h, hsv.s, 1);
+    brightnessInput.style.background =
+      `linear-gradient(90deg, #000000, ${endHex})`;
+    wheelCanvas.setAttribute("aria-valuenow", String(Math.round(hsv.h)));
+    if (hexInput.value !== hsvToHex(hsv.h, hsv.s, hsv.v)) {
+      hexInput.value = hsvToHex(hsv.h, hsv.s, hsv.v);
+    }
+  }
+
+  // Farbe aus dem Rad übernehmen und speichern (echte Nutzeraktion →
+  // direkt speichern, wie beim Preset-Klick).
+  function applyWheelColor() {
+    elements.customAccent.value = hsvToHex(hsv.h, hsv.s, hsv.v);
+    syncWheelVisuals();
+    commitFormChange();
+    // commitFormChange hat ggf. gespeichert; syncWheelVisuals oben hält
+    // Rad, Schieberegler und Hex-Feld auf dem aktuellen Stand.
+    syncWheelVisuals();
+  }
+
+  function wheelPointFromEvent(event) {
+    const rect = wheelCanvas.getBoundingClientRect();
+    if (!rect.width) return false;
+    const dx = (event.clientX - rect.left) / rect.width - 0.5;
+    const dy = (event.clientY - rect.top) / rect.height - 0.5;
+    let hue = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+    if (hue < 0) hue += 360;
+    hsv.h = hue;
+    hsv.s = Math.min(1, Math.hypot(dx, dy) * 2);
+    return true;
+  }
+
+  let wheelDragging = false;
+  wheelCanvas.addEventListener("pointerdown", event => {
+    if (wheelPointFromEvent(event)) {
+      wheelDragging = true;
+      wheelCanvas.setPointerCapture?.(event.pointerId);
+      applyWheelColor();
+      event.preventDefault();
+    }
+  });
+  wheelCanvas.addEventListener("pointermove", event => {
+    if (wheelDragging && wheelPointFromEvent(event)) applyWheelColor();
+  });
+  const endWheelDrag = () => { wheelDragging = false; };
+  wheelCanvas.addEventListener("pointerup", endWheelDrag);
+  wheelCanvas.addEventListener("pointercancel", endWheelDrag);
+
+  wheelCanvas.addEventListener("keydown", event => {
+    const stepHue = event.shiftKey ? 10 : 2;
+    const stepSat = event.shiftKey ? 0.1 : 0.02;
+    let handled = true;
+    if (event.key === "ArrowRight") hsv.h = (hsv.h + stepHue) % 360;
+    else if (event.key === "ArrowLeft") hsv.h = (hsv.h - stepHue + 360) % 360;
+    else if (event.key === "ArrowUp") hsv.s = Math.min(1, hsv.s + stepSat);
+    else if (event.key === "ArrowDown") hsv.s = Math.max(0, hsv.s - stepSat);
+    else handled = false;
+    if (handled) { event.preventDefault(); applyWheelColor(); }
+  });
+
+  brightnessInput.addEventListener("input", () => {
+    hsv.v = Math.max(0.05, Number(brightnessInput.value) / 100);
+    applyWheelColor();
+  });
+
+  function applyHexInput() {
+    const raw = hexInput.value.trim().replace(/^#/, "");
+    if (!/^[0-9a-f]{6}$/i.test(raw)) {
+      hexInput.value = elements.customAccent.value;
+      return;
+    }
+    hsv = hexToHsv("#" + raw);
+    applyWheelColor();
+  }
+  hexInput.addEventListener("change", applyHexInput);
+  hexInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") { event.preventDefault(); applyHexInput(); }
+  });
+  document.querySelector(".hex-example")?.addEventListener("click", () => {
+    hsv = hexToHsv(document.querySelector(".hex-example").dataset.hex);
+    applyWheelColor();
+  });
 
   function readForm() {
     const next = { ...settings };
@@ -450,6 +708,7 @@ input[type="color"] {
     elements.fontSize.value = settings.fontSize;
     elements.animations.checked = settings.animations;
     elements.customAccent.value = settings.accent;
+    hsv = hexToHsv(settings.accent);
     renderPresets();
   }
 
