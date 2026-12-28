@@ -93,6 +93,17 @@ function findButton(doc, text) {
   check("Info: zeigt Bearbeitungs-Snippet für DevTools", !!panel && panel.textContent.includes("FKG_SCHULZEIT.end") && panel.textContent.includes("FKGSchulzeit.setOverride"));
   check("Info: aria-expanded gesetzt", !!infoBtn && infoBtn.getAttribute("aria-expanded") === "true");
 
+  // Tastatur: Spiel-Tasten hinter der Sperre blockiert, Overlay-Bedienung frei
+  const arrow = new w.KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true });
+  d.body.dispatchEvent(arrow);
+  check("Tastatur: Pfeiltaste auf Seite wird gesperrt", arrow.defaultPrevented === true);
+  const tab = new w.KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+  d.body.dispatchEvent(tab);
+  check("Tastatur: Tab-Navigation bleibt möglich", tab.defaultPrevented === false);
+  const enterOnInfo = new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+  if (infoBtn) infoBtn.dispatchEvent(enterOnInfo);
+  check("Tastatur: Enter auf Info-Button bleibt möglich", !!infoBtn && enterOnInfo.defaultPrevented === false);
+
   // Per Override entsperren + „Erneut prüfen“ simulation über refresh()
   w.FKGSchulzeit.setOverride("2026-12-28T14:00:00");
   check("Override 14:00 entfernt Overlay", !d.querySelector(".fkg-schulzeit-overlay"));

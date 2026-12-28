@@ -234,11 +234,12 @@ function placedLens(seat) {
 
 function remainingShips(seat) {
   const used = [...placedLens(seat)];
-  return FLEET.filter(len => {
-    const i = used.indexOf(len);
-    if (i >= 0) { used.splice(i, 1); return false; }
+  // Namen positionsgenau zuordnen (die beiden 2er heißen Zerstörer und U-Boot).
+  return FLEET.map((len, i) => ({ len, name: SHIP_NAMES[i] })).filter(({ len }) => {
+    const idx = used.indexOf(len);
+    if (idx >= 0) { used.splice(idx, 1); return false; }
     return true;
-  }).map(len => ({ len, name: SHIP_NAMES[FLEET.indexOf(len)] }));
+  });
 }
 
 function setupClick(x, y) {

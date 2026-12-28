@@ -73,10 +73,11 @@
 
   function editorSnippet() {
     return [
-      "FKG_SCHULZEIT.start = \"08:00\";",
-      "FKG_SCHULZEIT.end = \"13:00\";",
+      `FKG_SCHULZEIT.start = "${FKG_SCHULZEIT.start}";`,
+      `FKG_SCHULZEIT.end = "${FKG_SCHULZEIT.end}";`,
       "FKGSchulzeit.setOverride(\"2026-12-28T14:00:00\"); // Testzeit",
-      "FKGSchulzeit.clearOverride(); // wieder echte Gerätezeit"
+      "FKGSchulzeit.clearOverride(); // wieder echte Gerätezeit",
+      "FKGSchulzeit.refresh(); // Sperre neu prüfen"
     ].join("\n");
   }
 
@@ -98,6 +99,10 @@
   function blockGameKeys(event) {
     // Entwicklertools etc. nicht blockieren (modified keys durchlassen).
     if (event.ctrlKey || event.metaKey || event.altKey) return;
+    // Tastatur-Navigation und die Buttons auf der Sperrkarte selbst freigeben.
+    if (event.key === "Tab") return;
+    const target = event.target;
+    if (target && typeof target.closest === "function" && target.closest(".fkg-schulzeit-overlay")) return;
     event.preventDefault();
     event.stopPropagation();
   }

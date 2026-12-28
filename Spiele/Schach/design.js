@@ -75,12 +75,13 @@ export function loadDesign() {
   if (!saved || typeof saved !== "object") return { ...DEFAULT_DESIGN };
 
   const themeIds = BOARD_THEMES.map(theme => theme.id).concat("custom");
+  const pieceSetIds = ["symbole", "klassisch", "modern", "buchstaben"];
   return {
     theme: themeIds.includes(saved.theme) ? saved.theme : DEFAULT_DESIGN.theme,
     light: cleanColor(saved.light, DEFAULT_DESIGN.light),
     dark: cleanColor(saved.dark, DEFAULT_DESIGN.dark),
     mark: cleanColor(saved.mark, DEFAULT_DESIGN.mark),
-    pieceSet: typeof saved.pieceSet === "string" ? saved.pieceSet : DEFAULT_DESIGN.pieceSet,
+    pieceSet: pieceSetIds.includes(saved.pieceSet) ? saved.pieceSet : DEFAULT_DESIGN.pieceSet,
     whiteFill: cleanColor(saved.whiteFill, DEFAULT_DESIGN.whiteFill),
     whiteStroke: cleanColor(saved.whiteStroke, DEFAULT_DESIGN.whiteStroke),
     blackFill: cleanColor(saved.blackFill, DEFAULT_DESIGN.blackFill),

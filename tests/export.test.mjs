@@ -294,7 +294,7 @@ function stubCanvas(w) {
   check("Statisch: qr.js -> export.js -> app.js", iQr > -1 && iExp > iQr && iApp > iExp, [iQr, iExp, iApp].join(","));
   check("Statisch: Button im HTML", /id="exportBtn"/.test(html) && /Bild speichern/.test(html));
   const sw = readFileSync(join(root, "sw.js"), "utf8");
-  check("Statisch: SW v93 mit export.js im Cache", sw.includes("fkg-students-v93") && sw.includes("/Stundenplan/export.js"));
+  check("Statisch: SW v94 mit export.js im Cache", sw.includes("fkg-students-v94") && sw.includes("/Stundenplan/export.js"));
   const expSrc = readFileSync(join(root, "Stundenplan/export.js"), "utf8");
   check("Statisch: export.js ohne Netzaufrufe (offline)", !/fetch\(|XMLHttpRequest|https?:\/\//.test(expSrc));
 }
