@@ -107,7 +107,7 @@
           panel: "#ffffff",
           panel2: "#f5f5f7",
           text: "#1d1d1f",
-          muted: "#86868b",
+          muted: "#6e6e73",
           border: "rgba(0,0,0,.1)"
         };
 
@@ -420,17 +420,24 @@ button.primary:hover:not(:disabled) {
 
   applySettings();
 
-  window.matchMedia("(prefers-color-scheme: dark)")
-    .addEventListener("change", () => {
-      if (loadSettings().colorMode === "system") {
-        applySettings();
-      }
-    });
+  const darkModeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  const onDarkModeChange = () => {
+    if (loadSettings().colorMode === "system") {
+      applySettings();
+    }
+  };
+  if (typeof darkModeQuery.addEventListener === "function") {
+    darkModeQuery.addEventListener("change", onDarkModeChange);
+  } else if (typeof darkModeQuery.addListener === "function") {
+    // Ältere Safari-Versionen kennen nur addListener.
+    darkModeQuery.addListener(onDarkModeChange);
+  }
 
   // ---------- Schnee auf allen Seiten ----------
   const SNOW_KEY = "fkg-snow";
   let snowCanvas = null;
   let snowRaf = null;
+  let snowResizeHandler = null;
 
   function isSnowEnabled() {
     try {
@@ -441,6 +448,10 @@ button.primary:hover:not(:disabled) {
   }
 
   function stopSnow() {
+    if (snowResizeHandler) {
+      window.removeEventListener("resize", snowResizeHandler);
+      snowResizeHandler = null;
+    }
     if (snowRaf) {
       cancelAnimationFrame(snowRaf);
       snowRaf = null;
@@ -483,16 +494,19 @@ button.primary:hover:not(:disabled) {
       a: 0.35 + Math.random() * 0.45
     }));
 
-    function onResize() {
+    snowResizeHandler = function onResize() {
       if (!snowCanvas) return;
       w = snowCanvas.width = window.innerWidth;
       h = snowCanvas.height = window.innerHeight;
-    }
-    window.addEventListener("resize", onResize);
+    };
+    window.addEventListener("resize", snowResizeHandler);
 
     function tick() {
       if (!snowCanvas) {
-        window.removeEventListener("resize", onResize);
+        if (snowResizeHandler) {
+          window.removeEventListener("resize", snowResizeHandler);
+          snowResizeHandler = null;
+        }
         return;
       }
       ctx.clearRect(0, 0, w, h);

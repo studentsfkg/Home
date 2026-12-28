@@ -61,7 +61,7 @@ function updateNow() {
     return;
   }
   const mins = now.getHours() * 60 + now.getMinutes();
-  const current = PERIODS.find(p => mins >= p.start && mins <= p.end);
+  const current = PERIODS.find(p => mins >= p.start && mins < p.end);
   if (current) {
     const subj = data[`${day}-${current.nr}`] || "Freistunde / nichts eingetragen";
     nowText.textContent = `${current.nr}. Stunde: ${subj}`;
@@ -115,7 +115,7 @@ function compactData(data) {
 }
 
 function buildShareUrl(data) {
-  const base = location.origin + "/Stundenplan/";
+  const base = location.origin && location.origin !== "null" ? location.origin + "/Stundenplan/" : location.pathname;
   return base + "#plan=" + encodeURIComponent(JSON.stringify(compactData(data)));
 }
 
@@ -225,9 +225,9 @@ if (exportBtn) {
       shareMsg.textContent = "Bild kann nicht erstellt werden. Der Link oben funktioniert trotzdem.";
       return;
     }
-    const url = shareLink.value && shareLink.value.includes("#plan=")
-      ? shareLink.value
-      : buildShareUrl(data);
+    // Immer frisch bauen: Der angezeigte Link/QR-Code kann veraltet sein,
+    // wenn der Plan nach dem Teilen noch geändert wurde.
+    const url = buildShareUrl(data);
     const matrix = window.FkgQr ? window.FkgQr.qrMatrix(url) : null;
     let blob = null;
     try {

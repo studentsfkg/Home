@@ -101,7 +101,7 @@ p, li { text-wrap: pretty; }
 
 /* Fließtext in ruhigem, gut lesbarem Grau */
 p, li {
-  color: var(--muted, #86868b);
+  color: var(--muted, #6e6e73);
 }
 
 strong, b { color: var(--text, #1d1d1f); }
@@ -206,7 +206,7 @@ header, .site-header {
 
 .header-tag, .header-info, header .small {
   margin-left: auto;
-  color: var(--muted, #86868b);
+  color: var(--muted, #6e6e73);
   font-size: var(--text-small);
   font-weight: 560;
   white-space: nowrap;
@@ -214,7 +214,7 @@ header, .site-header {
 
 .back-link {
   margin-left: auto;
-  color: var(--muted, #86868b);
+  color: var(--muted, #6e6e73);
   text-decoration: none;
   font-size: var(--text-small);
   font-weight: 620;
@@ -427,7 +427,7 @@ select, textarea {
 textarea { min-height: 100px; resize: vertical; }
 
 input::placeholder, textarea::placeholder {
-  color: var(--muted, #86868b);
+  color: var(--muted, #6e6e73);
   opacity: .85;
 }
 
@@ -441,7 +441,7 @@ input:focus, select:focus, textarea:focus {
 label {
   font-size: var(--text-small);
   font-weight: 600;
-  color: var(--muted, #86868b);
+  color: var(--muted, #6e6e73);
 }
 
 /* ---------- 7. Text & Status ---------- */
@@ -449,19 +449,19 @@ label {
 .lead {
   font-size: clamp(1.12rem, 2.1vw, 1.4rem);
   line-height: 1.55;
-  color: var(--muted, #86868b);
+  color: var(--muted, #6e6e73);
   max-width: 46ch;
   margin-block: .4em 1.4em;
   font-weight: 500;
 }
 
-.muted { color: var(--muted, #86868b); }
+.muted { color: var(--muted, #6e6e73); }
 
 .msg {
   min-height: 1.2em;
   font-weight: 600;
   font-size: var(--text-small);
-  color: var(--muted, #86868b);
+  color: var(--muted, #6e6e73);
 }
 
 .badge, .chip {
@@ -471,7 +471,7 @@ label {
   padding: 4px 12px;
   border-radius: var(--radius-pill);
   background: var(--card, #f5f5f7);
-  color: var(--muted, #86868b);
+  color: var(--muted, #6e6e73);
   font-size: var(--text-label);
   font-weight: 650;
 }
@@ -533,7 +533,7 @@ th, td {
 }
 
 th {
-  color: var(--muted, #86868b);
+  color: var(--muted, #6e6e73);
   font-size: var(--text-small);
   font-weight: 650;
   text-align: left;
@@ -547,7 +547,7 @@ tr:last-child td { border-bottom: none; }
   margin-top: 0;
   padding: var(--space-7) 0 var(--space-6);
   border-top: 1px solid var(--line);
-  color: var(--muted, #86868b);
+  color: var(--muted, #6e6e73);
 }
 
 .footer-inner {
@@ -559,7 +559,7 @@ tr:last-child td { border-bottom: none; }
 }
 
 .footer a {
-  color: var(--muted, #86868b);
+  color: var(--muted, #6e6e73);
   text-decoration: none;
   transition: color .3s var(--ease);
 }

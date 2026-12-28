@@ -27,7 +27,9 @@
   function updateInstallBox() {
     const box = document.querySelector(".fkg-sidebar-install");
     if (box) {
-      box.hidden = false;
+      // Nur zeigen, wenn eine Installation möglich ist (Prompt oder iOS-Hinweis)
+      // und die App nicht schon läuft/installiert ist.
+      box.hidden = fkgIsStandalone() || !(deferredInstallPrompt || fkgIsIos());
     }
     // Andere Seiten (z. B. /Installation/) können auf Änderungen reagieren.
     window.dispatchEvent(new CustomEvent("fkg-install-change"));
@@ -417,6 +419,7 @@
       sidebar.classList.add("open");
       overlay.classList.add("open");
       menuButton?.setAttribute("aria-expanded", "true");
+      sidebar.querySelector(".fkg-close-menu")?.focus({ preventScroll: true });
     }
     function closeMenu() {
       sidebar.classList.remove("open");
@@ -426,6 +429,7 @@
       document.body.style.top = "";
       window.scrollTo(0, menuScrollY);
       menuButton?.setAttribute("aria-expanded", "false");
+      menuButton?.focus({ preventScroll: true });
     }
 
     menuButton?.addEventListener("click", () => {
@@ -445,7 +449,7 @@
     });
     sidebar.querySelectorAll("a").forEach(link => link.addEventListener("click", closeMenu));
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape") closeMenu();
+      if (event.key === "Escape" && sidebar.classList.contains("open")) closeMenu();
     });
   }
 

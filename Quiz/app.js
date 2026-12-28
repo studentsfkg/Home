@@ -1131,8 +1131,17 @@ async function loadBrainstormList() {
   const rows = data || [];
   const ideas = rows.filter(r => r.answer && r.answer.text && !( "upvote_for" in (r.answer || {}) ));
   const upvotes = rows.filter(r => r.answer && r.answer.upvote_for);
+  // Eine Stimme pro Person und Idee (auch alte doppelte Zeilen nur einmal zählen).
+  const seenVote = new Set();
   const counts = {};
-  upvotes.forEach(r => { counts[r.answer.upvote_for] = (counts[r.answer.upvote_for] || 0) + 1; });
+  const myVotes = new Set();
+  upvotes.forEach(r => {
+    const key = `${r.player}|${r.answer.upvote_for}`;
+    if (seenVote.has(key)) return;
+    seenVote.add(key);
+    counts[r.answer.upvote_for] = (counts[r.answer.upvote_for] || 0) + 1;
+    if (r.player === myName) myVotes.add(r.answer.upvote_for);
+  });
   ideas.sort((a, b) => (counts[b.id] || 0) - (counts[a.id] || 0));
   list.innerHTML = "";
   const title = document.createElement("h3");
