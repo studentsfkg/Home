@@ -133,7 +133,7 @@ function findButton(doc, text) {
   });
   const sw = readFileSync(join(root, "sw.js"), "utf8");
   check("SW: schulzeit.js im Cache", sw.includes("\"/assets/schulzeit.js\""));
-  check("SW: Cache-Version v95", sw.includes("fkg-students-v95"));
+  check("SW: Cache-Version v96", sw.includes("fkg-students-v96"));
 }
 
 console.log(`\nSchulzeit-Tests: ${pass} bestanden, ${fail} fehlgeschlagen`);
